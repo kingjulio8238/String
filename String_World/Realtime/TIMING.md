@@ -52,6 +52,11 @@ supports and control response.
 
 ## Comparing other scenes
 
+For the 71-axis robot with two Sharpa hands, see the [native basketball
+timings](../../tasks/basketball/README.md#benchmark-a-generated-trial). They
+compare three integrations on the same commands, including missed deadlines
+and trajectory drift. A 1 ms preview changed the walking dribble by metres.
+
 Elapsed video duration alone gives no measure of solver throughput. For
 example, the original [shell and air demonstration](../AERO/README.md#reproducing-the-h100-scene-s8)
 records roughly 70 minutes for 2.4 s on an RTX 4090. The original

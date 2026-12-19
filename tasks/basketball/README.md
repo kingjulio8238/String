@@ -42,15 +42,15 @@ command writes `$SW_OUT/basketball/A3-0090.png` and refuses to overwrite it.
 
 | ID | Action | Frames | Measurements | Recorded pose |
 | --- | --- | ---: | --- | --- |
-| [A1](A1_pullup/A1-motion.json) | 胯下接急停跳投 · Between the legs to pull-up | 234 | [CSV](A1_pullup/ABD-A1-motion.csv) | [G1](A1_pullup/poses.csv) |
-| [A2](A2_layup/A2-motion.json) | 变向接顺步上篮 · Crossover to layup | 291 | [CSV](A2_layup/ABD-A2-motion.csv) | [G1](A2_layup/poses.csv) |
-| [A3](A3_double_change/A3-motion.json) | 体前接胯下 · Double change | 164 | [CSV](A3_double_change/ABD-A3-motion.csv) | [G1](A3_double_change/poses.csv) |
-| [A4](A4_chain/A4-motion.json) | 跑动换手接跳投 · Continuous drive to jump shot | 476 | [CSV](A4_chain/ABD-A4-motion.csv) | [G1](A4_chain/poses.csv) |
-| [A5](A5_dribble/A5-motion.json) | 跑动运球 · Running dribble | 259 | [CSV](A5_dribble/ABD-A5-motion.csv) | [G1](A5_dribble/poses.csv) |
-| [A6](A6_crossover/A6-motion.json) | 体前变向 · Crossover | 264 | [CSV](A6_crossover/ABD-A6-motion.csv) | [G1](A6_crossover/poses.csv) |
-| [A7](A7_between/A7-motion.json) | 胯下运球 · Between the legs | 259 | [CSV](A7_between/ABD-A7-motion.csv) | [G1](A7_between/poses.csv) |
-| [A8](A8_jump_shot/A8-motion.json) | 急停跳投 · Pull-up jump shot | 360 | [CSV](A8_jump_shot/ABD-A8-motion.csv) | [G1](A8_jump_shot/poses.csv) |
-| [Special](Special/extra-motion.json) | 一对一攻防 · Offense and defense | 608 | [CSV](Special/ABD-extra-motion.csv) | [G1](Special/poses.csv) · [37](Special/player37.csv) |
+| [A1](A1_pullup/A1-motion.json) | Between the legs to pull-up | 234 | [CSV](A1_pullup/ABD-A1-motion.csv) | [G1](A1_pullup/poses.csv) |
+| [A2](A2_layup/A2-motion.json) | Crossover to layup | 291 | [CSV](A2_layup/ABD-A2-motion.csv) | [G1](A2_layup/poses.csv) |
+| [A3](A3_double_change/A3-motion.json) | Double change | 164 | [CSV](A3_double_change/ABD-A3-motion.csv) | [G1](A3_double_change/poses.csv) |
+| [A4](A4_chain/A4-motion.json) | Continuous drive to jump shot | 476 | [CSV](A4_chain/ABD-A4-motion.csv) | [G1](A4_chain/poses.csv) |
+| [A5](A5_dribble/A5-motion.json) | Running dribble | 259 | [CSV](A5_dribble/ABD-A5-motion.csv) | [G1](A5_dribble/poses.csv) |
+| [A6](A6_crossover/A6-motion.json) | Crossover | 264 | [CSV](A6_crossover/ABD-A6-motion.csv) | [G1](A6_crossover/poses.csv) |
+| [A7](A7_between/A7-motion.json) | Between the legs | 259 | [CSV](A7_between/ABD-A7-motion.csv) | [G1](A7_between/poses.csv) |
+| [A8](A8_jump_shot/A8-motion.json) | Pull-up jump shot | 360 | [CSV](A8_jump_shot/ABD-A8-motion.csv) | [G1](A8_jump_shot/poses.csv) |
+| [Special](Special/extra-motion.json) | Offense and defense | 608 | [CSV](Special/ABD-extra-motion.csv) | [G1](Special/poses.csv) · [37](Special/player37.csv) |
 
 The [main edit](cuts/A-Court.json) runs for 2,307 frames (46.14 s).
 The [special](cuts/A-Special.json) runs for 608 frames (12.16 s), switching
@@ -100,6 +100,43 @@ or hardware feasibility. For new trials use the existing
 [Olympics tasks](olympics/README.md) or
 [set shot](shot/README.md).
 
+
+## Benchmark a generated trial
+
+Use [timing.py](timing.py) after running the walk or scheduled shot below.
+The script reads a trusted local trial, loads its recorded **inputs**, resets
+the 71-axis model and integrates it again in native MuJoCo 3.7.0. It compares
+the new state with the saved reference after timing. It never writes a state
+back into a trial. Use NumPy and the same Python environment as the task.
+
+```sh
+python3 -B tasks/basketball/timing.py "$SW_OUT/O01/shot-scheduled/trial" --repeat 3 --out "$SW_OUT/shot-times.json"
+python3 -B tasks/basketball/timing.py "$SW_OUT/O01/walk/trial" --repeat 3 --out "$SW_OUT/walk-times.json"
+```
+
+The original control period remains 2 ms. Use `--profile 1ms-cg` to measure
+only the faster preview. The default compares three profiles on the same
+inputs. RTF divides simulated time by measured time for target assignment,
+physics and one in-memory state copy per control update. It excludes model
+loading, rendering, disk writes and independent re-verification.
+
+| Trial | Step and solver | Median RTF | Worst p99 | Over 2 ms | Max pelvis deviation | Max ball deviation |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Shot | 0.25 ms Newton 35 | 0.34× | 10.42 ms | 5,040 / 5,040 | <0.01 mm | <0.01 mm |
+| Shot | 1 ms Newton 35 | 1.25× | 3.16 ms | 309 / 5,040 | 50.9 mm | 3.06 m |
+| Shot | 1 ms CG 34 | 1.29× | 1.98 ms | 8 / 5,040 | 11.5 mm | 0.18 m |
+| Walking dribble | 0.25 ms Newton 35 | 0.44× | 6.12 ms | 7,980 / 7,980 | <0.01 mm | <0.01 mm |
+| Walking dribble | 1 ms Newton 35 | 1.59× | 1.48 ms | 4 / 7,980 | 10.6 mm | 2.87 m |
+| Walking dribble | 1 ms CG 34 | 1.44× | 1.64 ms | 0 / 7,980 | 12.0 mm | 2.45 m |
+
+Three repetitions on one Xeon Platinum 8480+ CPU thread. Solver numbers are
+iteration caps. CG 34 was chosen after trying several caps on the scheduled
+shot. It is sensitive to the inputs. The ball crossed the hoop plane 21.4 mm
+from the centre in this preview, versus 9.5 mm in the original. A nominal
+crossing checks only the aperture. The walking dribble diverged substantially
+even when every update met its deadline. Keep the original settings for
+scoring, interaction evidence and contact-sensitive motion. The independent
+[four-mode example](../../String_World/Realtime/README.md) uses a single sphere.
 
 ## Run a control trial
 
