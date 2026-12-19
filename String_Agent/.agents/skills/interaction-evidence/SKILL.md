@@ -1,20 +1,22 @@
 ---
 name: interaction-evidence
-description: 按手指、材料区域与时间窗口查询接触分布、局部截面、内部力学状态及扰动响应，用于解释软体夹持、交接、穿越、滑移和释放失败。
+description: Query contact distribution, local sections, internal mechanics and perturbation response by finger, material region and time. Diagnose soft grasps, handoffs, passage, slip and release.
 ---
 
-# 交互证据与模拟器查询
+# Inspect interaction evidence
 
-从问题选择区域和事件，不先倾倒所有张量。绑定 candidate/model、真实时间、坐标系、材料身份和作用力方向。优先追踪同一材料区域；最近空间点在不同帧可能是不同材料。
+Choose an event and region. Identify the candidate, model, physical time, coordinate frame, material and force direction. Track the same material region where possible. The nearest point in space may change material identity between frames.
 
-直接选择已有查询；需要查目录时用 `bash harness.sh capabilities`，已读的相关摘要可复用，不要求先运行 Context 检索。接口存在不证明当前模型和输入支持该量。按问题只读 [SIMULATOR](../../../docs/SIMULATOR.md) 对应字段、单位和限制。`bash harness.sh query <name> request.json` 返回小型数值结果及来源；大数组留在文件。原生 capture 和隔离 response 是 Python API。
+Use an existing query directly or list options with `bash harness.sh capabilities`. Reuse summaries when they are still valid. Context search is optional. Verify model and input support in the [simulator guide](../../../docs/SIMULATOR.md). Run `bash harness.sh query <name> request.json` for a compact result and provenance. Keep large arrays in files. Native capture and isolated response use the Python API.
 
-- 截面/指腹位置：`mesh_section`、`pad_coordinates`，读“当前能力与所需模型”。不按窄带点集造连接，也不称为 CCD。
-- 载荷分布/空间矩/压力：`contact_distribution`，读“力的空间矩和压力”。高对向力不证明材料保留，空间矩不能唯一恢复压力场；压力须有模型支持的不重叠当前面元面积，缺面积返回 unavailable。
-- 材料形变/参考本构：`deformation_state`、`tetrahedron_states`、`neo_hookean`，读“本构与内部量”。应变不自动决定应力，原生内部量需 solver hook，指定参考本构不替代当前求解器。
-- 隔离扰动：`isolated_body_response`（Python API），读“接触耦合响应”。需完整初态、控制和接触，报告步长尺度检查及接触签名改变；不是静态柔顺性。
-- 能量：`energy_balance`，读“当前能力与所需模型”。先确定系统边界，跨界摩擦做功不重复算内部耗散；缺项残差不都归为数值误差。
+| Question | Method and limits |
+| --- | --- |
+| Where are the section and finger pad? | Use `mesh_section` and `pad_coordinates`. Respect mesh connectivity. A narrow band of points cannot establish connectivity or continuous collision detection. |
+| How is the load distributed? | Use `contact_distribution` for forces, spatial moments and supported pressure. Opposing forces alone cannot show retention. Spatial moments leave multiple pressure fields possible. Pressure needs model-supported, disjoint current patch areas. Missing area gives `unavailable`. |
+| How did the material deform? | Use `deformation_state`, `tetrahedron_states` and `neo_hookean`. Stress requires a constitutive law in addition to strain. Native state needs a solver hook. Keep a reference constitutive response separate from the active solver. |
+| What changes after a perturbation? | Call `isolated_body_response` from Python with full initial state, controls and contacts. Report step-size checks and contact signature changes. A transient response cannot establish static compliance. |
+| Where did energy go? | Define the system boundary for `energy_balance`. Count frictional work across the boundary once. Missing terms can contribute to the residual along with integration errors. |
 
-AL运行先读取runner返回的diagnostic_summary及 [离线后端](../../../docs/OFFLINE_BACKEND.md#按需接触载荷与诊断) 的采样packet引用，按问题调用现有contact_distribution；原生lambda、mu与迭代统计不能直接解释为接触力、摩擦系数或任务成功。缺量时保留Solver Hook扩展工作流。
+For an augmented Lagrangian (AL) run, start with the runner's `diagnostic_summary` and [sampled packet references](../../../docs/OFFLINE_BACKEND.md#contact-loads-and-diagnostics). Query `contact_distribution` where applicable. Check the meanings of native lambda, mu and iteration counts before interpreting them. They do not directly establish contact force, friction or task success. Use the solver hook workflow for missing quantities.
 
-把模型预测与实物观测分开。查询支持的是当前候选下的机制证据；真实物理拟合仍靠独立观测。优先返回“哪个区域/时刻发生什么变化、有哪些替代解释、下一项什么实验能区分”。
+Separate model predictions from physical observations. State which region changed, when it changed, what else could explain it and which experiment could distinguish the explanations. Validating a physical fit requires independent observations.

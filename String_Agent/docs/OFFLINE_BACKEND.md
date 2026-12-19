@@ -1,34 +1,34 @@
-# 离线软体后端
+# Offline soft-body backend
 
-当前 `al_contact` 适配器复用独立的 C++/CUDA 求解器：给定 MANO 或机器人碰撞表面的运动，运行软体动力学，将轨迹导入 MuJoCo 视觉 skin 回放。`robot_feedback=false`；机器人运动不因软体反作用力改变，回放没有动力学或碰撞响应。它不修改 MuJoCo 核心，也不是 MuJoCo 原生物理执行。
+The `al_contact` adapter runs an external C++/CUDA solver on prescribed MANO or robot collision surfaces. It exports a deformable trajectory for a MuJoCo visual skin. With `robot_feedback=false`, reactions from the deformable body cannot change robot motion. Playback only displays the surface. The adapter leaves the MuJoCo core untouched.
 
-## 接入与阶段
+## Integration and stages
 
-标定和联合几何 4D 保持原流程。物理 fit 前选定软体后端、材料律和求解离散，随后冻结同一参考几何及实际数值定义。MuJoCo 拟合的数值不能直接当作另一个材料律的参数。冻结后换后端需要显式重新验证和冻结。joint_robot探索也可按 [FIT_GATE](FIT_GATE.md#机器人联合探索) 绑定未冻结物理候选运行离线窗口；它仍不构成有限驱动机器人验收。
+Keep the calibration and joint 4D stages. Before fitting, select the soft-body backend, material law and discretization. Freeze the same reference geometry and actual numerical definition afterward. A MuJoCo fit needs review before its values can be used with another constitutive law. After freezing, a backend change requires explicit revalidation and a new freeze. The [joint robot search](FIT_GATE.md#joint-robot-search) also permits exploratory offline windows with an explicitly bound physics candidate. Their scope excludes finite-drive robot acceptance.
 
-`physics_fit` / `physics_validation` 沿用已有联合 4D 和拟合集门槛。`offline_evaluation` 要求当前冻结物理或显式joint_robot物理候选、同一离散、已接受标定和联合4D，声明 `execution_mode=offline_prescribed_motion`、`claim_scope=prescribed_motion_softbody` 与 `actor_kind=mano|robot`；robot 另需有效 robot_setup。该 phase 没有对应的 accepted/final candidate mode，结果不能代替 MANO 有限驱动或机器人整段验收。`infrastructure` 只用于合成接口/数值测试，不包装真实任务来绕过阶段。
+- `physics_fit` and `physics_validation` retain the joint 4D and fitting dataset gates.
+- `offline_evaluation` requires current frozen physics or an explicit `joint_robot` candidate, the same discretization and accepted calibration and joint 4D. Declare `execution_mode=offline_prescribed_motion`, `claim_scope=prescribed_motion_softbody` and `actor_kind` of `mano` or `robot`. The latter also needs `robot_setup`. This phase has no accepted or final candidate mode. Full robot or finite-drive MANO acceptance requires its own execution.
+- Reserve `infrastructure` for synthetic interface and numerical tests.
 
-第一版支持一个 cloth 或 tet 软体、多个三角形碰撞表面及静态解析障碍物。接触操控要求物体无 Dirichlet 约束。`boundary_mode=ideal_gripper_fit` 仅可用于拟合/物体验证及合成基础设施测试；后续操控不得继承直接驱动物体顶点的边界。
+The first implementation supports one cloth or tetrahedral body, multiple triangular collision surfaces and static analytic obstacles. During manipulation, the deformable body must have no Dirichlet constraints. Use `boundary_mode=ideal_gripper_fit` only for fitting, object validation and synthetic infrastructure tests. Remove directly prescribed object vertex motion before manipulation.
 
-## 构建
+## Build
 
-求解器单独获取，验证基线为 `ZiXuanVickyLu/sharpa_hand_demo` 的 `442f7ef`。使用清洁 checkout；不读取旧物体任务资产。需要 NVIDIA CUDA、支持浮点 charconv 的 GCC ≥11、CMake ≥3.24。现有环境先检查，CPU 只可准备场景、FK 和读取回放；原生软体动力学仍需要 GPU。
+Obtain a clean checkout of `ZiXuanVickyLu/sharpa_hand_demo` separately. The validated baseline is `442f7ef`. Exclude assets from earlier object tasks. Check for NVIDIA CUDA, GCC 11 or newer with floating-point `charconv` support and CMake 3.24 or newer. CPU tools can prepare scenes, run forward kinematics and read replays. Native soft-body integration needs a GPU.
 
 ```bash
-# 按当前机器加载可用的编译工具；例如 Great Lakes：
+# Example compiler modules on Great Lakes. Use the equivalent tools on your host.
 module load gcc/11.2.0 cuda/12.8.2 cmake/3.26.3
 bash scripts/build_al_contact.sh /external/clean_solver /external/al_build
 ```
 
-源码、依赖、二进制和构建 manifest 均保存在外部。脚本在 build/source 中创建独立 checkout，应用两处GCC模板兼容修正及显式、可关闭的原生telemetry补丁，不改材料、精度或求解算法；build_manifest绑定补丁和观察器源码。通过 CMake project include 增加 `h4d_al_describe`，它调用原生 parser/build_scene，导出真实编号、参考顶点、面和完整解析参数，不创建动力学 Stepper。二进制位于 build/cmake。
+Keep source, dependencies, binaries and build records outside the checkout. The script prepares an isolated copy in `build/source`, applies two GCC template compatibility fixes and an explicit, optional native telemetry patch. Material, precision and solver algorithms remain unchanged. The build manifest binds patch and observer sources. A CMake project include adds `h4d_al_describe`. It uses the native parser and `build_scene` to export indices, reference vertices, faces and resolved parameters without constructing a dynamics `Stepper`. Find the binaries in `build/cmake`.
 
-上述 GCC 11.2 / CUDA 12.8 组合已完成编译。CUDA 13.1 与基线依赖 cuda-api-wrappers 存在 event 命名冲突，当前构建说明不采用该组合。
+The recorded build used GCC 11.2 and CUDA 12.8. The baseline `cuda-api-wrappers` dependency had an event name conflict with CUDA 13.1. Match architecture to the target GPU. Check CUDA and C++ runtime compatibility when moving builds and preserve `build_manifest`. The build script does not allocate a GPU or choose a server.
 
-构建架构须匹配执行 GPU。跨机器部署需保证 CUDA runtime、C++ runtime 兼容，并保留 build_manifest；脚本不申请 GPU或选择某台服务器。
+## Input
 
-## 输入
-
-Worker 请求：
+A worker request has this form.
 
 ```json
 {
@@ -45,55 +45,59 @@ Worker 请求：
 }
 ```
 
-object.json 提供 `backend=al_contact`、`length_unit=m`、非空 `world_frame`、`solver_scene_path`、`reference_mesh_path`，以及每个原生 body/collider 名称的 `roles={name:{entity, rgba?}}`。参考 surface 与 solver tet/shell 的几何对应由建模/重建验收负责；接口记录两份资产，不声称仅凭文件存在即可证明对应。
+In `object.json` supply `backend=al_contact`, `length_unit=m`, a nonempty `world_frame`, `solver_scene_path`, `reference_mesh_path` and `roles={name:{entity, rgba?}}` for every native body or collider. Review the mapping between reference surface and solver tetrahedra or shell during reconstruction. Recording both files establishes their identities only.
 
-motion.json 提供相同 SI 世界标架、`time_origin_s`、`sample_dt_s`、`actors` 和运动来源。每个 actor 用原生 collider 名称绑定，支持：
+In `motion.json` supply the same SI world frame, `time_origin_s`, `sample_dt_s`, `actors` and motion provenance. Bind each actor by native collider name.
 
-- `representation=rigid_transforms`：NPY `[T,4,4]`，将原生场景中已放置的参考顶点映射到世界坐标。仅允许右手刚体变换。
-- `representation=world_vertices`：NPY `[T,V,3]`，按同一顶点编号给出的世界位置，适用于 MANO 表面。
+| Representation | NPY shape | Coordinates |
+| --- | --- | --- |
+| `rigid_transforms` | `[T,4,4]` | Right-handed rigid transforms from placed reference vertices in the native scene to world coordinates |
+| `world_vertices` | `[T,V,3]` | World positions in the same vertex order, suitable for MANO surfaces |
 
-uniform 采样间隔必须是 solver dt 的整数倍；首帧是 motion 的 time_origin，关键帧必须覆盖模拟前缀及末端。原生插值是世界顶点线性插值，刚体旋转存在弦近似；按速度/间隙验证或提高采样率。接口不凭空补齐缺失动作。
+The uniform sampling interval must be an integer multiple of solver `dt`. Start at `time_origin_s` and cover the simulation prefix and end. Native linear interpolation of world vertices approximates rotations by chords. Check speed and clearance or sample more frequently. Supply the complete motion.
 
-`harness.offline_motion.export_mujoco_motion` 在私有 MjData 上做 FK，导出 body 相对参考姿态的变换；不步进、不改在线 data。调用者需先证明碰撞表面与 reference_qpos 下的身体标架注册正确。IK、限位、机器人自碰撞和动作语义属于动作生成/验收，不由轨迹转换自动证明。
+`harness.offline_motion.export_mujoco_motion` uses forward kinematics on private `MjData` to export body transforms relative to the reference pose. It neither steps nor modifies online state. Verify registration between collision surfaces and body frames at `reference_qpos` first. Check IK, limits, self-collision and action intent separately.
 
-## 运行与输出
+## Execution and outputs
 
-实验 spec 的 argv 为 `[python, -B, -m, solver_adapters.al_contact, /task/request.json]`，声明上述 phase、物理版本、离散 digest、实际输入/代码/二进制 files，以及必要 outputs。仍通过：
+In the experiment spec set `argv` to `[python, -B, -m, solver_adapters.al_contact, /task/request.json]` using the actual executable. Register the phase, physics version, discretization digest, files for inputs, code and binaries, and expected outputs. Run through the harness.
 
 ```bash
 bash harness.sh run /task/experiment.json /task/new_run
 ```
 
-至少要求 result.json 的 `status=PASS`、`claim_scope=prescribed_motion_softbody`、`robot_feedback=false`，以及 replay_manifest.json 和 trajectory/vertices.npy；配置 progress_file=progress.json、min_progress_step 为实际积分步数。worker 读取增量完整 CSV 行生成数值进展，捕获非零退出、缺失/非有限数据、迭代封顶及 prescribed-only 碰撞。外层 runner 停止时 solver 与 worker 属于同一进程组，不留下后台求解器。
+Require at least `status=PASS`, `claim_scope=prescribed_motion_softbody` and `robot_feedback=false` in `result.json`, plus `replay_manifest.json` and `trajectory/vertices.npy`. Set `progress_file=progress.json` and express `min_progress_step` in actual integration steps. The worker reads complete new CSV rows for progress. It detects failed exits, missing or nonfinite values, iteration limits and prescribed-only collisions. Worker and solver share a process group for runner shutdown.
 
-原生 description 和 resolved_config 决定 effective_parameters/effective_discretization；正式冻结实验初/末调用现有 physics_usage。输入资产在运行前后检查哈希。数值轨迹完整仅得到 `numerical_trajectory_valid=true`；`task_success=not_assessed`，任务事件、接触、释放、抖动和几何质量仍需独立评估。
+The native description and `resolved_config` determine `effective_parameters` and `effective_discretization`. Frozen runs call the physics usage hooks at the beginning and end. Check asset hashes before and after. An intact trajectory yields `numerical_trajectory_valid=true` and `task_success=not_assessed`. Evaluate events, contact, release, jitter and geometry separately.
 
-输出在外部任务目录：prepared/scene.json、prepared/native_scene.json、input_manifest.json、effective_parameters.json、effective_discretization.json、solver 原生日志/统计、trajectory/{vertices,faces,times,face_body}.npy、replay_manifest.json、result.json。按声明的存储预算估算前缀数组；不每步生成视频或全量高级诊断。完成并验证 bundle 后默认删除重复的 native x_N.npy，失败时保留故障证据。
+The external run directory contains `prepared/scene.json`, `prepared/native_scene.json`, `input_manifest.json`, `effective_parameters.json`, `effective_discretization.json`, native logs and statistics, `trajectory/{vertices,faces,times,face_body}.npy`, `replay_manifest.json` and `result.json`. Estimate prefix array sizes against the storage budget. Generate video and advanced diagnostics on demand. After a verified bundle, duplicate native `x_N.npy` files are removed by default. Preserve failure evidence.
 
-## 初态与回放边界
+## Initial state and replay
 
-第一版从同一原生场景初态重跑完整前缀，到评价窗口末端。evaluation_window 可只覆盖后段，但 simulated_window 和耗时记录真实包含前缀。原生 x/v restart 未恢复完整接触历史，接口拒绝把它当作精确续跑。完整 warm checkpoint 通过恢复对照后再开放。
+This implementation reruns the full prefix from the same native initial scene to the end of the evaluation interval. `evaluation_window` may cover a later section alone. `simulated_window` and elapsed cost include the prefix. An `x/v` restart loses contact history. Exact continuation requires an independently checked warm checkpoint.
 
 ```bash
 MUJOCO_GL=egl python -B -m harness.offline_replay /task/new_run/replay_manifest.json /task/replay.mp4
 ```
 
-默认 front/side/top 为展示视角，不声称匹配标定相机；`--cameras` 可提供 lookat/distance/azimuth/elevation。回放模型 nq=nv=nflex=0，通过视觉 skin 更新表面，绝不调用 mj_step 或把轨迹当作物体真实执行状态。视频按需生成。
+The default front, side and top views are illustrative. Use `--cameras` to supply lookat, distance, azimuth and elevation. The playback model has `nq=nv=nflex=0`. It updates a visual skin without `mj_step`. The resulting movie displays the offline trajectory.
 
-## 按需接触载荷与诊断
+## Contact loads and diagnostics
 
-构建脚本在独立checkout应用已登记的telemetry.patch，原求解步骤不变；不得使用活动任务的源码草稿替代。request可设置 `contact_stride`（求解步数）、`max_contacts_per_frame`（默认4096）、`max_contact_bytes`（默认64MiB），只在evaluation窗口采样。缺省不导出接触，仍增量消费已有CSV统计。超预算、缺少hook或求解状态不一致明确返回unavailable，不能解释为零载荷。部分时刻不可用时保留其他完整packet，窗口摘要标partial并给出缺失索引，不把局部载荷冒充完整时间覆盖。
+The build script applies the registered `telemetry.patch` to the isolated checkout. Keep active experiment drafts separate from the registered source. Set `contact_stride` in solver steps, `max_contacts_per_frame` (default 4,096) and `max_contact_bytes` (default 64 MiB) to sample inside the evaluation window. Contact export is disabled by default. Existing CSV statistics are still read incrementally.
 
-原生hook在每个采样步的乘子更新前，用独立GPU缓冲保存最后子问题的实际梯度标量、线性化法向、原始lambda和对应mu；在k_finish覆盖上一步位置前统一读取。仅在子问题位置与最终accepted状态数值等价时提供载荷，存在真实差异则unavailable。Python按 `-gradient(E_incremental)/dt^2` 转成牛顿，不将lambda或AL的mu改名为力/摩擦系数。摩擦使用该步实际lagged snapshot；法向/切向基不是事后重算的最终几何法线。源数据明确evaluation_stage；历史accepted-state模型梯度仍保留原含义。没有充分收敛时不宣称严格动量平衡，更不冒充测得的人手力。
+A missing hook, budget overrun or incompatible solver state yields `unavailable`. Preserve complete packets at other instants and mark partial windows with the missing indices. Neither absent samples nor partial coverage imply zero load.
 
-每侧按实际节点位置展开力对，packet的position_on_a/b_world_m保存有限间隙两侧的位置；现有contact_distribution保留两侧各自的完整空间矩。normal与friction记录是载荷贡献，行数不等于唯一接触数量。材料区域使用稳定全局vertex ID；primitive种类、顶点编号、身份、时间、单位与world_frame保留。解析球的载荷位置尚未验证，返回unavailable；没有面积与应力hook时仍不输出压力/应力。
+At each sampled step the native hook saves the last subproblem's gradient scalars, linearized normals, original lambda and corresponding mu in independent GPU buffers before updating multipliers. Read them together before `k_finish` overwrites previous positions. Provide loads only when the subproblem positions are numerically equivalent to the accepted state. Python converts `-gradient(E_incremental)/dt^2` to newtons. Lambda and AL mu retain their native meanings. Use the actual lagged friction snapshot for that step. Keep the numerical normal and tangential basis from the evaluation, identify `evaluation_stage` and preserve earlier accepted-state gradient semantics. Without convergence, avoid claims of exact momentum balance. These are simulated loads.
 
-输出为contacts/contact_<step>.json、packet_<step>.json和index.json。diagnostics.json保存统计极值及时间/原CSV路径、有限接触摘要和packet引用；result.json的diagnostic_summary由runner直接返回（最多8192字节），context在resume/diagnose按需提供同一摘要，不创建第二套状态。失败也保留已有数值诊断。Main据此定位窗口，再读取packet并调用现有query，不每步计算所有高级量。
+Expand force pairs at actual node positions. The packet's `position_on_a_world_m` and `position_on_b_world_m` preserve both endpoints across a finite gap. `contact_distribution` computes separate spatial moments. Normal and friction rows represent contributions. Row count can differ from the number of contacts. Preserve stable global vertex IDs, primitive kinds, identifiers, time, units and `world_frame`. Analytic sphere load positions remain unverified and return `unavailable`. Pressure and stress require the appropriate area and stress hooks.
 
-alpha是外层接受步比例，beta是原生剩余比例，mu是缩放AL penalty；PCG迭代数不是残差，当前CSV没有的PCG残差明确unavailable。小算例检查单位转换、离散力矩、摩擦方向和开启/关闭导出的轨迹一致性；不能据此声称真实衣服/牌或机器人任务已完成。双向反馈、完整warm checkpoint与跨引擎续跑仍未开放。
+Find raw records and packets under `contacts/` as `contact_<step>.json`, `packet_<step>.json` and `index.json`. `diagnostics.json` preserves extrema, times, source CSV paths, bounded summaries and packet references. The runner returns `result.json`'s `diagnostic_summary` up to 8,192 bytes. Context can expose this same summary on resume or diagnosis. Preserve available diagnostics on failure. Use the summary to locate packets before querying individual quantities.
 
-## 验证
+Alpha is the accepted fraction of the outer step, beta is the native remaining fraction and mu is a scaled AL penalty. The CSV exposes PCG iteration counts. Missing PCG residuals stay `unavailable`. Small tests cover unit conversion, discrete moments, friction direction and equal trajectories with export enabled and disabled. Bidirectional feedback, full warm checkpoints and cross-engine restart remain unavailable.
 
-tests/test_offline_backend.py 使用合成 CLI fixture 验证协议、故障、冻结参数检查、私有 FK 和视觉 skin；它不证明原生物理正确性。真实 CUDA 短例由 [offline_contact_probe.py](../examples/offline_contact_probe.py) 生成“自由薄片落到支撑、支撑移开、薄片释放落桌”的独立输入，然后经 runner 执行。记录设备、revision、时长和结果；无物体任务成功或加速收益推断。
+## Validation
 
-2026-10-06 原生短例验证：基线 revision `442f7efb9c946c6c4d825b9fd9963e5efe6d71a8`、上述两行兼容修正、GCC 11.2、CUDA 12.8、double、H200（compute_90）。3 个自由 cloth 顶点和 3 个运动支撑顶点，dt=0.005 s，100 步覆盖 0.5 s，保留 101 帧。迭代封顶和 prescribed-only 碰撞均为 0；支撑向 x 方向移开 0.25 m 后，薄片末帧仍在 x≈0.014 m、z≈0.0023 m，已经与支撑分离。worker 总耗时约 0.98 s，原生统计平均约 1.72 ms/步；这是极小 fixture 的测量，不能外推真实手物任务性能。MuJoCo 3.3.7 三展示视角视频成功编码 26 帧，模型 nq=nv=nflex=0。尚无 tet 实物、双手操作或完整机器人任务验收。
+[The offline tests](../tests/test_offline_backend.py) use synthetic CLI fixtures for the protocol, faults, frozen parameter checks, private forward kinematics and visual skin. For a native CUDA probe, [offline_contact_probe.py](../examples/offline_contact_probe.py) generates a free sheet falling onto a support, the support moving away and the sheet falling to the table. Execute it through the runner and record device, revision, duration and results.
+
+The 2026-10-06 probe used revision `442f7efb9c946c6c4d825b9fd9963e5efe6d71a8`, the two compatibility fixes, GCC 11.2, CUDA 12.8, double precision and an H200 (`compute_90`). Three free cloth vertices and three moving support vertices ran for 100 steps of 0.005 s, covering 0.5 s with 101 states. No iteration caps or prescribed-only collisions occurred. The support shifted 0.25 m along x. The sheet separated and ended near x = 0.014 m and z = 0.0023 m. Worker time was about 0.98 s and native mean time about 1.72 ms per step. A MuJoCo 3.3.7 replay encoded 26 frames across the three display views with `nq=nv=nflex=0`. This tiny case gives no performance or task-success estimate for a real object, tetrahedral specimen, bimanual manipulation or complete robot task.

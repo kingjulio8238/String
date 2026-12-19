@@ -1,33 +1,32 @@
-# Event 提案与纯日志
+# Propose events and preserve observations
 
-本入口接在主 Agent 对物理尝试输出的检查之后。它不调用模拟器、不调度模型，也不改原 runner/验收门槛。主 Agent 使用 [propose-physical-events](../.agents/skills/propose-physical-events/SKILL.md) 决定值得保留的窗口；完整输入/输出及命令契约见该 skill 的 [contract](../.agents/skills/propose-physical-events/references/contract.md)。
+After inspecting a physical run, the lead agent uses [propose-physical-events](../.agents/skills/propose-physical-events/SKILL.md) to select worthwhile windows. See the [command contract](../.agents/skills/propose-physical-events/references/contract.md) for inputs and outputs. This interface leaves simulation, scheduling, the runner and acceptance criteria unchanged.
 
-一次尝试允许零到多条 Event。接触、承载、形变、对干预的响应或有意义的持续关系都可成为提案，不要求固定事件类型和数量。原始采样持续保留，不因某段没有入选而删除。Schema 不由此入口生成，应在当前物体探索结束后结合失败、成功及设置差异归纳。
+A run can yield zero or more events. Examples include contact, load bearing, deformation, a response to an intervention or a sustained relation. Retain all raw samples, including unselected windows. Induce schemas later, after comparing successes, failures and differing configurations during exploration of the object.
 
-`event-input observation.json analysis_directory` 冻结一个显式物体的观测包，并生成无损序列去重的模型输入。观测包由现有后端或外部适配器提供；记录实际可得量，不假定固定物体几何。模型只选窗口和引用，不手抄物理数组。
+## Record an event
 
-`event-log analysis_directory proposal.json --workspace research --task-revision N` 验证提案及原始来源，保存纯日志，通过 `Workspace.register_events` 原子登记。没有 workspace 参数时仅生成文件；缺一个登记参数时拒绝。输入目录和所选提案固定后，不允许静默覆盖为另一轮答案。重新运行同样的登记只接受完全相同的记录；修改提案应创建新的分析目录。`receipt.json` 明示零条、仅落盘或已登记。错误返回非零，不伪装为零条成功。
+1. Run `event-input observation.json analysis_directory` to freeze an observation bundle for one explicit object and generate losslessly deduplicated sequence input. An existing backend or external adapter supplies the available observations. Geometry can vary by object. The model selects windows and references. The tool retrieves the numerical arrays directly.
+2. Run `event-log analysis_directory proposal.json --workspace research --task-revision N` to verify proposals and sources, write observation logs and register them atomically through `Workspace.register_events`. Omit both registration arguments for file output only. Supplying just one is an error. Repeat registration requires identical records. Create a new analysis directory when changing a proposal. `receipt.json` distinguishes zero selections, files only and registered results. Errors return a nonzero status.
+3. When registering a new candidate, supply `event_ids` explicitly and keep the actual `run_directory`. Keep old candidates immutable. Event registration leaves each run's `PASS`, `FAIL` or `INCOMPLETE` scope intact. A terminated attempt can supply a valid prefix with explicit coverage and omissions.
 
-纯日志沿用 `id/run_id/time_window_s/relative_time_window_s/participants/action/physics/provenance/missing_data/coverage`，增加格式标记和 `object_id`。`physics.channels` 为所选时间窗内全部已提供通道，不按提案引用裁掉其他量；单位、坐标系、力/状态时钟、null 和完整来源保留。提案 observation/why 等文字不进入日志。源文件完整性证明来源记录一致，不证明数据本身正确；意义与表述仍需主 Agent 复核。
+Each log retains `id`, `run_id`, `time_window_s`, `relative_time_window_s`, `participants`, `action`, `physics`, `provenance`, `missing_data` and `coverage`, plus a format marker and `object_id`. The selected window retains every supplied channel in `physics.channels`, including units, coordinates, force and state clocks, nulls and provenance. Proposal commentary such as `observation` and `why` stays outside the log. Integrity checks identify source records. The lead still reviews correctness and meaning.
 
-在新候选注册时，用已有 `event_ids` 显式关联 Event，并保留实际 `run_directory`。候选不可变，不覆盖旧候选去补造历史。每个尝试的报告保留原有 PASS/FAIL/INCOMPLETE 范围；Event 登记不改变它们。终止尝试可分析其有效前缀，但必须标清时间覆盖和缺失。
+Synthetic tests cover unknown physical quantities, overlapping windows, empty proposals, corrupted sources, backward compatibility, object and revision errors, atomic registration and recovery. A new object's transfer needs separate evidence. Keep routine data and receipts in the external task workspace. The seven curated object assets and histories under [tasks](../../tasks/) require an explicit applicability review for new work.
 
-本实现测试覆盖合成物体、未知物理量、重叠窗口、空提案、来源损坏、旧格式兼容、对象/版本错误、原子登记与恢复。合成测试不代表新物体迁移已验证。一般实验的数据和回执保存在外部任务目录；用户显式授权的七项物体资产与经验记录位于 `../../tasks/`，不作为新任务默认证据。
+## From observations to object-specific schemas
 
-## 从 Event 归纳到物体资产
+After exploring an object, run `schema-input analysis_dir event1.json event2.json --facts facts.json`. The command freezes existing events and experimental facts. Use `--prior` for relevant history of that object. Read the frozen input and use [induce-physical-schema](../.agents/skills/induce-physical-schema/SKILL.md) to produce a candidate `response.json`. Run `schema-save analysis_dir response.json asset_directory` to validate and store the result. The tools require no model key and initiate no model calls or physics reruns.
 
-物体探索结束后，主 Agent 运行 `schema-input analysis_dir event1.json event2.json --facts facts.json` 冻结已有 Event 和实验事实；可用 `--prior` 提供本物体已有经验。读取冻结输入并按 `induce-physical-schema` 生成候选 `response.json`，再运行 `schema-save analysis_dir response.json asset_directory`。结果写入该物体的 `experience/`，包括 `events/`、`event-index.json`、`schemas/<schema_id>.json`、`schema-notes.json` 说明、`facts.json` 和引用校验回执。没有模型密钥、隐藏模型调用或自动物理重算。
+`schema-save` checks structure, frozen inputs, event identities, sample ranges, nulls, numerical summaries and fact references. Invalid structure or citations prevent a write. Saving the same content again is safe. Different content requires a new asset version. The lead reviews meaning, causal strength, independence and applicability before any adoption.
 
-`schema-save` 检查结构、冻结输入、Event 身份、样本范围、空值、数值统计和实验事实引用。结构或引用错误拒绝写入；重复保存相同内容允许，覆盖不同经验必须新建资产版本。主 Agent 仍需审查含义、因果强度、独立性和适用边界。只有候选经验落盘，不自动采用为真实世界结论。
+Each object's `experience/` contains the following.
 
-`event-log` 和 `schema-save` 同时生成自包含的 `index.html`：可直接查看 Event 的观测窗口、完整通道曲线、选择理由、候选 Schema 及其证据链接。JSON 仍是不可变的数据记录；可读页面是从记录生成的展示，不把解释写回物理日志。已有目录可运行 `experience-report path/to/experience` 重建页面。曲线为显示使用保留极值的分箱，源 JSON 不降采样；缺失值和单位保留。Schema 数量由独立的、有证据支持的用途决定，没有一物一条或固定数量要求。
+- `events/`, `event-index.json`, `facts.json` and reference validation receipts.
+- `schemas/<schema_id>.json` for each individual candidate. Use as many as distinct supported uses require. The writer does not generate a combined `schemas.json`.
+- `schema-notes.json` for shared method notes, updates and `unassigned_events`. This file contains neither schema bodies nor a schema index.
+- A self-contained `index.html` with observation windows, full channel plots, selection rationales, candidate schemas and direct links to their records. Both `event-log` and `schema-save` generate a page. To rebuild an existing view, run `experience-report path/to/experience`. Display bins preserve extrema. Source JSON retains full resolution, missing values and units. Keep interpretation out of the immutable records.
 
-仓库中的七套物体目录为 `../../tasks/<case>/`，各自的 `asset.json` 描述最终重放资产及当前验证状态，`experience/` 与模型/轨迹属于同一物体身份。大体积轨迹在独立重放包中按同一目录合并；仓库中的路径描述不是“已验证可以重放”的证明。使用 `use-physical-schema` 按当前任务检查适用性，不从名称或展示标签推断已验证迁移。
+`schema-input --prior` accepts a `schemas/` directory, a single schema or a historical batch. A directory freezes all member files and shared notes. `schema-save` splits a batch `response.json` into individual records.
 
-
-每条 Schema 单独保存在 `experience/schemas/<id>.json`，不生成总的
-`schemas.json`。集合层面的 method note、updates、unassigned_events 保留在
-`experience/schema-notes.json`，里面没有 Schema 正文或索引。网页中每条 Schema
-都链接到自己的 JSON。`schema-input --prior` 接受 `schemas/` 目录、单条 Schema
-文件或历史批次输入；目录内所有文件及共享说明都会被冻结和校验。模型的
-`response.json` 仍可作为批次输入，`schema-save` 自动拆分为单独文件。
+For each of the seven curated cases, `../../tasks/<case>/asset.json` describes the replay and its validation status. The model, trajectories and `experience/` belong to the same object. Overlay separately distributed large trajectories at the matching paths. Path descriptions alone cannot verify replay. Use [use-physical-schema](../.agents/skills/use-physical-schema/SKILL.md) to assess transfer to the current task.

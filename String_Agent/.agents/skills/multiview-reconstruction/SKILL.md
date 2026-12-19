@@ -1,18 +1,18 @@
 ---
 name: multiview-reconstruction
-description: 从校准多视角原始录像建立或修复手与软体物体的时间一致几何4D，交付参考表面、动态mesh与完整无物理回放，并审核拟合事件观测。
+description: Build or repair time-consistent 4D hand and deformable object geometry from calibrated footage. Deliver reference geometry, dynamic meshes and full geometric replay. Review observations for fitting.
 ---
 
-# 多视角与 4D 观测
+# Reconstruct multiview observations
 
-本阶段的方法与验收以 [JOINT_4D](../../../docs/JOINT_4D.md) 为准，参考物体和交付清单以 [OBJECT_GEOMETRY](../../../docs/OBJECT_GEOMETRY.md) 为准。4D 仅做几何与运动学，不用物体动力学或材料拟合修轨迹。
+Use the [joint 4D guide](../../../docs/JOINT_4D.md) for methods and acceptance and the [geometry guide](../../../docs/OBJECT_GEOMETRY.md) for the reference object and deliverables. This stage uses geometry and kinematics. Keep object dynamics and material fitting out of trajectory correction.
 
-1. 按 [CAPTURE](../../../docs/CAPTURE.md) 盘点相机、原生时间、裁剪/缩放、单位和外参方向。相同帧号不等于同步；保留原帧映射与深度有效掩码。
-2. 主动定位允许素材中的无遮挡静止时刻，按 OBJECT_GEOMETRY 使用当前物体的几何/结构先验，联合有效点云和图像建立或核验可用的参考 surface mesh；可结合动态观测交替完善。正式交付前对照源图与实际三维表面审核完整物体结构，不能仅凭轮廓误差、连通或开口计数接受。不把深度表面当中心线；桌上形状也不自动是无应力构形。
-3. 需要人手时可使用已有适用方法，选型或效果不足时按需调用 [hand-model-selection](../hand-model-selection/SKILL.md)。所有相机共同约束同一时刻的世界手物状态，按 JOINT_4D 联合优化完整窗口。
-4. 区分可见几何、可靠材料对应、几何匹配和隐藏推断。跟踪 ID、最近空间点和归一化弧长不自动是材料 ID；接触等辅助约束只在有证据处启用。优先修影响交互含义的身份、相对位置和事件错误。
-5. 按 [TEMPORAL_QUALITY](../../../docs/TEMPORAL_QUALITY.md) 检查轨迹与最终回放，按 [QUALITY_TARGETS](../../../docs/QUALITY_TARGETS.md) 判断可用性。记录非关键残差，避免局部诊断阻塞完整候选生成。
-6. 按 [意图转录](../../../docs/PIPELINE.md#task-intent) 在已有任务说明区分原始动作和机器人必须实现的目标；这不改变几何重建，也不增加动力学约束。
-7. 按几何交付清单导出 MANO＋物体 mesh 的完整无动力学/无碰撞回放，并整理拟合事件的初态、激励和边界不确定性。回执接口需要时读 [TRANSFER_GATE](../../../docs/TRANSFER_GATE.md)。
+1. Follow the [capture guide](../../../docs/CAPTURE.md) to inventory cameras, native timestamps, cropping, scaling, units and extrinsic direction. Check synchronization independently of frame numbers. Preserve source-frame mappings and depth validity masks.
+2. Find unobstructed stationary views in the permitted footage. Combine priors for the current object with valid point clouds and images to build or verify a reference surface. Refine it with dynamic observations where useful. Compare the complete 3D structure with the source views before delivery. Silhouette error, connectivity and opening counts give partial evidence. A depth surface differs from a centerline. A shape resting on a table may still be stressed.
+3. Use an appropriate existing hand method if needed. See [hand model selection](../hand-model-selection/SKILL.md) to choose one or improve a weak result. Constrain a shared world state with every camera at each instant. Jointly optimize the complete window.
+4. Separate visible geometry, reliable material correspondence, geometric matches and hidden-state inference. A track ID, nearest point or normalized arc length needs additional evidence to identify material. Use auxiliary constraints such as contact only when supported. Prioritize identity, relative position and event errors that change the interaction.
+5. Check tracks and final replay against [temporal quality](../../../docs/TEMPORAL_QUALITY.md) and assess use against [quality targets](../../../docs/QUALITY_TARGETS.md). Record noncritical residuals and continue to a complete candidate.
+6. Use the [intent transcript](../../../docs/PIPELINE.md#task-intent) to distinguish the observed action from the robot's required result in the existing task description. Keep the geometry and dynamics constraints unchanged.
+7. Export a complete MANO and object mesh replay with dynamics and collision response disabled. Document uncertainty in the initial state, excitation and boundaries for fitting events. See the [transfer gate](../../../docs/TRANSFER_GATE.md) for receipts as needed.
 
-本 skill 不自带视觉模型适配器；复用当前允许工具并记录身份。上游变更只复核依赖它的下游证据。
+Use permitted vision tools and record their identities. This skill supplies no model adapter. After an upstream change, recheck the evidence that depends on it.

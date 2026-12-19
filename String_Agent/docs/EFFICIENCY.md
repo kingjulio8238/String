@@ -1,43 +1,43 @@
-# 编码、实验与存储效率
+# Efficient code, experiments and storage
 
-效率是编码和实验执行的必遵守要求，从实现设计开始考虑。按实际任务规模估算计算、内存和产物增长；优先消除重复工作，再决定是否需要更多资源。性能要求与科学/工程验收分别记录，速度不能替代正确性，也不设所有物体通用的速度门槛。
+Estimate compute, memory and output growth at task scale when designing an implementation. Remove redundant work before increasing resource use. Record performance and scientific or engineering acceptance separately. Throughput depends on the object and task.
 
-本文是Main和efficiency_auditor共用的效率规则定义；审计角色只补充只读权限、取证与报告职责，调度边界见 [DELEGATION](DELEGATION.md)。
+The lead agent and `efficiency_auditor` share these rules. See [optional reviews](DELEGATION.md) for read-only scope, evidence, reports and scheduling.
 
-## 写代码时
+## Design the execution loop
 
-- 高频循环只做当前控制、积分和必要失效检查。标量守卫与完整诊断导出分开：每步必要的力/穿透/有限值检查保留，字典、列表、格式化和完整接触记录在实际采样或异常时构建。
-- 模型身份、名字到 ID 的映射、固定数组、拓扑和不变量尽量在初始化计算；复用缓冲区，优先批量数组操作。避免每步重复加载模型、哈希大文件、启动进程或遍历全部历史产物。
-- 复用原生求值结果，检查是否重复调用完整 forward/碰撞/约束求解。改变调用顺序前核对控制所需缓存、力的求值时刻及积分语义，不能让控制或诊断读到过期数据。
-- 渲染、全量分析、压缩和大文件写入放在需要它们的阶段，避免跟着每个物理步执行。诊断粒度按当前问题选择，异常记录与必要检查点仍需可靠落盘。
-- checker/inspector 有明确调用者、被保护的不变量和适用阶段。删除或合并重复、已被替代、无消费者且无独立验证用途的入口；先查调用、测试、schema 和文档引用。不因近期未触发就删除失败检测、阶段门槛或数值守卫。昂贵的可选检查按需运行。
+- Limit the hot loop to current control, integration and required failure checks. Keep per-step guards for force, penetration and finite values. Build dictionaries, lists, formatted output and full contact records only at sample points or on exceptions.
+- Resolve model identity, name-to-ID maps, fixed arrays, topology and invariants during initialization. Reuse buffers and batch array operations. Keep model loading, large-file hashing, process launches and historical scans out of the step loop.
+- Reuse native results. Check for duplicate forward, collision and constraint solves. Before reordering calls, verify control caches, force evaluation time and integration semantics. Controllers and diagnostics must read current data.
+- Schedule rendering, full analysis, compression and large writes at the relevant stage. Select diagnostic resolution for the question. Persist anomalies and recovery checkpoints reliably.
+- Identify the caller, protected invariant and stage of each checker. Check code, tests, schemas and documentation before retiring redundant or superseded entry points with no consumer or independent purpose. Keep failure detection, stage gates and numerical guards even when they rarely fire. Run expensive optional inspections on demand.
 
-## 测量与实验选择
+## Measure costs and choose experiments
 
-新增或实质改动高频 I/O、诊断、初始化或其他高成本路径时，必须复用可信基准或用代表性短窗测量 wall-clock 和产物增长，再决定长实验范围；探针覆盖受影响的接触/控制工况，短窗通过不代替完整事件验收。相同实现已有可信基准时复用，轻量修改不要求重做整套 benchmark。
+Before a long run after a substantial change to frequent I/O, diagnostics, initialization or another expensive path, reuse a reliable baseline or measure elapsed time and artifact growth in a representative window. Include the affected contact and control conditions. Check the full event separately. A small edit need not trigger a full benchmark when a valid measurement already covers its implementation.
 
-| 指标 | 定义与解释 |
+| Measure | Definition |
 | --- | --- |
-| 模拟成本倍率 | 端到端墙钟秒 / 实际模拟时长秒，越低越快；包含哪些启动、落盘和验收成本须说明，不能用绝对终止时间当模拟时长 |
-| 单步成本 | `1000 * loop_wall_s / integration_steps`，单位 ms/步；循环计时范围和实际积分步数须明确，优化迭代不冒充积分步 |
-| 开销分布 | 按需测求解、控制、守卫/诊断、序列化/I/O、渲染；分项若有嵌套单列，不能相加或凭代码行数推断占比 |
-| 资源与产物 | 实际 CPU/GPU 使用、必要时的峰值内存，以及输出字节数/增长；分配了 GPU 不代表求解器使用它 |
-| 实验产出 | 在所花墙钟时间内通过的任务事件、排除的解释与失败原因；沿用已有事件/报告，不把稳定模拟秒数当任务进展 |
+| Simulation cost ratio | End-to-end wall seconds divided by elapsed simulated seconds. Lower is faster. Declare startup, writing and validation costs included. Use elapsed time even for a nonzero starting clock. |
+| Cost per step | `1000 * loop_wall_s / integration_steps` in ms per integration step. Declare the timed region. Solver iterations and optimizer iterations are separate counts. |
+| Cost breakdown | Measure solving, control, guards and diagnostics, serialization and I/O, and rendering as needed. Identify nested measurements to prevent double counting. Line counts give no timing evidence. |
+| Resources and files | Actual CPU and GPU use, peak memory where relevant, output bytes and growth. An allocated GPU may remain unused. |
+| Experiment yield | Events passed, explanations ruled out and failures understood per elapsed time. Reuse existing event reports. Stable simulation time alone says little about progress. |
 
-记录硬件/并发负载、代码与模型身份、步长/求解设置、测量窗口和诊断配置。同条件比较基准；共享机器上的偶然差异或一次短测不能证明稳定加速。未测项标未知，不编造耗时占比或收益。
+Record hardware, concurrent load, code and model identity, integration and solver settings, window and diagnostics. Compare under equivalent conditions. Treat shared-host variance and isolated short samples cautiously. Mark missing measurements unknown.
 
-长实验前结合相关工况的速度估算完成时间与输出大小，并按有限预算选窗口和独立候选并行度。相对可比基准明显变慢，或预计代价超过当前计划时，先定位求解、重复调用、Python 诊断、I/O 或资源竞争；修复实现、缩小区分实验或调整排程，再继续有意义的实验。没有空闲算力时不重复启动同一实验。
+Estimate completion time and output size using comparable runs. Select windows and concurrent independent candidates within budget. If the forecast exceeds the plan or performance drops materially, distinguish solver work, duplicate calls, Python diagnostics, I/O and contention. Correct the implementation, narrow the discriminating test or change scheduling. Avoid duplicate launches on a saturated host.
 
-已确认可行为等价消除的重复开销，必须在下一次受影响运行前修复并核验；不能仅记录成本后继续复制已知低效实现。正在运行的实验先按原身份收尾，不修改其源码或输入。高频累计遥测只更新必要摘要和新增或有界数据，避免随历史增长反复序列化、同步整份记录；保留原采样、最终接口、异常证据和可恢复状态。测量优先复用 runner、progress 和已有报告，不逐 rollout 新增 profiler、checker 或重复摘要；无法证明某项检查可等价省去时保留并调查。
+Fix confirmed, behavior-preserving reductions in redundant work before the next affected run. Keep an active experiment's code and inputs intact through completion. Update cumulative telemetry with bounded summaries or new records, preserving sampling, final interfaces, anomalies and restart state. Avoid serializing or synchronizing the entire history each time. Reuse runner, progress and report measurements. Retain an expensive check until an equivalent replacement has been demonstrated.
 
-参数拟合的推荐执行路径见 [PHYSICAL_IDENTIFICATION](PHYSICAL_IDENTIFICATION.md#推荐搜索路径)。并发以单位墙钟时间完成的有效评价数和总成本衡量，不以GPU占用率或进程数衡量；资源允许且吞吐仍提升时增加并发，否则减少竞争。正常数值循环与等待尽量由普通 Python 完成，在批次终态、异常或需研究判断时再交 Main；沿用现有超时、进度与恢复检查，不为此增加 Agent 或常驻管理框架。
+See the [recommended fitting search](PHYSICAL_IDENTIFICATION.md#recommended-search). Optimize useful evaluations per wall second and total cost. Increase concurrency while resources permit and throughput improves. Reduce contention when it stops helping. Use ordinary Python for numerical loops and waiting. Involve the lead at batch completion, on exceptions or when a research decision is needed. Keep the existing timeouts, progress and recovery checks without adding agents or persistent managers.
 
-加速候选用同输入比较相关轨迹、完整可恢复状态、力/接触、告警与失败判定，同时证明实际性能收益；验证范围与收益范围一致。改变材料、网格、dt、积分器或求解精度属于另行版本化的数值/物理变更，遵守已有冻结和验收契约，不能混作代码清理。
+Before adopting a speedup, compare the relevant trajectories, complete recoverable state, forces, contacts, alerts and failure decisions on identical inputs. Measure the performance gain in the same scope. Changes to materials, mesh, time step, integration or solver precision require a separately versioned physics or numerical experiment under the existing freeze and acceptance contracts.
 
-## Artifact 生命周期
+## Artifact lifetime
 
-先记录产物的大小、消费者、依赖和恢复用途，再清理。当前最佳、采用链、冻结资产、原始证据、必要回溯 checkpoint、故障证据及验收契约引用的文件保留。删除无引用的临时预览、重复导出和可再生缓存，清理前确认没有运行中的写入者，并留下路径/原因/释放字节的简短记录。
+Record sizes, consumers, dependencies and restart uses before cleanup. Retain the current best candidate, adoption chain, frozen assets, raw evidence, necessary rollback checkpoints, failure evidence and files referenced by acceptance. After checking for active writers, remove unreferenced previews, duplicate exports and reproducible caches within the authorized scope. Leave a concise record of paths, reasons and bytes freed.
 
-受哈希或 ledger 引用的文件须先完成显式迁移或退役及引用更新；当前接口不支持时先保留，避免把仍有效的候选变成产物损坏。新代码只生成服务当前 claim、诊断和恢复的产物；大数组用紧凑格式与摘要索引，不反复复制到 JSON、文本或模型上下文。清理和 profiler 自身的成本也计入计划，不为每次运行新增整套 checker 或重复性能报告。
+Migrate or retire hashed or ledger-referenced files explicitly and update references first. If the current interface cannot do this safely, keep the files. Generate only what supports the claim, diagnosis and recovery. Use compact arrays and summary indexes. Avoid copying large arrays into JSON, text or model context.
 
-这些是必须遵守的编码与实验决策规则；当前 runner 的计时、进度和超时字段见 [STATE_CONTRACT](STATE_CONTRACT.md#runner)。分项 profiler 与性能采用判断由任务实现，本文不代表已有自动性能门槛。
+Include cleanup and profiling in the plan. Reuse checkers and reports across runs. See the [runner](STATE_CONTRACT.md#runner) for timing, progress and timeout fields. Each task implements component profiling and the performance adoption decision. These rules do not imply an automated performance threshold.

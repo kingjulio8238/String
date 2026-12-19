@@ -1,27 +1,27 @@
-# 双手 MANO 与 YAM box＋Sharpa 共享设定
+# Two MANO hands and the YAM box with Sharpa hands
 
-这是用户跨物体使用的共同硬件和流程要求。默认配置见 [setup](../config/dual_hand_yam_box.json)，不包含任何物体拟合答案。新对象默认双手联合几何4D后直接进入机器人动作与物理候选优化，MANO物理验证按需选择；不因对象变化而退回单手或任意摆放的单臂。
+The [shared setup](../config/dual_hand_yam_box.json) describes hardware and workflow across objects. It contains no fitted object answers. The default route starts with joint geometry for both hands, then explores robot actions and physical candidates directly. Physical MANO validation is optional. Keep the two-arm setup when changing objects unless the task explicitly changes the configuration.
 
-公开装配参考为 [I2RT station 模型说明](https://github.com/i2rt-robotics/i2rt/blob/120c3c81400171174604e503943f8d1ebc891058/i2rt/robot_models/station/yambox_linear_4310_d405_decxin/README.md)。复用有来源的固定运动学树和两臂相对关系；将公开手部资产与明确记录的 Sharpa 转接结合。依赖缺失时按公开来源获取，不把某次对象运行生成的场景当成公共资产。
+Follow the [I2RT station description](https://github.com/i2rt-robotics/i2rt/blob/120c3c81400171174604e503943f8d1ebc891058/i2rt/robot_models/station/yambox_linear_4310_d405_decxin/README.md) for the fixed kinematic tree and the relationship between the arms. Combine public hand assets with a documented Sharpa adapter. Obtain missing dependencies from their original sources. An object-specific generated scene is unsuitable as a shared asset.
 
-本源码包保留 setup 约束和来源，未复制机器人网格、权重、旧场景或旧世界变换。`compiled_assets: null` 表示尚需在新运行环境解析资产；不是机器人已经验收。纯机器人资产可放共享依赖区并按哈希复用，必须确认其中没有旧物体、任务轨迹或调参结果。
+This package records the setup and sources. It excludes robot meshes, weights, earlier scenes and world transforms. `compiled_assets: null` means the new environment still has to resolve the assets. Reuse robot-only dependencies by hash after checking they contain no previous objects, trajectories or tuning results.
 
-新任务要核查实际资产的关节/碰撞模型、底座相对位姿、末端转接、整体世界注册。注册应参照操作者所在侧、物体朝向及完整操作所需空间，先检查关键姿态和进出路径，再固定整个 station。整个 station 可以做一致刚体注册，不能分别移动两臂来追随物体，也不能让固定底座随时间运动。缺失的箱体/转接几何记录近似范围；临近省略结构的接触要补证据。
+For each task, check the actual joints, collisions, relative base poses, adapters and world registration. Consider operator side, object orientation and clearance throughout the action, including approach and exit paths. Check key poses before fixing the station. Apply one rigid registration to the whole assembly. Keep both bases fixed relative to one another and fixed over time. Document any approximated enclosure or adapter, and investigate contacts near omitted geometry.
 
-## YAM 运动可行性与驱动范围
+## Motion and drive limits
 
-当前共同目标是 YAM 臂的运动学可行性：IK 可达、关节范围合法、轨迹连续，并检查实际路径中的自碰撞、双臂相撞及与环境的碰撞。端点 IK 成功不能代替路径检查。真实硬件的力矩、功率、持续额定能力及负载匹配不作为默认验收门槛，也不据此把 station 压近物体；任务明确要求硬件可执行性时才加入这些限制。
+The default YAM target is kinematic feasibility. Check reachability, joint ranges, path continuity, self-collision, arm–arm collision and environmental collision along the executed path. Endpoint IK alone covers only the endpoints. Apply measured hardware torque, power, continuous duty and payload requirements when the task explicitly calls for hardware feasibility. Preserve the workstation placement.
 
-保留原生机械臂动力学时，允许使用足够强且数值稳定的工程伺服跟踪 IK 轨迹。驱动增益和有限上限是版本化的仿真执行设定，可按跟踪与稳定性需要调整；同步核查关节级总驱动力限制、执行器控制/输出限制和控制器限幅，避免隐藏的旧上限阻碍跟踪。不为默认任务反复辨识机械臂力矩或拟合其执行器。这种设定及所得成功不证明真实 YAM 能承受相同载荷。
+With native arm dynamics, a sufficiently strong and numerically stable engineering servo may track the IK path. Version gains and finite limits as simulation settings. Adjust them for tracking and stability while checking joint-level aggregate force limits, actuator input and output ranges and controller clipping together. Inspect the effective limits to catch stale settings. Hardware actuator identification is optional for the default task. Simulated success cannot establish real YAM load capacity.
 
-此简化只针对 YAM 臂的驱动真实性。Sharpa 与物体仍须通过实际碰撞几何和原生接触完成抓持、滑动、穿越及释放，冻结物体自由演化；不以物体粘附或动态状态覆盖实现操作。物体/手部接触、数值稳定性和完整任务验收继续生效。
+This approximation concerns arm drives only. Grasp, slip, passage and release between the Sharpa hands and object still require actual collision geometry and native contact. Allow the frozen object to evolve freely. Attaching it or overwriting dynamic state invalidates that contact claim. Check numerical stability and the full task separately.
 
-## 接触部件与表面材质
+## Contact parts and surface materials
 
-Sharpa 的接触设定按当前型号、实际装配和接触部件确定。核对可能接触物体的指腹、指侧、掌面、关节外壳等表面；依据厂家资料、资产说明及可见结构记录材质与来源。铝、橡胶等是待核对的材质示例，不是整只手的默认设定。以最外层实际接触表面为准：若金属基体外有橡胶垫或涂层，接触模型应体现该表面。模型颜色不能单独证明材质，结构件材质也不能直接替代指腹表面材质。
+Identify the current Sharpa variant, assembly and potential contact parts. Inspect pads, finger sides, palm and joint housings. Document the material of each exposed contact layer using manufacturer information, asset notes and visible construction. For coated metal or a rubber-covered substrate, model the outer layer. Neither visual color nor structural material alone identifies a finger pad. Aluminum and rubber are examples to investigate.
 
-在任务的机器人模型/接触配置中保存碰撞几何或区域到表面材质的映射，以及它与当前物体表面构成的接触材料对、参数、依据和剩余假设；相同材料与设定可共用一个 profile。未确认部分使用有依据并明确标注的工程近似，不强制额外精确拟合。进入机器人阶段时审核这些接触对，不继承 MANO 皮肤或桌面参数，也不把整只手统一当作同一种表面。
+Store a mapping from collision geometry or region to surface material. For each pair with the current object, include parameters, evidence and remaining assumptions in the robot or contact configuration. Share a profile across identical materials and settings. Mark supported engineering approximations where exact data are unavailable. Review pairs on entry to the robot stage. Avoid copying MANO skin or table parameters to the hand or assuming one material everywhere.
 
-将实际接触配置纳入模型依赖及执行版本，回读生效参数，并在相关短窗口核查抓持、滑动和释放。物体冻结与版本变更按 [FIT_GATE](FIT_GATE.md#冻结什么)，具体模型/接触检查由任务适配器实现；setup 回执和哈希一致本身不证明表面材质或接触行为真实。
+Include the actual contact configuration in model dependencies and the execution version. Read back effective parameters and check short windows covering grip, slip and release. Follow the [freeze contract](FIT_GATE.md#what-to-freeze) for object changes. The task adapter implements the model and contact checks. A matching setup receipt and hashes establish identity only.
 
-共享平台正确不代表当前手物 4D、拟合、MANO 物理优化及整段复现或机器人控制已经通过。每个新任务仍生成自己的 setup 验收，绑定实际使用资产及坐标注册。
+Each new task needs a setup review bound to the actual assets and registration. Platform checks leave hand–object reconstruction, fitting, physical MANO optimization, full reproduction and robot control to their respective reviews.

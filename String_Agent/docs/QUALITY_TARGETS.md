@@ -1,31 +1,31 @@
-# 可靠几何、稳定交互、够用即止
+# Quality targets and stopping criteria
 
-默认工程目标是建立可复用的物体模型和交互参考，不是逐像素复原或精确测得全部材料常数。用户说“大概、95% 精准”时，解释为关键行为正确、残差可接受、改善收益很小时停止；没有定义误差、尺度、覆盖和真值来源时，不报告“95% 准确率”，也不把 P95 分位数当准确率。
+Aim for reusable object models and action references. Requests for an approximate result or “95% accuracy” generally ask for correct critical behavior and acceptable residuals. A numerical accuracy claim requires a defined error, scale, coverage and independent reference. P95 is a percentile of a distribution.
 
-## 三类要求
+## Three kinds of evidence
 
-| 类别 | 必须确认的内容 | 如何决定 |
+| Area | Verify | Decision |
 | --- | --- | --- |
-| 初始物体几何 | 米制尺度、主要尺寸/截面、拓扑、端部和可见表面与多视角一致；实际导出的表面与求解离散对应 | 在无遮挡静止帧投入足够核对，不能让材料参数补偿明显几何错误。未知底面/内部结构保持假设，不要求不可观测的完美真值 |
-| 稳定性与交互 | 关键时序、作用区域和事件顺序可靠；动力学数值稳定，实际接触支持目标操作 | 按当前用途评价；不影响用途的残差可保留，真实振动、快速运动和释放响应按任务解释 |
-| 拟合精度 | 指定拟合集中的主要形变、运动方向、幅度、响应时序及释放后趋势足以支持下游用途 | 不影响用途的局部形状差异可以保留；优先完善上述两类要求，再做有信息量的有限改进 |
+| Initial geometry | Metric scale, principal dimensions and sections, topology, ends, visible surfaces and correspondence between the exported surface and solver discretization | Inspect clear stationary views. Correct geometry before fitting materials. Keep hidden undersides and interiors as explicit assumptions. |
+| Stability and interaction | Timing, acting regions, event order, numerical stability and actual contact supporting the action | Evaluate residuals for the intended use. Interpret real vibration, rapid motion and release in the task context. |
+| Physical fit | Dominant deformation, direction, magnitude, response timing and post-release trends on the designated fitting set | Prioritize geometry and stability first. Refine local shape where it provides useful information. |
 
-## 误差预算与停止条件
+## Error budget and stopping
 
-在评估前，根据测量噪声、物体尺度和下游任务需要声明工程接受范围。全局外形和局部接触分别判断：长物体的总长度不能掩盖细小抓持区的巨大相对误差。报告原单位、归一化所用尺度、分位数/最大值、事件范围和观测来源。局部两点间距、轮廓宽度、总长度是不同指标，不能互相代称；重建参考不是独立实测真值。
+Declare engineering ranges before evaluation. Use measurement noise, object scale and downstream requirements. Evaluate overall shape and local contact separately. The total length of a long object can hide a large relative error at a small grip patch. Report units, normalization scale, percentiles or maxima, event scope and observation source. Keep local point spacing, silhouette width and total length distinct. A reconstructed reference is an estimate.
 
-几何和稳定性达标、关键响应/交互正确、剩余偏差不改变用途时，允许工程接受；不要求所有诊断都变成 PASS。将必须通过的接受指标与解释性诊断分开登记，保留后者的原始数值和失败状态。工程接受不等于材料唯一辨识、全帧零误差或独立科学验证通过。
+Engineering acceptance is possible when geometry and stability meet requirements, the critical response or interaction is correct and remaining deviations leave the intended use unchanged. Register required criteria separately from explanatory diagnostics. Retain raw values and failures in the latter. Engineering acceptance alone establishes neither unique material identification, exact frame agreement nor independent scientific validation.
 
-在一次有明确预算的拟合/改进计划内，达到可用标准即可停止。已经可用且进一步改善小于测量不确定性/任务收益，或有限尝试没有稳定改善时，保留较好的候选并前进，不循环扩大搜索或逐帧抠误差。硬问题未过时，预算耗尽只说明尚未完成，不能把平台期当通过。
+Set a bounded fitting or improvement plan. Stop when the result is usable and gains are smaller than measurement uncertainty or task value, or when additional trials yield no consistent improvement. Keep the best qualifying candidate. If a required condition is unmet at budget exhaustion, report it as incomplete. A plateau cannot justify a pass.
 
-用户明确改变用途或接受局部偏差时，记录原话、对象/时段/方面和新判断依据；新版本的工程接受可与旧诊断 FAIL 并存。不回写旧阈值或旧报告。需变更已注册 fit-policy 时，按 FIT_GATE 显式归档/重开并注册新用途策略，复用仍有效的观测和模型；这不要求重新搜索全部参数。没有用户改变用途时，不为让当前候选通过而事后放宽标准。
+If the user changes the intended use or accepts a local deviation, record the wording, object, interval, aspect and new rationale. A new engineering decision can coexist with an earlier `FAIL`. Keep existing thresholds and reports intact. To change a registered fit policy, follow the [fit gate](FIT_GATE.md) to archive or reopen explicitly and register the new policy. Reuse still-valid observations and models where possible. Never relax a criterion retrospectively to pass a candidate.
 
-## Agent 自主审查
+## Agent review
 
-agent 自主结合数值和视觉证据作工程验收，不默认请求用户逐物体观看。具体观看方法、时序覆盖、异常加密和盲区记录统一按 [TEMPORAL_QUALITY](TEMPORAL_QUALITY.md)；无连续播放器可使用该协议的组合审查，不伪称连续观看。
+The agent combines numerical and visual evidence for engineering decisions. Routine review does not require the user to watch every object. Follow [temporal quality](TEMPORAL_QUALITY.md) for viewing methods, coverage, denser sampling around anomalies and blind spots. If continuous playback is unavailable, use the combined review and describe the actual method.
 
-用户指出的问题按其影响范围复核；先前抽样结果不覆盖新反例。
+Reassess user-reported issues in their affected scope. Prior sampling cannot dismiss a new counterexample.
 
-## 对现有候选的应用
+## Existing candidates
 
-政策更新不是自动给现有结果签 PASS。核查实际几何和稳定性，按新用途重评残差，只刷新受影响的绑定；[PIPELINE](PIPELINE.md) 的阶段顺序与依赖保持不变。
+A policy update leaves old results unchanged until review. Check geometry and stability, reassess residuals for the new purpose and refresh only affected bindings. Preserve [stage order and dependencies](PIPELINE.md).

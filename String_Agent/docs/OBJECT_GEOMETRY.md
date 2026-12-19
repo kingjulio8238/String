@@ -1,51 +1,51 @@
-# 参考物体、动态重建与物理交接
+# Reference geometry, reconstruction and handoff to physics
 
-这是 [联合几何 4D](JOINT_4D.md) 的起点，不新增一个独立的接触或物理阶段。
+Reference geometry starts [joint 4D reconstruction](JOINT_4D.md). It introduces no additional contact or physics stage.
 
-## 默认输入与顺序
+## Default inputs and order
 
-默认原始素材开头存在一个物体完整摆在桌上、没有手部等遮挡的静止时刻。agent 应主动定位这个时刻，记录各相机对应的原生时间、帧号和图像；不必恰好取视频第 0 帧，也不默认要求用户另采数据。这个初始帧可以位于目标操作时间窗之前，但必须来自当前任务允许使用的素材。
+Look for a stationary, unobstructed view of the complete object on the table near the start of the permitted footage. Record the native timestamp, frame number and image for each camera. The view can precede the target action and need not be frame zero. Search the current material before requesting a new capture.
 
-完成相机标定后，先将多相机有效深度点云变换到统一的米制坐标系，再联合 RGB/IR 图像、物体分割和轮廓建立物体参考 surface mesh。参考 mesh、MANO 与后续动态几何使用同一坐标和尺度。物体“无遮挡”不意味着桌面下方或所有表面均可直接观测；补全区域和形状假设应明确，不把推断写成实测。
+After calibration, transform valid depth clouds into a shared metric frame. Combine them with RGB and IR, masks and silhouettes to build the reference surface mesh. The reference, MANO and dynamic geometry must share coordinates and scale. An unobstructed object can still hide its underside or interior. Label completed regions and assumptions.
 
-已有当前物体、当前允许数据产生的模型时，先核对来源、尺寸、拓扑和观测吻合程度再复用。已有有厚度的杆/胶囊或壳模型不应因文件格式不同被当作不存在；应提供其可导出的表面 mesh 和明确映射。参考 mesh 不能只是一条没有表面表示的中心线。
+To reuse an existing model, check its provenance in the current permitted data, dimensions, topology and agreement with observations. A rod, capsule or shell with finite thickness may already represent the object. Provide its exportable surface and an explicit mapping. A bare centerline lacks the required surface.
 
-## 建模与几何验收
+## Modeling and geometry review
 
-- 从点云中分离物体与桌面，使用有效性和置信掩码；融合多相机几何与图像，不用低质量深度强迫轮廓变形。
-- 根据物体选择几何参数化。绳可用中心线和有观测依据的截面生成表面，布可用曲面网格；不强制所有物体采用一种网格化算法。
-- 核对尺度、长宽厚/弧长、端部、连通性和表面形状。保存参考顶点与面、坐标变换、尺寸、原始帧和点云的身份。
-- 将生成的表面投回各相机，与有效点云和图像轮廓比较，记录有量纲的误差及未观测区域。仅生成三角面、涂成原物体颜色或看起来相似，不能代替这个检查。
+1. Separate object and table using validity and confidence masks. Combine geometry and images across cameras. Give low-quality depth appropriately low influence.
+2. Match the representation to the object. A rope may use a centerline and an observed section to generate the surface. A garment can use a surface mesh.
+3. Verify scale, length, width, thickness or arc length, ends, connectivity and surface shape. Save reference vertices and faces, transforms, dimensions and the identities of source frames and point clouds.
+4. Project the exported surface into each camera. Compare with valid clouds and silhouettes. Report errors with units and identify unseen regions. A triangulated or convincingly colored mesh still needs this check.
 
-结合当前物体类别和图像证据，主动使用几何与结构常识去噪、正则化和补全，再用可靠多视角观测约束尺度与可见形状。例如，外观支持圆截面的绳可以用平滑中心线和圆截面解释噪声；缝制T恤应保留前后衣片、袖部、缝合连接及领口、袖口和下摆开口。先验是可检验的工程假设，补全面不必逐点都有实测支持，但不能覆盖清楚的相反观测；参数与隐藏细节的不确定性照常记录。这属于几何建模，不引入材料辨识、动力学或碰撞响应。
+Use the object's structure and image evidence to denoise, regularize and complete geometry. Constrain scale and visible shape with reliable views. A smooth centerline and circular section may explain noise on a rope if supported by the imagery. A sewn T-shirt needs front and back panels, sleeves, seams and the actual neck, cuff and hem openings. Treat these priors as testable assumptions. Preserve contrary observations and report uncertainty in inferred parameters and hidden details. This stage excludes material identification, dynamics and collision response.
 
-Agent 应主动对照源图与实际导出的三维表面，审查它是否仍表示完整的当前物体，尤其核对关键开口、连接、局部截面和表面层次。低轮廓误差、连通分量或开口数量不能单独证明结构正确。高度场、复制偏移的面层等可以作初始化，采用前须检查其结构与可见形状是否足以支持本任务，不能只因生成方式方便就接受。粗化细小褶皱可以保留用途；缺失关键结构或错误的主要形状必须修复。完整表面不等于封闭水密网格，衣物等物体的真实开口应保留。
+Inspect the actual exported 3D surface beside source images. Check critical openings, connections, local sections and layers. Silhouette error, component counts and opening counts alone cannot establish structural fidelity. Height fields and offset duplicate surfaces can initialize a model. Review their structure and visible shape before adoption. Small folds may be simplified where the use permits. Repair missing key structures and large shape errors. Preserve real garment openings even when that leaves an open mesh.
 
-这里的点云约束是几何估计的观测约束，不是在模拟器中把物体焊接或吸附到点云。桌上静止的观测形状也不自动等于无应力参考构形；物理阶段单独声明所用参考状态假设，不在 4D 阶段用材料拟合来解释它。
+Point clouds constrain geometric estimation. They do not attach the object to observations inside the simulator. A stationary object on a table can be stressed. Declare the assumed reference state later in the physical model.
 
-参考几何与动态轨迹可交替改进，研究顺序按当前观测和用途决定；正式交付与物理 fit 前仍按 [质量目标](QUALITY_TARGETS.md) 审核几何。用所有有效视角联合约束同一表面；明确哪些视角只提供轮廓、哪些深度被排除及原因。检查实际导出/编译后使用的表面，而非仅检查中心线或用于生成它的点云：各视角分别报告轮廓覆盖与边界偏差、可见深度/表面距离、关键尺寸及局部截面。只有“点落在轮廓内”的单向检查会漏掉过细、缺失或多余几何，不能单独通过。必要时用相邻静止帧复核稳定性；不把优化目标本身的低残差称为独立验证。圆截面、固定厚度等简化可用，但需有当前观测支持和误差范围；mesh 加密对照不替代形状准确性检查。
+Reference geometry and dynamic tracks can be refined together. Follow [quality targets](QUALITY_TARGETS.md) before formal delivery or fitting. State which views contribute only silhouettes and which depth was excluded, with reasons. On the actual exported or compiled surface, report per-view silhouette coverage, boundary deviations, visible depth or surface distances, key dimensions and local sections. A one-way point-in-silhouette check can miss thin, missing or extra geometry. Use neighboring stationary frames to check stability where useful. Distinguish optimization residuals from independent validation. Support simplifications such as constant thickness with current observations and error bounds. Mesh refinement checks discretization separately from shape.
 
-## 联合 4D 与必须交付的回放
+## Joint 4D and geometric replay
 
-从参考物体开始，联合优化每时刻的物体位置、表面形变以及所需双手 MANO。保留同一物体身份和可追溯的表面连接/映射；优化中修改参考几何时保存新版本，并重新核对相关观测。
+Fit the object's world motion, surface deformation and required MANO hands at each instant. Keep one object identity and traceable connectivity or mapping. Version reference changes and recheck the affected observations.
 
-4D 交付必须包含在模拟器中的 MANO＋物体 mesh 回放，逐帧直接设置重建的几何状态。**关闭动力学步进、碰撞检测和接触响应，不用刚度、摩擦、阻尼或力驱动来生成或修正轨迹。** 出现的几何误差应回到观测优化处理，不能让碰撞响应把模型推到看似正确的位置。
+**For geometric replay, set the MANO and object mesh state directly at each frame with dynamics stepping, collision detection and contact response disabled.** Leave stiffness, friction, damping and applied forces out of trajectory generation and correction. Resolve geometric errors in the observation fit.
 
-默认覆盖完整目标操作时段，提供三视角三维回放及对应原视频的投影/深度对照。单独的手部预览、中心线、原视频叠图或六个短窗不能代替完整交付；阶段性结果可以保存，但必须标明实际覆盖。此处的几何回放与后续开启动力学的 MANO 任务复现是不同交付。
+Cover the complete target action by default. Deliver three-view 3D replay with projections and depth comparisons against the source film. Label the actual coverage of hand previews, centerlines, overlays and short windows. These are intermediate evidence. A later physical MANO reproduction requires a separate run.
 
-向 `target_4d` 的 evidence 登记以下文件及哈希：
+Register these files and hashes as `target_4d` evidence.
 
-1. 参考帧/点云来源、标定和坐标定义，参考 surface mesh 及其尺寸/观测误差。
-2. 同一参考物体对应的动态几何、MANO、时间映射与覆盖范围。
-3. 纯几何回放脚本/配置、完整视频及证明没有动力学步进或碰撞响应的执行记录。
-4. 物体几何清单：参考 mesh、表面到后续求解离散的映射（若已建立），以及实际资产身份；建议保存为 `object_geometry.json`，文件名不构成验收。
+- Reference frame and cloud provenance, calibration, frame definitions, reference surface, measurements and observation errors.
+- Dynamic geometry, MANO, time mapping and coverage for the same object.
+- Replay script and settings, full movie and execution record showing that dynamics stepping and collision response stayed disabled.
+- Geometry inventory containing the reference mesh, asset identities and surface-to-solver mapping when available. `object_geometry.json` is a suggested name. Review the content.
 
-## 同一物体进入 physical fit
+## Fit the same object
 
-正式物理拟合接收上述已审核的物体几何，而不是重新凭经验搭一条绳或另一份尺寸相近的模型。需要杆、壳或体积求解离散时，绑定参考表面与其映射，检查编译前后形状、尺寸和拓扑一致，再固定该轮参数搜索使用的离散。候选和拟合证据同时引用参考 surface mesh 与求解网格的哈希；它们表示同一个物体。
+Start the formal fit with the reviewed geometry. For a rod, shell or volume discretization, bind its mapping to the reference surface. Check shape, dimensions and topology before and after compilation. Freeze discretization for the search. Reference both surface and solver mesh hashes in the candidate and fitting evidence.
 
-后续边界、参数搜索与唯一模型冻结按 [FIT_GATE](FIT_GATE.md)；跨事件和网格对照的结论范围按 [PHYSICAL_IDENTIFICATION](PHYSICAL_IDENTIFICATION.md#模型边界与搜索)。几何变更必须单列，不能作为材料参数改善。
+See the [fit gate](FIT_GATE.md) for boundaries, parameter search and freezing a unique model. Follow the [model and search limits](PHYSICAL_IDENTIFICATION.md#model-boundaries-and-search) for claims across events and meshes. Account for geometry changes separately from material improvement.
 
-## 既有任务的衔接
+## Continue an existing task
 
-如果用户明确要求已有拟合继续保留、先补重建，不因本流程更新自动清空结果、重新初始化或重跑材料搜索。保留原模型及其验证范围，完成缺少的几何重建/回放与资产绑定；对确实改变的几何、标定或边界做依赖范围内的复核。只有证据表明旧物理参数不适用时才重新拟合，不能把新流程要求倒填为旧结果已经通过。
+If the user requests preserving the fit while completing reconstruction, retain the model and its validation scope. Fill gaps in reconstruction, replay and asset binding. Recheck only dependencies affected by geometry, calibration or boundary changes. Refit when evidence invalidates the old parameters. Leave unperformed historical checks open.

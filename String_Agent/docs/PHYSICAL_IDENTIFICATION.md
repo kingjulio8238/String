@@ -1,52 +1,49 @@
-# 从 4D 观测到物理 fit 的研究约束
+# Identify physical parameters from 4D observations
 
-辨识不要求独立采集视频，也不强制先完成独立fit阶段。默认机器人联合探索按 [FIT_GATE](FIT_GATE.md#机器人联合探索) 从材料/商品信息和几何给出初值，利用任务视频中有信息的交互修正。按需要交替修正有证据的不确定量；不能自由改变观测手运动来补偿任意材料。用于辨识的真实时间、边界和物体响应不能随机器人成功目标重写。观测一致性和机器人成功分别报告。
+A separate capture or independent fit stage is optional. In the default [joint robot search](FIT_GATE.md#joint-robot-search), initialize from geometry and product or material information, then refine using informative interactions in the task video. Alternate updates to documented uncertainties as appropriate. Preserve the measured hand motion, timing, boundaries and object response used for identification. Report observation agreement and robot success separately.
 
-多视角物体辨识的通用科学要求。有效证据可以复用，但跨阶段必须通过任务 profile 的依赖；工作模型不豁免阶段检查。
+Reuse valid evidence under the current task profile. Working models still need the applicable stage checks.
 
-## 数据与物体
+## Data and object
 
-物体图像驱动的公开资料调查和先验记录按 [OBJECT_RESEARCH](OBJECT_RESEARCH.md)；本页定义科学比较与结论范围，工程采用和冻结见 [FIT_GATE](FIT_GATE.md)。
+Follow [object research](OBJECT_RESEARCH.md) to investigate priors from imagery. Apply the [fit gate](FIT_GATE.md) for engineering adoption and freezing. Use the following principles to bound scientific claims.
 
-盘点全部合格相机和事件。两个视角/两段简单动作是常见最低输入设定，不代表信息已足以辨识所有参数。训练/开发/留出按完整事件或独立采集划分；随机相邻帧不制造独立验证。用过留出结果调方法，就登记成为 development。
+- Inventory eligible cameras and events. Two views and two simple actions are common starting conditions. They may leave parameters unidentifiable. Split training, development and held-out sets by complete event or independent capture. Adjacent frames share information. Reclassify a holdout as development if it influenced tuning.
+- Fit on the observation clock. Document retimed controls as a separate downstream task. Bind calibration to device, imaging settings, mounting and valid interval. Mark inferred hidden geometry, material correspondence and boundary conditions. They cannot independently validate themselves.
+- Compare observations and the compiled model in the same state and world frame with fixed cameras. Review shape, arc length or dimensions, mass, ends, topology and collisions. Quantify size changes introduced by meshing or export separately from observation uncertainty. Distinguish a rest metric from a shape at one time.
+- A relaxed, low-preload state can be a working hypothesis. Revisit it when release produces recoil or there is visible tension or compression. Avoid fitting the current frame with an unconstrained hidden prestress field.
 
-真实观测时钟进入物理 fit；若另做控制轨迹 retiming，作为下游不同任务记录。校准绑定设备、成像配置、安装位置和有效时间。隐藏几何、材料对应和边界的推断单独标记，不能利用它们同时证明自己正确。
+## Model boundaries and search
 
-基准观测与编译后模型比较同一状态、同一世界坐标和冻结相机：实际形状、弧长/长宽厚、总质量、端部、拓扑和碰撞几何。网格化/导出造成的尺寸变化不能借观测不确定性掩盖；参考静止度量和该时刻形状是不同概念。
+Use the [same reviewed geometry](OBJECT_GEOMETRY.md#fit-the-same-object) and [freeze the model, mesh and parameters](FIT_GATE.md#what-to-freeze). Events may have distinct measured starting states and boundaries. Keep lengths, friction, material and discretization consistent when testing generalization. Record numerical mesh comparisons separately. Attribute geometry changes separately from material effects.
 
-“松弛低预载”可作为明确的工作假设，并非物理定理。释放回弹或可见张紧/压缩证据提示重新检查它。不得为拟合当前画面随意引入一个看不见的自由预应力场。
+For simple identification events, an ideal grip can impose observed motion on an explicit material region. The remaining object evolves dynamically. Replacing free geometry each frame or attracting it to observations changes the prediction task. A fitting fixture gives no permission to attach an object to a simulated hand during manipulation.
 
-## 模型、边界与搜索
+Prefer sample measurements, followed by sourced product or material priors. Record physical meaning, units, range, source, conversion to solver parameters and assumptions. Distinguish Young's modulus, hardness, flexural rigidity `EI`, rod section properties and contact `solref` or stiffness.
 
-几何交接按 [OBJECT_GEOMETRY](OBJECT_GEOMETRY.md#同一物体进入-physical-fit)，模型/网格/参数冻结按 [FIT_GATE](FIT_GATE.md#冻结什么)。科学比较时，不同事件可有各自初态和观测定义的边界，不能按事件调长度、摩擦、材料或重网格来伪装泛化。数值验证的网格对照单独登记，不能把更换几何的改善当作同一网格上的材料改善。
+Verify that the code actually applies a parameter and that its variation produces the expected response. Then assess excitation and identifiability. Compare against a valid baseline. Consider log parameters for positive variables spanning orders of magnitude. Choose optimization or sampling according to dimension, nonsmoothness and cost.
 
-简单辨识事件可用明确材料区域的理想抓持边界，物体其他部分由动力学演化；不能逐帧覆盖自由几何或加观测吸引力后声称纯物理预测。这个边界假设不授权真实手物任务中的脚本粘附。
+Calibration, geometry, initial state, grip location and timing can confound materials. Isolate them with small discriminating tests or sensitivity comparisons. Avoid fitting all unknowns simultaneously. Native stress and other internal diagnostics can explain a candidate. Evaluate predictions against physical observations.
 
-参数优先使用样品测量，其次有出处的产品/材料先验。每项记录物理含义、单位、适用范围、来源、转为求解器参数的公式和假设。E、硬度、EI、杆截面参数、接触 solref/stiffness 不直接互相等同。
+## Recommended search
 
-先验证参数确实进入当前代码/模型并产生相应响应，再评估激励与辨识性。以合理有效基准作对照；正且跨数量级的变量可用 log 参数化。根据维数、非光滑性和代价选择优化/采样，不默认固定搜索算法、固定预算或所有参数同时放开。
+Research priors, fix supported quantities and ranges, run a bounded loss optimization and choose concurrency from measured throughput. This is a recommendation. Low-cost controls, local diagnostics and sequential adaptive methods remain available. Choose the optimizer, batch size, worker count and review cadence per task.
 
-校准、几何、初态、抓持区域/时序的不确定性可能与材料误差混淆。用少量区分实验或敏感性对照定位，不无约束地同时拟合所有自由度。新增模拟器内部量帮助解释候选，但模型内部应力好看不替代真实观测误差。
+1. Use [sample and product evidence](OBJECT_RESEARCH.md) to distinguish fixed inputs, fitted parameters and sensitivity assumptions. Cite each fixed value and the source and uncertainty of each range. Label engineering assumptions.
+2. Fix the model, observation clock, initial states and boundary definitions for the search. Declare valid regions, unit normalization and loss weights before comparing candidates. Use one parameter vector across related development events. Keep holdouts out of selection. Failed or missing runs must never earn a low loss. Preserve numerical, validation and freeze requirements.
+3. Use Python and existing optimization libraries for proposals, actual simulation and loss evaluation. Reuse outputs after checking identity. The lead chooses scope and methods and handles exceptions and scientific decisions. At the budget or review point, inspect plateaus, bound hits, noise and model or boundary limitations before considering wider ranges.
+4. Batch independent candidates or events in a bounded queue when worthwhile. A proposal that depends on the previous loss must wait for that result. Compare [throughput, total cost and memory](EFFICIENCY.md#measure-costs-and-choose-experiments) at different concurrency levels. Test independent state and compatibility for same-GPU processes or native batching. Preserve input identity, runner, failure behavior and acceptance. Use serial evaluation when dependencies, resources or throughput favor it.
 
-## 推荐搜索路径
+## Evidence to report separately
 
-通常优先考虑“调查先验 → 固定有依据的量与参数范围 → 有预算的 loss 优化 → 按吞吐安排并行”。这是推荐策略，不是新增阶段或固定算法；低成本对照、局部诊断、顺序自适应搜索等方法仍可按问题选择。具体优化器、批大小、并发数和复核频率由任务决定，不把某个物体的设置推广为通用要求。
-
-- 按 [OBJECT_RESEARCH](OBJECT_RESEARCH.md) 结合样品测量与公开商品/材料资料，区分固定值、待拟合参数和敏感性假设。固定值须有依据，待拟合范围保留来源与不确定性；资料不足不等于全部参数都应放开，也不能将工程假设包装成实测真值。
-- 固定本轮模型、观测时钟、初态与边界定义，预先明确观测有效区域、loss 的单位归一化和权重。用同一参数向量评价相关开发事件；留出不参与选择，数值失败或缺失输出不能产生有效低 loss。loss 改善不替代既有数值、验证与冻结门槛。
-- 优先让普通 Python 与已有优化库完成候选提出、真实模拟和 loss 评价的有界循环，复用身份核对后的有效输出。Main 负责范围、方法、异常与科学采用，不必逐候选调用 LLM 猜参数；到预算或复核点再检查停滞、边界命中、噪声与模型/边界限制，不盲目扩范围。
-- 有独立候选或事件且并发值得时，采用批量候选与有界队列；顺序算法中依赖上一个 loss 的提案不能直接当作独立候选。按 [EFFICIENCY](EFFICIENCY.md#测量与实验选择) 比较单个与多个并发的有效评价吞吐、总成本及内存，选择实测更有效的 CPU/GPU 排程。同 GPU 多进程或后端原生批处理均需独立状态与兼容性验证；并发不改变输入身份、runner、失败语义或验收。无吞吐收益、资源不足或依赖不允许时，串行是合理选择。
-
-## 分别报告的证据
-
-| 结论 | 所需支持 |
+| Claim | Required support |
 | --- | --- |
-| 实现/数值有效 | 模型编译、状态有限、时间推进、边界传力、参数生效、几何不变量 |
-| 拟合改善 | 相同观测/遮挡/时钟/归一化下与有效基准比较，避免无效候选低 loss |
-| 数值收敛 | 保持同一尺寸/质量/静止度量/边界，检查 dt/网格的响应及必要的重拟合稳定性 |
-| 局部辨识性 | 有效扰动、激励及参数响应区分；差分失败不自动是不辨识，满秩也不证明全局唯一 |
-| 独立验证 | 冻结同一个模型后在未参与选择的事件上预测，不按验证残差再调初态/参数 |
-| 原生手物成功 | 实际手、有限驱动、真实碰撞/摩擦、完整交互/释放；不能从理想抓具验证继承 |
-| 机械臂可执行 | 声明的机器人 IK/关节/碰撞或完整动力学范围；二者分别验证 |
+| Implementation and numerical validity | Compilation, finite state, advancing time, boundary force transmission, effective parameters and geometric invariants |
+| Improved fit | A valid baseline under identical observations, masks, time and normalization. Reject invalid low losses. |
+| Numerical convergence | Keep dimensions, mass, rest metric and boundaries consistent. Check response under time-step and mesh changes, and refit stability where needed. |
+| Local identifiability | Valid perturbations, excitation and distinct parameter responses. Failed differences are inconclusive. Full rank alone cannot prove global uniqueness. |
+| Independent validation | Predict unseen events with a single frozen model. Keep initial states and parameters independent of validation residuals. |
+| Native hand–object success | Actual hands, finite drives, real collision and friction response, complete interaction and release. Ideal gripper tests have a different scope. |
+| Robot feasibility | Check IK, joints and collisions separately from any full dynamics claim. State which scope was tested. |
 
-未完成项记 INCOMPLETE，有反例记 FAIL。工程前进条件按 [FIT_ACCEPTABLE](FIT_GATE.md#何时允许前进)，停止与用途变更按 [QUALITY_TARGETS](QUALITY_TARGETS.md#误差预算与停止条件)；不要求所有严格科学结论都通过。最终交付唯一正式模型入口、事件初态/边界、观测与模拟对照、验证范围和限制。
+Record missing evidence as `INCOMPLETE` and counterexamples as `FAIL`. See [FIT_ACCEPTABLE](FIT_GATE.md#when-to-proceed) for engineering progress and [quality targets](QUALITY_TARGETS.md#error-budget-and-stopping) for stopping and changes of use. Provide one canonical model entry point, event initial states and boundaries, observation comparisons, validation scope and limits.

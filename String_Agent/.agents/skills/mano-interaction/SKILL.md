@@ -1,14 +1,14 @@
 ---
 name: mano-interaction
-description: 在冻结物体上以联合4D为参考，通过MuJoCo原生接触和有限驱动优化MANO动作，完成整段操作；用于按需物理验证或显式选择的MANO先行路径。
+description: Optimize a MANO sequence on a frozen object with finite drives and native MuJoCo contact, using joint 4D as a reference. Use for physical validation or an explicit MANO-first route.
 ---
 
-# MANO 物理交互优化
+# Optimize a physical MANO interaction
 
-入口为已验收联合 4D 和唯一冻结物体。任务目标、物理边界、rough arm 和执行/验收接口见 [MANO_OPTIMIZATION](../../../docs/MANO_OPTIMIZATION.md)。
+Start with accepted joint 4D and a single frozen object. The [optimization guide](../../../docs/MANO_OPTIMIZATION.md) covers goals, boundaries, the rough arm, execution and acceptance.
 
-以示教的操作意图为参考，通过真实接触和有限驱动完成操作，使实际末态支持下一动作。抓点、动作、控制和优化方法由 Main 自主选择；诊断与独立接触试验按需要使用。
+Follow the intent of the demonstration. Use actual contacts and finite drives to achieve the task and leave an executed state suitable for the next action. The lead agent chooses grasps, actions, controls and optimization methods. Use diagnostics and standalone contact tests where useful.
 
-保存接口要求的实际控制、轨迹、时间映射和执行记录。最终固定选定模型和控制，从一致初态完整执行并验收；局部结果不代替整段完成。
+Save the required controls, executed trajectories, time mapping and execution record. Hold the selected model and controls fixed for a full run from a consistent initial state. Check the entire sequence as well as individual events.
 
-优化器按成本与证据选择；该 skill 不自带 MANO 控制器。`phase=mano_replay` 是兼容名称，其含义是物理动作优化及复现。
+Choose an optimizer based on cost and evidence. This skill does not include a MANO controller. The compatibility field `phase=mano_replay` means physical action optimization and reproduction.

@@ -1,22 +1,21 @@
 ---
 name: interaction-transfer
-description: 从手物几何4D和任务意图生成机器人动作，结合真实观测优化物理候选，以原生接触完成操作；YAM默认允许工程伺服。
+description: Transfer task intent and 4D hand–object geometry to a robot. Fit candidates against observations and test execution with native contacts. The default YAM setup permits engineering servos.
 ---
 
-# 交互转移
+# Transfer an interaction
 
-按 [TRANSFER_GATE](../../../docs/TRANSFER_GATE.md) 核对当前 profile 的入口。新任务默认读取联合几何4D与任务意图，不要求MANO物理完成；显式选择MANO前置的旧路径继续核查其实际执行。物理候选探索和最终冻结按 [FIT_GATE](../../../docs/FIT_GATE.md#机器人联合探索)。
+Check the selected profile against the [transfer gate](../../../docs/TRANSFER_GATE.md). New tasks start from joint geometric 4D reconstruction and task intent. A completed physical MANO sequence is optional. Verify executed MANO results if the chosen route requires them. Follow the [joint robot search](../../../docs/FIT_GATE.md#joint-robot-search) for candidate exploration and final parameter freezing.
 
-核验 [机器人 setup](../../../docs/YAM_BOX_SETUP.md)、运动学树、底座关系和末端转接，不能通过移动固定底座提高可达性。根据机器人实际指腹、关节与有限物体截面生成动作，不强迫照搬 MANO 世界姿态或固定小信赖域。
+Verify the [robot setup](../../../docs/YAM_BOX_SETUP.md), kinematic tree, base relation and tool adapters. Keep fixed bases in place. Plan using the actual pads, joints and finite cross-section of the object. A MANO world pose and a small trust region are optional starting points.
 
-按 [YAM 运动可行性与驱动范围](../../../docs/YAM_BOX_SETUP.md#yam-运动可行性与驱动范围) 检查 IK、关节范围、连续路径和碰撞。默认允许数值稳定的强工程伺服；真实硬件力矩和功率不阻塞推进，也不作为缩近工位的理由。声明并同步实际生效的驱动限制。
+Check IK, joint limits, continuous paths and collisions under the [motion and drive rules](../../../docs/YAM_BOX_SETUP.md#motion-and-drive-limits). The default simulation allows strong, numerically stable engineering servos. Hardware torque and power verification is separate. Keep the workstation geometry intact. Declare and synchronize the drive limits that actually take effect.
 
-接触设置采用 [接触部件与表面材质](../../../docs/YAM_BOX_SETUP.md#接触部件与表面材质) 的合理工程近似，按 [软接触压入与穿透判断](../../../docs/MANO_OPTIMIZATION.md#软接触压入与穿透判断) 评价实际执行。
+Use the [contact parts and surface materials](../../../docs/YAM_BOX_SETUP.md#contact-parts-and-surface-materials) for engineering approximations. Evaluate actual execution with the [indentation and penetration guide](../../../docs/MANO_OPTIMIZATION.md#soft-contact-indentation-and-penetration).
 
-开始机器人阶段先查看选定原视频/4D窗口和已有TASK中的 [意图转录](../../../docs/PIPELINE.md#task-intent)，在现有计划中简述当前操作及预期物体变化。双手分工、抓点和路径默认自由，结合机器人实际几何选择抓点、开口、手型、路径和时序；无需数值复制MANO或先执行不可行的参考基线。用真实接触检验当前事件及 [后续可执行性](../../../docs/MANO_OPTIMIZATION.md#局部修正与后续可执行性)，不能继承MANO的可行性结论。IK成功不等于抓持或完整任务成功。
+1. View the selected source video or 4D window and the [intent transcript](../../../docs/PIPELINE.md#task-intent) in the current TASK. State the action and expected object change in the existing plan.
+2. Choose hand roles, grasp locations, aperture, posture, paths and timing for the robot. An infeasible reference baseline need not run. Check contact at the current event and [feasibility of later actions](../../../docs/MANO_OPTIMIZATION.md#local-corrections-and-later-actions). Check IK, grasp and full task success independently.
+3. Declare actual drives and boundaries. Distinguish finite-drive native contact from object attachment, unlimited drives and prescribed hand or object motion. Before reusing or splicing an accepted prefix, verify state, time and model identity with [`compare_prefix`](../../../docs/SIMULATOR.md) where appropriate.
+4. Test a short window. Check that the object follows, stays held and forms the intended relation. Revise or roll back an empty grasp or incorrect action before extending the run. Read the existing `diagnostic_summary` and evidence references on a new failure. Use cases and queries as needed. AL statistics alone cannot establish retention. Reuse unchanged context during local sampling.
 
-声明实际驱动和边界机制，物体 attachment、无限驱动、运动学处方手轨迹或处方物体轨迹不能混称有限驱动的原生接触执行。复用或拼接已接受前缀时核对状态、时轴和模型身份；可用 `compare_prefix`，查询接口见 [SIMULATOR](../../../docs/SIMULATOR.md)。
-
-短段先判断衣料/物体是否实际随手运动、保持及形成所需关系，明确空夹或错误操作时及时修改或回退，不继续跑无效长段。新失败时读已有实验的diagnostic_summary和证据引用，按问题使用Cases/Query；AL统计不冒充抓持成功。正常局部采样不反复读取未变化上下文。
-
-交付完整控制与实际执行，核验目标事件及释放，按证据分别报告运动学、碰撞、动力学范围和剩余限制。
+Deliver the complete controls and executed trace. Verify target events and release. Report kinematics, collision checks, dynamics coverage and remaining limitations separately.

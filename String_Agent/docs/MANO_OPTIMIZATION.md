@@ -1,68 +1,68 @@
-# MANO 物理交互优化与整段复现
+# Optimize and reproduce a physical MANO interaction
 
-此阶段物体和手均通过动力学执行，以联合 4D 的位姿为初始参考，通过实际执行修正手腕、手指、时序和控制，让抓持、拿起、交接、目标操作及释放成立。phase/mode 和最终回执名继续使用 mano_replay 以避免不必要的格式迁移；它的语义不再是固定轨迹播放。
+Run dynamics for the object and hands. Initialize from joint 4D, then use executed results to adjust wrists, fingers, timing and control through grasping, lifting, handoff, the target action and release. The phase, mode and final receipt retain the compatibility name `mano_replay` for this physical optimization and reproduction stage.
 
-## 参考语义与动作自由
+## What the reference constrains
 
-人类4D是操作示教和候选初始化，不是操控数值真值。任务意图、必要关系与动作自由的唯一通用定义见 [意图转录](PIPELINE.md#task-intent)；双手分工或具体材料点不自动固定。参考数值差异可作诊断，不默认设成接受阈值；只有任务明确要求量化复刻时才声明相应指标。
+Use human 4D as a demonstration and initializer. The [intent transcript](PIPELINE.md#task-intent) defines the goal, necessary relations and freedom of action. Hand roles and specific material points remain adjustable unless the task requires them. Numerical differences from the demonstration can be diagnostic. Register quantitative replication metrics when explicitly required.
 
-允许直接选择可执行抓法、换抓点、重定时或用真实接触整理物体，不必先尝试数值复刻再证明失败。首个baseline是根据示教意图与当前状态生成的适配动作。判断候选是否完成当前操作并支持后续任务，不以精确对齐参考点或局部姿态loss代替结果。参考哈希绑定用于追溯来源，不要求执行数值与参考相同。
+Choose an executable grasp, change grip locations, retime the motion or use real contact to arrange the object. The first baseline can adapt the demonstrated intent to the current state directly. Evaluate completion of the current action and the suitability of the resulting state for later actions. A local pose loss cannot substitute for that assessment. Reference hashes establish provenance.
 
-此自由只适用于操控方法。标定、几何重建和指定拟合集的观测误差仍按各自用途评价；冻结物体、实际关节与碰撞条件、有限驱动、数值稳定、状态连续及整段验收保持。已注册计划的指标仍生效，变更必须建立新计划并保留旧结果。
+These freedoms apply to manipulation. Preserve calibration and geometry requirements, the designated fitting observations, frozen object, physical joints and collisions, finite drives, stability, state continuity and full-sequence checks. Registered plan metrics remain binding. For a change, create a new plan and retain the old results.
 
-## 接触模型与阶段切换
+## Contact model and stage transition
 
-进入本阶段须移除拟合期的完美夹爪边界。MANO 以人手的碰撞几何、关节和有限驱动作用于物体，抓持、滑动、换抓与释放由实际接触产生；禁止物体 attachment、观测吸引力或动态状态覆盖。手的接触表面和接触参数须是对皮肤—当前物体材料的合理工程近似；不得将桌面接触参数或理想夹持能力直接继承给手。机器人阶段按 [各接触部件的实际表面材质](YAM_BOX_SETUP.md#接触部件与表面材质) 审核。
+Remove ideal fitting grips. The MANO hand acts through human-hand collision geometry, joints and finite drives. Actual contact must produce grasp, slip, regrasp and release. Exclude attachments, attraction to observations and dynamic state overrides. Model the surface pair between skin and the current object. Establish its parameters independently of the table or ideal grip. In the robot stage, review [actual contact surfaces](YAM_BOX_SETUP.md#contact-parts-and-surface-materials).
 
-按双方材料、已有观测与公开资料确定并记录接触设定，缺少实测时允许有依据的工程假设，不强制额外拟合人手参数。核对编译后及实际接触中生效的配置；接触响应与压入容差可作有依据、显式版本化的工程调整并验证。
+Document each material pair, observations and public sources. Use supported engineering assumptions where measurements are missing. Separate hand fitting is optional. Read back compiled settings and verify what takes effect during contact. Version, justify and test changes to response or indentation tolerances.
 
-物体网格与本体参数保持冻结，接触适用范围和版本变更按 [FIT_GATE](FIT_GATE.md#冻结什么)。修改手模型或力限需新计划并重验，不能在运行中偷偷改变；具体接触检查由任务适配器实现，现有布尔声明和哈希核查本身不证明接触合理。
+Keep the object mesh and intrinsic parameters frozen. Follow the [fit gate](FIT_GATE.md#what-to-freeze) for contact scope and version changes. A hand model or force-limit change needs a new plan and review. The task adapter implements contact checks. Declarations and hashes verify identity and leave physical reasonableness to the reviewer.
 
-### 软接触压入与穿透判断
+### Soft contact indentation and penetration
 
-MANO 与机器人操控允许软接触模型产生合理、受控且可恢复的数值压入。负接触距离或未经验证的固定毫米值不单独证明非物理穿透。结合接触部件与材料、碰撞表示、局部几何尺度、压入幅度和持续时间、恢复情况及实际传力判断；区分软垫互压、软垫与物体接触和硬结构穿越。几何间隙不是实测可压缩层厚度，未知量如实保留。
+MANO and robot models can allow controlled, recoverable indentation in compliant contact. Negative distance alone or a universal millimeter limit is insufficient to diagnose penetration. Inspect parts, materials, collision representation, local dimensions, magnitude, duration, recovery and actual force transmission. Distinguish pad compression, pad–object contact and crossing a rigid structure. A geometric gap cannot measure compressible layer thickness. Preserve unknowns.
 
-区分记录或预警、需要立即停止的几何或数值风险、最终任务验收。Agent 自选的保守试探上限只适用于其声明的试验，不自动成为后续动作的永久门槛；后续新计划可按证据重新确定工程范围和停止条件。已绑定或正在运行的试验保持原声明、文件身份和真实结果，新设置显式版本化并复核，不倒改历史阈值或 FAIL。
+Distinguish diagnostic warnings, immediate geometric or numerical stop conditions and final task acceptance. A conservative probe limit applies to its specified trial. New plans may set different justified limits. Keep bound and active runs unchanged, preserving file identities, thresholds and actual failures. Version and recheck new settings.
 
-明显穿过硬结构、错误穿越材料层或改变拓扑、异常粘连及数值失稳仍须修复。不得靠任意扩大压入、修改冻结物体或覆盖动态状态制造成功；以实际保持、滑动、提拉、释放及完整目标操作判断交互是否可用，合理软接触压入不单独否决结果。
+Repair crossings through rigid parts or material layers, topology changes, anomalous sticking and instability. Do not manufacture success by inflating tolerances, modifying a frozen object or overwriting state. Assess retention, sliding, lifting, release and full task outcomes. A reasonable amount of recoverable indentation can be acceptable.
 
-## 驱动能力与任务目的
+## Drive authority and task purpose
 
-有限驱动表示实际执行器有明确的力/力矩上限，不等于驱动力小，也不自动要求符合真实人手肌力。当任务目标是开启物理后稳定完成操作时，允许较大的仿真驱动力；不因缺少人体肌力数据阻塞本阶段。只在任务明确要求人体力学真实性时加入相应限制。MANO 仿真成功本身不证明人体或下游机器人能够执行这些力。
+Finite drives have explicit force or torque bounds. They may be strong when the goal is stable completion under simulated physics. Enforce measured human strength limits when the task explicitly requires biomechanical realism. Simulation alone cannot establish that a human or robot could deliver the same forces.
 
-较大驱动仍须通过手部动力学和原生接触作用于物体。依照任务检查抓持、拿起、交接、完整目标动作及释放，并检查非预期弹飞、异常速度/动能突增、明显穿透与数值失稳。可在计划的 task_checks 和 metrics 中记录相关量、窗口、单位与判据；“不飞出去”按目标动作解释，不能用任意低速阈值禁止正常的抬升、甩动或释放。驱动上限是仿真控制设置，不冒充从视频测得的人体力量。
+Transmit force through hand dynamics and native contacts. Check the required grasp, lift, handoff, action and release. Inspect unintended ejection, abnormal speed and kinetic energy spikes, clear penetration and instability. Record quantities, windows, units and decision criteria in `task_checks` and `metrics` as relevant. Consider intended motion when judging ejection. Lifting, swinging and release can be fast. Treat force limits as simulation settings.
 
-允许根据实验提高力限或改变控制增益，无需反复请求已获授权；改变力限时建立新 mano_plan 和对应执行记录，在每次计划内保持声明一致，最终对选定设置做整段验证。单纯澄清驱动目标不要求重做标定、联合4D或物理拟合，也不放宽既有观测和物体模型验收。
+Within the authorized scope, change gains or force limits in response to results. For a new limit, create a new `mano_plan` and execution record. Keep the declarations consistent within that plan and validate the complete selected run. A clarification of drive goals alone leaves calibration, joint 4D, fit and object acceptance intact.
 
-## 粗略人臂约束
+## Approximate arm constraints
 
-采用旧版级别的 rough 肩—肘—腕模型即可：固定骨长、手尺度与当前场景的肩位/腕部绑定，检查位置和朝向可达、关节范围、肘部路径连续性以及手臂占用空间。目标与实际执行轨迹都要检查；允许较大驱动力不取消这些几何限制。无需人体肌力辨识或完整人体动力学，粗略人体配置不能冒充操作者实测数据。运动学代理默认仅作检查，不能以未声明的运动学碰撞体额外推拉物体。
+Use a rough shoulder–elbow–wrist model with fixed segment lengths, hand scale and current scene shoulder and wrist bindings. Check position and orientation reach, joint ranges, elbow path continuity and occupied volume on both targets and executed tracks. Strong drives leave these constraints unchanged. Label assumed body geometry. Full human dynamics and strength identification are optional for the default use. A kinematic proxy serves as a check and must not apply undeclared forces via collision.
 
-这是所需检查的范围；具体检查器由任务适配器提供，未接入或缺少执行证据时不能宣称已经通过。上游几何 4D 允许关系不确定性；只有缺失信息影响当前动作依据时才针对相关窗口补观测，不因所有隐藏材料点未追踪而整体重做 4D。
+The task adapter supplies the checker. Report missing implementation or execution evidence. When upstream relationships are uncertain, recover observations in the affected windows only if they matter to the current action. Untracked hidden points alone do not require repeating all 4D work.
 
-## 动作阶段与任务进度
+## Action stages and progress
 
-阶段指示教中的实际操作。以当前操作完成及实际末态支持下一动作评价候选；允许不影响任务的滑移、姿态偏差和力波动。支撑、滑动、提拉或释放可在实际操作中检验，不要求先逐项通过独立诊断循环。
+A stage corresponds to an operation in the demonstration. Determine whether it succeeded and whether the executed terminal state supports the next action. Accept slip, pose differences and force fluctuations within the task's needs. Support, sliding, lifting and release can be tested in the action without standalone diagnostic gates.
 
-手身份、作用区域和事件顺序只在用户要求或任务含义确实依赖时作为操控约束。局部抓稳、较大接触力或模拟时间增长不代替任务完成；完整目标和最终释放仍按下述执行接口验收。
+Constrain hand identity, acting region and event order only when required by the user or intrinsic to the task. A local grasp, strong force or longer simulation leaves the remaining action and final release to be checked.
 
-## 局部修正与后续可执行性
+## Local corrections and later actions
 
-后续未知可通过实际续算检验，不要求预先证明剩余整段可行。Main 可更换抓点、控制或回到更早的实际状态修改动作；用户未明确冻结的动作前缀不构成搜索边界。
+Continue from the executed state to test what follows. The lead agent can change grasps or controls or return to an earlier real state. An action prefix remains adjustable unless the user has fixed it.
 
-复用 checkpoint 时保留完整物理与控制器状态；修改上游动作后重新验证受影响的实际执行。保持冻结物体、用户硬约束和历史结果，不通过搬动物体或改写动态状态修复失败。正式采用时如实说明证据覆盖与剩余未知。
+Preserve complete physics and controller state at checkpoints. Revalidate affected execution after upstream changes. Keep the frozen object, hard user constraints and history intact. Avoid repositioning the object or rewriting dynamic state to repair a failure. Report actual coverage and remaining unknowns at adoption.
 
-## 时序、诊断与整段复现
+## Timing, diagnosis and full reproduction
 
-物理动作可以按用途重定时。执行前声明模拟时间到参考事件/时间的单调映射；必要时分别记录两只手的等待或推进，仍保持交接、支撑与释放的相互依赖。保留原始时钟下的偏差，同时报告重定时偏差，不能事后挑选映射隐藏失败。拟合阶段使用真实观测时间，不沿用这里的控制自由度。
+Before execution, declare a monotone mapping from simulation time to reference events or time. If needed, record separate hand waits or advances while preserving dependencies for handoff, support and release. Report differences on both original and retimed clocks. Keep the mapping fixed during evaluation. Fitting uses measured observation time.
 
-观察器要覆盖影响动作的实际几何部件；中心线平稳不证明端帽或手指不抖。轨迹采样和原生接触缓存须声明时刻与来源，离线重算的几何距离不冒充当时接触力。具体查询在 [SIMULATOR](SIMULATOR.md)，轨迹/播放审查在 [TEMPORAL_QUALITY](TEMPORAL_QUALITY.md)。
+Observe actual parts involved in the action. A smooth centerline can hide jitter in end caps or fingers. Record sampling instants and sources for trajectories and native contact caches. A later geometric distance query cannot recover a historical contact force. See [simulator queries](SIMULATOR.md) and [temporal review](TEMPORAL_QUALITY.md).
 
-局部 checkpoint 续算可复用通过的前缀，但需核对状态、控制、时钟及模型身份；控制器或插件有额外状态时也要覆盖。拼接预览标明每段来源和模型变化，按该段实际模型与已标定相机渲染，不把接缝一致当整段单次执行。最终固定选定手模型、控制和冻结物体，从同一合理初态完整验证。这里是方法和证据要求；具体事件检查器由任务适配器实现，当前通用 CLI 不自动证明穿越或无滑移。
+Check state, controls, clocks and model identity before reusing a prefix, including controller and plugin state. Label segment sources and model changes in a stitched preview. Render each segment with its actual model and calibrated cameras. A smooth seam cannot establish continuous execution. For final validation, hold the hand model, selected control and frozen object fixed and execute the complete sequence from one consistent initial state. Task adapters must supply checks such as passage or slip.
 
-## 启动接口
+## Launch interface
 
-run spec 在通用冻结模型和 prerequisites 字段之外包含 mano_plan 文件记录及以下精确声明（harness.mano.EXECUTION）：
+In addition to frozen-model and `prerequisites` fields, include a `mano_plan` file record and the exact `harness.mano.EXECUTION` declarations in the run spec.
 
 ```json
 {
@@ -74,43 +74,41 @@ run spec 在通用冻结模型和 prerequisites 字段之外包含 mano_plan 文
 }
 ```
 
-mano_plan JSON 的字段：
-
-| 字段 | 含义 |
+| Field in `mano_plan` | Content |
 | --- | --- |
-| schema_version | 1 |
-| task_revision、physics_version、discretization_digest、target_4d_sha256 | 当前任务、冻结物体和联合 4D 身份 |
-| source_window_s | 完整目标原始时间窗 |
-| reference_trajectory、interaction_constraints | file_record；必须已列入 target_4d 的 evidence |
-| hand_model、actuation_limits | 手模型/配置与驱动力限的 file_record，包含必要依赖清单 |
-| adjustable_controls | wrist_targets、finger_targets、timing、control_gains 的非空子集 |
-| task_success_definition | 当前完整任务要实现什么 |
-| task_checks | 非空、无重复的任务条件名列表，例如 stable_grasp、lift、target_action；按实际目标制定 |
-| metrics | 预注册的 `{指标名: {maximum, unit, rationale}}`；允许空对象，不强制数值参考偏差指标 |
+| `schema_version` | 1 |
+| `task_revision`, `physics_version`, `discretization_digest`, `target_4d_sha256` | Identity of task, frozen object and joint 4D |
+| `source_window_s` | Full original target interval |
+| `reference_trajectory`, `interaction_constraints` | File records already listed in `target_4d.evidence` |
+| `hand_model`, `actuation_limits` | File records for the hand configuration and limits, including dependencies |
+| `adjustable_controls` | Nonempty subset of `wrist_targets`, `finger_targets`, `timing` and `control_gains` |
+| `task_success_definition` | Required outcome of the complete task |
+| `task_checks` | Unique nonempty list of task-specific checks such as `stable_grasp`, `lift` and `target_action` |
+| `metrics` | Preregistered `{name: {maximum, unit, rationale}}`. An empty object is valid. Numerical deviation limits are optional. |
 
-actuation_limits JSON 含非空 actuators 列表，每项 name 唯一，force_range 为有限的 `[min,max]`。列出全部受控手腕/关节，不以清单遗漏方式忽略无限驱动。范围和偏离阈值依据当前模型/任务制定，没有跨物体通用数值。
+The `actuation_limits` JSON contains a nonempty `actuators` list. Give each actuator a unique `name` and finite `force_range` of `[min,max]`. Cover all controlled wrist and joint drives, including any that would otherwise be unbounded. Derive limits and tolerances from the current model and task.
 
-runner 将计划及依赖纳入文件身份检查，通过 H4D_MANO_LOCK 提供锁定定义。worker 在初次步进前和末尾回读编译后模型/控制器的有效声明与全部力限，调用：
+The runner binds the plan and dependencies by file identity and exposes them through `H4D_MANO_LOCK`. Before the first step and at the end, the worker reads effective execution settings and limits from the compiled model and controller.
 
 ```python
 from harness.mano import record_mano_usage
 record_mano_usage(actual_execution, actual_actuation_limits, 'initial')
-# 运行实际动力学；同时保留通用 record_physics_usage 的物体前后检查。
+# Integrate the dynamics and retain both object checks via record_physics_usage.
 record_mano_usage(actual_execution, actual_actuation_limits, 'final')
 ```
 
-actual_execution 是上面全部声明；actual_actuation_limits 与计划内限幅清单同结构。必须来自实际设置，不能直接抄输入掩盖覆盖或无限驱动。函数不负责自动解析任意 MANO 实现，也不执行优化。
+`actual_execution` contains all declarations above. `actual_actuation_limits` uses the plan's structure. Report effective settings, including overrides. The function records usage. It cannot parse arbitrary MANO implementations or run optimization.
 
-## 输出与采用
+## Outputs and adoption
 
-每次 worker 输出 mano_usage.json 和 mano_result.json。结果含 schema_version=1、四个身份字段、plan_sha256、attempt_kind（optimization/validation）、status（PASS/FAIL/INCOMPLETE）、assessment、source_window_s、metrics、checks，以及以下 file_record：controls、rollout、time_mapping、optimization_log、execution_usage。
+Each worker writes `mano_usage.json` and `mano_result.json`. The result contains `schema_version=1`, the four identity fields above, `plan_sha256`, `attempt_kind` (`optimization` or `validation`), `status` (`PASS`, `FAIL` or `INCOMPLETE`), `assessment`, `source_window_s`, `metrics`, `checks` and file records for `controls`, `rollout`, `time_mapping`, `optimization_log` and `execution_usage`.
 
-上述选中输出必须属于本次 attempt 目录。time_mapping 说明优化后的模拟时间如何对应原始时间；报告不能通过截短窗口伪装完成。execution_usage 指向本次 mano_usage.json。
+The selected outputs belong to the current attempt directory. Map optimized time to original time over the complete target window. `execution_usage` points to that attempt's `mano_usage.json`.
 
-optimization_log 为 `{trials: [...], selected_trial: ID}`。首项 kind=baseline；各项有唯一 id、change、observed_outcome、controls/rollout 文件记录，以及与结果相同的四个身份字段。后续项记录有证据的动作修正。选中项的控制与轨迹哈希必须等于最终结果。既有 trial 可按哈希引用，不复制视频。
+Use `{trials: [...], selected_trial: ID}` for `optimization_log`. The first trial has `kind=baseline`. Each trial carries a unique `id`, `change`, `observed_outcome`, control and rollout file records and the four result identities. Document subsequent corrections with evidence. Match the selected control and rollout hashes to the final result. Reference prior trials by hash without copying video.
 
-局部试验以 optimization 和 FAIL/INCOMPLETE 保存，不要求每次都完成任务。命令 completed 不等于任务 PASS。正式采用和机器人迁移须为 validation + PASS，覆盖完整目标事件，满足所有注册指标和 harness.mano.FINAL_CHECKS：动力学稳定、原生接触、自由物体、有限驱动、状态连续、交互关系、完整任务及释放/最终状态。兼容字段 reference_deviation_acceptable 核查示教的操作含义是否保留，不默认要求轨迹或姿态数值一致；计划显式注册的 reference_deviation 最大值仍照常核验。task_checks 必须逐项通过，不用笼统完成声明代替抓持/拿起等实际条件。
+Keep partial trials as `optimization` with `FAIL` or `INCOMPLETE`. Command completion is a process status. Formal MANO adoption and transfer that requires MANO demand `validation` and `PASS` over every target event. Meet all registered metrics and `harness.mano.FINAL_CHECKS` covering stable dynamics, native contact, a free object, finite drives, state continuity, interaction relationships, complete action and release or final state. The compatibility field `reference_deviation_acceptable` checks demonstrated intent. Enforce an explicit `reference_deviation` maximum if registered. Verify each `task_checks` entry individually.
 
-MANO 候选包含 mano_plan、mano_result 及启动时相同的物理声明；mano_result 必须属于候选 artifacts。最终 prerequisites/mano_replay.json 也携带这两个文件记录、物理声明和通用回执字段。入口会读它们的实际内容，而不只相信回执 PASS。
+The MANO candidate includes `mano_plan`, `mano_result` and the launch declarations. Include `mano_result` in candidate artifacts. The final `prerequisites/mano_replay.json` carries both file records, the same declarations and the common receipt fields. The gate reads the actual records.
 
-这是可执行的证据/调用约束与方法流程；具体 MANO 仿真手、控制器和优化器仍由任务适配器提供。合成回归测试不代表某个实物已完成稳定抓取。
+The task adapter supplies the simulated hand, controller and optimizer. Synthetic regressions cover the interface. A physical object needs its own grasp evidence.
