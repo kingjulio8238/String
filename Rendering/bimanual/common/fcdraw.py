@@ -3,13 +3,13 @@
 Problem in the task renderers: viewer.log_state(bench.state) draws EVERY hand link at its commanded (IK) pose, including the
 compliant links whose commanded pose is 2-3 mm INSIDE the object (commanded over-closure), and the simulated link is drawn on
 top as a separate orange tet-surface blob. Result: the IK-drawn fingertip visibly sinks into the object while the blob sits
-on its surface (the user's "穿模").
+on its surface. The two representations show different contact depths.
 
 Fix (render-only, the simulation is untouched), per the 01:20 brief update: what is drawn is what was simulated.
   * every compliant link is drawn as its simulated ENVELOPE surface (the tet body's boundary triangles with the simulated vertex
     positions of x_<step>.npy), log_mesh("/fc_<name>"); the real link meshes of those bodies (e.g. thumb_DP + thumb_elastomer)
     are NOT drawn (their bodies are moved 100 m below the scene before log_state);
-  * so that the envelope does not hang off its finger (gap / overlap at the joint = 穿模 too), the joint angles of that
+  * so that the envelope does not hang off its finger (a visible gap or overlap at the joint), the joint angles of that
     finger's chain (palm -> distal) are re-solved so the chain's distal body lands on the simulated pose of the envelope
     (rigid fit of the simulated vertices; correction relative to the commanded pose of the same keyframe). Residual reported.
   * all other links stay at their commanded (= kinematic collider) pose; everything still goes through viewer.log_state /

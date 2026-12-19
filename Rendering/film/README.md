@@ -1,87 +1,87 @@
-# STRING 影片渲染手册
+# Rendering the STRING films
 
-[六段分镜对照页](index.html) · [项目影片](https://excitedbutter.github.io/STRING_web/) · [Cycles 单帧工具](shot.py) · [全部渲染入口](../README.md)
+[Compare six shots](index.html) · [Project film](https://excitedbutter.github.io/STRING_web/) · [Cycles stills](shot.py) · [Rendering tools](../README.md)
 
-下载仓库后，用浏览器打开 `Rendering/film/index.html`。选择一个场景，左边看材质，右边看物理量。两个窗口取自同一段短片的不同时间。点画面播放或暂停，用 ±1 逐帧检查。默认读取官网短片，也可选择本地同版 MP4。GitHub 文件预览只显示源码。
+Open `Rendering/film/index.html` in a browser from a local checkout. Pick a scene to compare its materials on the left with the physical field on the right. The two panels start at different times in the same clip. Click a picture to play or pause, or step one frame at a time with ±1. The viewer loads the published clips by default and also accepts a local copy of the selected MP4. GitHub previews the HTML as source.
 
-**想从已有场景出图**，从下方的 [Blender 实例](#blender) 开始。**想复核一次接触**，先看 [逐帧回放](#replay)，把相机、源帧和读数对齐，再切换显示方式。
+To make a still from a scene, start with the [Blender example](#blender). To check a contact, [align the camera, source frame and measurements](#replay) before changing the view.
 
-## 六段原片
+## Six source clips
 
-下面的帧号来自独立短片，第一帧为 F0。三列分别是推荐的材质观察帧、诊断读数开始帧和推荐的物理场观察帧。项目宣传片另有剪辑时钟。
+Frames start at F0 in each standalone clip. The table gives a suggested material frame, the onset of the diagnostic readout and a suggested field frame. The project film has its own edit timeline.
 
-| 官网短片 | 总帧数 | 材质 | 读数开始 | 物理场 | 颜色的含义 |
+| Clip | Frames | Material | Readout starts | Field | What color represents |
 | --- | ---: | ---: | ---: | ---: | --- |
-| [纸飞机](https://excitedbutter.github.io/STRING_web/media/w2/air.mp4?v=e315a033267f) | 393 | 146 | 236 | 315 | 相对示踪浓度 |
-| [倒水](https://excitedbutter.github.io/STRING_web/media/w2/liquid.mp4?v=0534b4a09c19) | 335 | 124 | 212 | 268 | 粒子速度的模长 |
-| [洗牌](https://excitedbutter.github.io/STRING_web/media/w2/cards.mp4?v=a6a37efa2563) | 360 | 134 | 192 | 288 | 每个节点的合接触力 |
-| [面包](https://excitedbutter.github.io/STRING_web/media/w2/bread.mp4?v=61df0d4a40c0) | 361 | 134 | 252 | 289 | 历史断邻比例 |
-| [捏雪](https://excitedbutter.github.io/STRING_web/media/w2/snow.mp4?v=d46a0fbfd854) | 341 | 127 | 212 | 273 | 相对堆积密度 |
-| [竖琴](https://excitedbutter.github.io/STRING_web/media/w2/harp.mp4?v=1690bae11542) | 552 | 205 | 344 | 442 | 弦偏离静止中心线的距离 |
+| [Paper plane](https://excitedbutter.github.io/STRING_web/media/w2/air.mp4?v=e315a033267f) | 393 | 146 | 236 | 315 | Relative tracer concentration |
+| [Pouring water](https://excitedbutter.github.io/STRING_web/media/w2/liquid.mp4?v=0534b4a09c19) | 335 | 124 | 212 | 268 | Particle speed |
+| [Card shuffle](https://excitedbutter.github.io/STRING_web/media/w2/cards.mp4?v=a6a37efa2563) | 360 | 134 | 192 | 288 | Resultant contact force per node |
+| [Bread](https://excitedbutter.github.io/STRING_web/media/w2/bread.mp4?v=61df0d4a40c0) | 361 | 134 | 252 | 289 | Fraction of neighbor bonds broken over time |
+| [Packing snow](https://excitedbutter.github.io/STRING_web/media/w2/snow.mp4?v=d46a0fbfd854) | 341 | 127 | 212 | 273 | Relative packing density |
+| [Harp](https://excitedbutter.github.io/STRING_web/media/w2/harp.mp4?v=1690bae11542) | 552 | 205 | 344 | 442 | Distance from the resting string centerline |
 
-六段共 2,342 帧，均为 1280 × 720、30 fps、H.264、YUV 4:2:0，网页短片没有音轨。以下参数出自这组短片的场景脚本和分镜配置。各任务目录提供相关后端和实验，能重放的内容以各自 README 为准。
+The six web clips contain 2,342 frames in total. Each is a silent 1280 × 720 H.264 video at 30 fps with YUV 4:2:0 sampling. The settings below come from the scene scripts and shot configurations. Each task README describes the available backends, experiments and replay data.
 
-### 纸飞机 · 体积与薄壳
+### Paper plane · Volume and shell
 
-用侧视机位把出风口、风束和纸边放在同一画面，给深灰色出风口单独补光。按帧重建示踪体积，写入 OpenVDB。密度决定消光，另一通道存储相对浓度。先用红色示踪显示气流走向，F234 换成浓度场。保留纸面三角网格和轮廓，F236 加入法向、气动力与重力的比较。
+Frame the outlet, jet and edge of the paper from the side. Give the dark gray outlet a separate fill light. Reconstruct the tracer volume per frame in OpenVDB. Density controls extinction and a separate channel stores relative concentration. Start with red tracer to show the flow direction. Switch to concentration at F234, keeping the triangulated paper surface and outline visible. At F236 add the comparison of surface normals, aerodynamic force and gravity.
 
-这段慢放中，输出帧 `f` 对应的仿真时间是 `1.06 + (f − 234) / 360` 秒，适用范围为 F234–392。浓度、风速和气动力分别读各自通道。检查流固耦合残差还需要求解器日志。见 [AERO](../../String_World/AERO/README.md)。
+During the slow motion from F234 to F392, output frame `f` maps to simulation time `1.06 + (f − 234) / 360` seconds. Read concentration, air speed and aerodynamic force from their individual channels. Use the solver log to check fluid–structure coupling residuals. See [AERO](../../String_World/AERO/README.md).
 
-### 倒水 · 透射表面与球形粒子
+### Pouring water · Transmission and particles
 
-在玻璃两侧布置明暗反射面。让高光沿杯口走，焦点跟随液柱落点。外观镜头显示连续液面，诊断镜头复用玻璃、灯和相机，改为按保存的位置实例化球。粒子脚本的默认显示半径为 0.34 mm，按 `clamp(|v| / 1.5 m·s⁻¹, 0, 1)` 归一化速度。
+Put bright and dark reflectors on opposite sides of the glass. Let the highlight follow the rim and focus on the landing point of the stream. Show the continuous surface in the material view. Keep the glass, lights and camera fixed for the field view and instance spheres at the recorded particle positions. The particle script defaults to a display radius of 0.34 mm and scales speed with `clamp(|v| / 1.5 m·s⁻¹, 0, 1)`.
 
-检查杯壁时，分别读有符号距离和穿越记录。涡量图取沿轴线的 5 mm 薄片，在 2 mm 网格上统计。展示半径会影响轮廓，不能据此调整碰撞半径。[移液特写](../pipette_pour/README.md) 可用来检查玻璃与液面的分层。
+Read signed distances and crossing records separately at the cup wall. The vorticity view uses a 5 mm axial slice and a 2 mm grid. Changing the visible radius changes the silhouette. Keep the collision radius independent. The [glass close-up](../pipette_pour/README.md) shows the glass and liquid surface as separate layers.
 
-### 洗牌 · 薄壳的双面接触图
+### Card shuffle · Contact on both sides of a shell
 
-用低机位保留白色牌边和每张牌之间的缝隙，手腕保持在画面上沿。两只手下的 54 张牌先显示印刷材质。对每个节点的接触力 `F` 使用固定对数范围 `0.02–3 N`，计算 `clamp(log(F / 0.02) / log(3 / 0.02), 0, 1)`。低于下限的值取最低色。先处理仿真节点，再用插值权重映射到细分网格，正反面共用标量。
+Use a low angle to preserve the white edges and gaps between cards. Keep the wrists near the top of the image. Start with the printed surfaces of all 54 cards. Map nodal contact force `F` onto a fixed logarithmic range of `0.02–3 N` with `clamp(log(F / 0.02) / log(3 / 0.02), 0, 1)`. Assign the lowest color to values below the lower bound. Normalize the simulation nodes before interpolating onto the subdivided mesh. Both faces share the scalar.
 
-左下的侧视图展示禁入区，右下曲线给出最小间距。应同时检查间距、接触厚度和边面相交。颜色饱和时从原场读取峰值。见 [shuffle](../../tasks/shuffle/README.md)。
+The lower-left side view shows the exclusion zone and the lower-right curve tracks minimum separation. Check spacing, contact thickness and edge–face intersections together. Read peaks from the original field wherever colors saturate. See [shuffle](../../tasks/shuffle/README.md).
 
-### 面包 · 细粒表面和切缝损伤
+### Bread · Grain and damage near the cut
 
-外皮和内部使用不同的颗粒颜色。用静止状态下建立的邻域权重驱动细粒，保持碎屑与原轨迹对齐。跟着刀口移动相机，给切缝留侧光。诊断图对历史断邻比例设 0.40 的色标上限，按断邻比例 0.015–0.07 渐入，在离切面 14–24 mm 处渐出，让未切区域保留原材质。
+Use distinct particle colors for crust and crumb. Drive fine grains with neighborhood weights from the rest state to keep crumbs aligned with the recorded motion. Track the blade and light the cut from the side. Cap the color scale at a historical broken-neighbor fraction of 0.40. Fade in over fractions of 0.015–0.07 and fade out 14–24 mm from the cutting plane so the intact loaf retains its material.
 
-分开记录切深、刀上合力和断邻比例。原检查中有少量碎屑与刀具几何重叠，不能由此图断言穿透量为零。见 [bread](../../tasks/bread/README.md)。
+Log cut depth, resultant blade force and broken-neighbor fraction independently. The original inspection found a few crumbs overlapping the tool, so this image cannot establish zero penetration. See [bread](../../tasks/bread/README.md).
 
-### 捏雪 · 随材料移动的微细节
+### Packing snow · Fine detail that follows the material
 
-白色漫反射雪团放在深色台面上。用静止材料坐标固定颗粒纹理和细碎高光。显示层对静止部分复用上一帧的位置、半径和朝向，对受手推动的部分跟随保存的粒子状态，保留掉落散粒。相对密度场揭示掌间压实，剖面显示掌面附近的运动。
+Place diffuse white snow on a dark table. Anchor grain and glints in rest coordinates. For stationary particles the display reuses the previous positions, radii and orientations. For snow moved by the hands, it follows the saved particle states and keeps loose grains in view. Relative density shows compaction between the palms. A section reveals motion near each palm.
 
-从原记录读法向间隙变化、滑移和塑性体积比。做动量对照时写明随手移动的粒子选择规则。显示层的筛选会改变边界外观，不能把渲染表面当成接触检测。见 [MPM](../../String_World/MPM/README.md)。
+Read normal gap changes, slip and plastic volume ratio from the underlying records. State how you select particles moving with the hand for a momentum comparison. The display filter changes the apparent boundary. Use the contact data for collision checks. See [MPM](../../String_World/MPM/README.md).
 
-### 竖琴 · 细管、位移和音频时钟
+### Harp · Thin tubes, displacement and audio timing
 
-沿弦的采样中心线扫出八边形截面的细管，先保留各弦的本色，再按 `|x − x₀|` 着色。短片渲染脚本默认以 6 mm 为上限。木质背景与细线保持亮度差，拨弦时让指尖和弦的分离点清晰可见。
+Sweep an octagonal tube along each sampled string centerline. Begin with the string colors and switch to `|x − x₀|`, capped at 6 mm by default. Maintain contrast against the wood so the point where the fingertip leaves the string is easy to see.
 
-形状记录为 50 Hz，短片默认从源帧 36 开始，输出帧 `f` 对应源位置 `36 + 50 f / 30`。音高从高采样率声学信号估计，用 `√(T/μ)/(2L)` 比较基频，另查固定端漂移。30 fps 画面只能展示运动包络。见 [harp](../../tasks/harp/README.md) 和 [弦模态计算](../../String_World/Audio/string_modes.py)。
+The shape cache runs at 50 Hz. The default clip starts at source frame 36, so output frame `f` maps to source position `36 + 50 f / 30`. Estimate pitch from the high-rate acoustic signal, compare the fundamental with `√(T/μ)/(2L)` and check drift at the fixed ends separately. The 30 fps pictures show only the motion envelope. See [harp](../../tasks/harp/README.md) and [string modes](../../String_World/Audio/string_modes.py).
 
 <a id="replay"></a>
-## 选择合适的镜头
+## Choosing a shot
 
-| 要回答的问题 | 做法 | 入口 |
+| Question | How to check | Starting point |
 | --- | --- | --- |
-| 动作是否对齐 | 从同一状态读取根位姿、关节和物体变换。固定机位检查起始、接触、释放三帧，再绕物查看遮挡。 | [MuJoCo / Blender 回放](../replay/README.md) · [WebGL 2](../mesh_view.js) |
-| 夹爪在什么时候接触 | B00–B11 近景按全景、器材、接触、回景组织。Surgery 保留整机和局部两路机位，用帧号关联夹持力。 | [Surgery viewer](../../tasks/surgery/README.md) |
-| 穿衣时腋下是否起皱 | 正面检查袖口、肩线和图案，再从侧下方检查腋下夹层。关掉织物法线贴图，看折痕是否仍出现在轮廓上。 | [布料任务](../../tasks/cloth/README.md) · [跟踪衣料](#fabric-check) |
-| 透明仪器内的红液是否变色 | 固定透射材质、吸收参数和曝光。保留 Sharpa 手、台面和背景。速度伪彩单独出诊断版。 | [Cell culture](../../tasks/cell_culture/README.md) · [分开检查反光与透射](#glass-check) |
-| 运动中是否丢球或滑脚 | 全景跟踪身体、双脚和篮筐，侧机位查离手和入框。跨机位复用源帧与球轨迹。慢放时同时标注素材帧率和播放倍速。 | [basketball](../../tasks/basketball/README.md) · [宣传片片段](https://excitedbutter.github.io/STRING_web/?chapter=olympics) |
-| 手部接触或声音如何对应画面 | 触觉图用相同手指和时间戳映射到手部近景。声音先按源事件落在音频采样点，再和视频复用。保留环境拟音与求解器声学输出的区别。 | [触觉](../tactile/README.md) · [声音](../audio/Audio_for_Embodied_Manipulation.md) |
-| 多个方法怎样公平对比 | 固定每列含义、镜头和裁切。先列人类示范、仿真、实机，再标每项试验次数、成功率和耗时。动作阶段可以对齐，统计值必须来自独立记录。 | [Results](https://excitedbutter.github.io/STRING_web/?chapter=results) |
+| Is motion aligned? | Read the root pose, joints and object transforms from one state. Lock the camera for the start, contact and release frames, then orbit to inspect occlusions. | [MuJoCo and Blender replay](../replay/README.md) · [WebGL 2](../mesh_view.js) |
+| When does the gripper make contact? | Cut from the full scene to the equipment, contact and a return view. For surgery, keep full-body and detail views tied to the grip-force trace by frame number. | [Surgery viewer](../../tasks/surgery/README.md) |
+| Is the shirt bunching under the arm? | Check the cuffs, shoulders and print from the front, then inspect the underarm from below and to the side. Turn off the fabric normal map and inspect the silhouette. | [Cloth](../../tasks/cloth/README.md) · [Track the fabric](#fabric-check) |
+| Does the red liquid change color? | Lock transmission, absorption and exposure. Keep the Sharpa hand, bench and background. Use a separate diagnostic render for false-color speed. | [Cell culture](../../tasks/cell_culture/README.md) · [Reflections and transmission](#glass-check) |
+| Does the ball slip or a foot slide? | Keep body, feet and hoop in a wide shot and check release and entry from the side. Share the ball trajectory and source frames across cameras. Label source rate and playback speed in slow motion. | [Basketball](../../tasks/basketball/README.md) · [Film chapter](https://excitedbutter.github.io/STRING_web/?chapter=olympics) |
+| Do touch and sound match the image? | Match finger identity and timestamp to the hand close-up. Map source events to audio samples before muxing. Identify Foley and solver-generated acoustics separately. | [Touch](../tactile/README.md) · [Audio](../audio/Audio_for_Embodied_Manipulation.md) |
+| Is a comparison fair? | Keep each column, lens and crop consistent. Show human demonstrations, simulation and hardware, then trial count, success rate and duration. Phase-align the motion and report statistics from independent records. | [Results](https://excitedbutter.github.io/STRING_web/?chapter=results) |
 
-### 宣传片如何组合这些镜头
+### How the project film combines shots
 
-- [Real Application](https://excitedbutter.github.io/STRING_web/?chapter=deployment) 的双机位示例在 1920 × 1080 画布上留出 120 px 标题区，下方放 1920 × 960 的画面。两路窗口取同一源帧，局部强调只改变右侧裁切。
-- [Simulator Self-Evolution](https://excitedbutter.github.io/STRING_web/?chapter=self-evolution) 先显示约束和失败读数，再显示候选代码与重跑结果。用 [String Agent 的 `--film` 模式](../../String_Agent/docs/SOLVER_EVOLUTION.md#reproduce-the-four-chains) 可现场生成三轮代码，重画弦链并试听四个模态。四组简化弦链是教学检查，不能从图中的通过标记推断真实机器人表现。
-- [Agent](https://excitedbutter.github.io/STRING_web/?chapter=agent) 把动作和求解记录并排放置。标注跟随源事件，代码窗口和界面动画使用剪辑时间。
-- [Results](https://excitedbutter.github.io/STRING_web/?chapter=results) 将三路视频缩到同样的 416 × 234 窗口，按 3、3、3、1 分页展示十项任务。结尾[实机总览](https://excitedbutter.github.io/STRING_web/?chapter=rollout)再并排播放。
-- 第 23 版母片用 9,538 个 30 fps 画面，音频每帧对应 1,600 个 48 kHz 采样点。用整数帧号和采样点剪辑，最后再换算成秒。B00–B11 合辑混用 24 和 25 fps，用 120,000 Hz 视频时基，分别每帧走 5,000 和 4,800 个时钟单位。
+- [Real Application](https://excitedbutter.github.io/STRING_web/?chapter=deployment) places a 1920 × 960 picture below a 120 px title area on a 1920 × 1080 canvas. Both panes use the same source frame. A detail cut changes the crop on the right.
+- [Simulator Self-Evolution](https://excitedbutter.github.io/STRING_web/?chapter=self-evolution) shows constraints, failures, candidate code and reruns in sequence. [String Agent’s `--film` mode](../../String_Agent/docs/SOLVER_EVOLUTION.md#reproduce-the-four-chains) generates three rounds of code, redraws the string chain and plays four modes. The four simplified chains are teaching examples. Their checks make no claim about physical robot performance.
+- [Agent](https://excitedbutter.github.io/STRING_web/?chapter=agent) pairs actions with solver records. Annotations follow source events while code and interface animation use edit time.
+- [Results](https://excitedbutter.github.io/STRING_web/?chapter=results) scales each of three views to 416 × 234. Four pages show ten tasks in groups of 3, 3, 3 and 1. The [hardware overview](https://excitedbutter.github.io/STRING_web/?chapter=rollout) plays them side by side.
+- Master version 23 has 9,538 images at 30 fps and 1,600 audio samples per frame at 48 kHz. Edit on integer frames and sample indices before converting to seconds. The mixed 24 and 25 fps compilation uses a 120,000 Hz timebase with 5,000 and 4,800 ticks per frame respectively.
 
 <a id="blender"></a>
-## Blender 单帧实例
+## A still in Blender
 
-在仓库根目录运行。以下命令使用 Blender 4.3 的后台进程和 CPU。先输出一张带有已知线性梯度的色带，检查灯光和色彩管理。色带只是校准图。
+Run these commands at the repository root. They use Blender 4.3 in background mode on the CPU. First render a known linear ramp to check lighting and color management.
 
 ```sh
 export SW_OUT="$HOME/string-results"
@@ -89,7 +89,7 @@ blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
   -P Rendering/film/shot.py -- --swatch --profile preview
 ```
 
-打开 `$SW_OUT/Rendering/preview-00001.png`。对自己的场景选一个有相机的帧。以下示例假定已设置 `SCENE` 为该文件的路径，且其中有名为 `Deck` 的网格，基础网格上有逐点浮点属性 `contact_N`。
+Open `$SW_OUT/Rendering/preview-00001.png`. For your own scene, choose a frame with an active camera. The next example expects `SCENE` to point to the file and a mesh named `Deck` with a per-point float attribute `contact_N` on the base mesh.
 
 ```sh
 blender -b --disable-autoexec "$SCENE" --python-exit-code 1 \
@@ -100,63 +100,63 @@ blender -b --disable-autoexec "$SCENE" --python-exit-code 1 \
   --field Deck contact_N 0.02 3 --log --out "$SW_OUT/Rendering/contact.png"
 ```
 
-先确认源帧到 Blender 帧的偏移。若 Blender 从 1 开始且每帧直接对应，F192 才是 Blender 第 193 帧。脚本复用灯光、物体变换与相机，临时替换所选网格的材质，不回写工程。它只读取已有属性，不运行仿真。体积、粒子筛选、邻域插值和局部损伤遮罩由具体场景准备。每次指定一个新文件，输出必须在仓库外。
+Check the frame offset first. F192 maps to Blender frame 193 only if the sequence is one-to-one and Blender starts at 1. The script keeps the lights, transforms and camera. It temporarily replaces the material on the selected mesh and leaves the saved scene unchanged. It reads existing attributes. Prepare volumes, particle selections, neighborhood interpolation and local damage masks in the source scene. Use a new output path outside the repository for each render.
 
-| 配置 | 像素 | 采样上限 | 自适应阈值 | 总反弹 / 漫反射 / 光泽 / 透射 | 用途 |
+| Profile | Pixels | Sample cap | Adaptive threshold | Total / diffuse / glossy / transmission bounces | Use |
 | --- | --- | ---: | ---: | --- | --- |
-| `preview` | 640 × 360 | 32 | 0.08 | 10 / 3 / 8 / 10 | 机位和色带 |
-| `tile` | 1280 × 720 | 128 | 0.03 | 16 / 3 / 8 / 16 | 六段短片的通用起点 |
-| `still` | 1920 × 1080 | 256 | 0.02 | 24 / 3 / 8 / 24 | 单幅材质检查 |
-| `film` | 1920 × 1200 | 128 | 0.03 | 16 / 3 / 8 / 16 | 保留上下各 60 px 裁切余量 |
-| `focus` | 1920 × 1080 | 28 | 0.042 | 10 / 2 / 3 / 9 | 仪器与夹爪近景 |
-| `fabric` | 1920 × 1080 | 10 | 固定 | 4 / 1 / 2 / 4 | 织物与轮廓 |
-| `glass` | 1920 × 1080 | 14 | 固定 | 13 / 2 / 4 / 12 | 多层玻璃和红液 |
+| `preview` | 640 × 360 | 32 | 0.08 | 10 / 3 / 8 / 10 | Camera and color ramp |
+| `tile` | 1280 × 720 | 128 | 0.03 | 16 / 3 / 8 / 16 | Starting point for the six clips |
+| `still` | 1920 × 1080 | 256 | 0.02 | 24 / 3 / 8 / 24 | Material inspection |
+| `film` | 1920 × 1200 | 128 | 0.03 | 16 / 3 / 8 / 16 | 60 px of crop room above and below |
+| `focus` | 1920 × 1080 | 28 | 0.042 | 10 / 2 / 3 / 9 | Equipment and gripper details |
+| `fabric` | 1920 × 1080 | 10 | Fixed | 4 / 1 / 2 / 4 | Cloth and silhouettes |
+| `glass` | 1920 × 1080 | 14 | Fixed | 13 / 2 / 4 / 12 | Layered glass and red liquid |
 
-前四组使用 Cycles、AgX Medium High Contrast 和 OpenImageDenoise。后三组保留场景色彩管理。全部输出单帧 RGB PNG，关闭运动模糊和合成器。可用 `--width 640 --samples 8` 快速看图。原片有镜头级调整，这些配置给出可复用的起点。要复现具体镜头，还需要对应的几何、贴图、缓存和相机。
+The first four profiles use Cycles, AgX Medium High Contrast and OpenImageDenoise. The last three preserve the scene’s color management. All profiles produce one RGB PNG with motion blur and the compositor disabled. Try `--width 640 --samples 8` for a quick preview. Individual shots have further adjustments. Reproducing a specific shot also requires its geometry, textures, caches and camera.
 
-新建相机时，可从水平 36 mm 传感器、50 mm 镜头和 f/4 开始，焦平面落在交互位置。先锁机位检查接触，再加推拉。标量用同一组场景线性 RGB 色标，整段固定量程。对数映射要求下限大于零。需要定量比较时，读数据文件中的值，照明和色彩变换会改变屏幕上的颜色。
+Start a new camera with a 36 mm horizontal sensor, a 50 mm lens and f/4. Focus on the interaction. Inspect contact with a locked camera before adding movement. Keep one scene-linear RGB ramp and a fixed scalar range throughout the shot. Logarithmic mapping needs a positive lower bound. Read quantitative values from the data files because lighting and color transforms affect the image.
 
-## 用几何定位画面中的变化
+## Using geometry to explain a change in the image
 
 <a id="fabric-check"></a>
-### 短袖随手臂移动时，怎样看清腋下的折痕
+### Track folds as the arms move
 
-用 `fabric` 配置各取抬臂、手臂放下、拉平衣摆和松手四个时刻。在站定姿态下圈出左右袖窿前侧，记下布料中面上的三角形编号。后续逐帧读取同一批三角形，把区域中心投到当前相机，放大查看。这样转身或推近镜头时仍能跟住同一块布。两版网格的拓扑和编号必须一致，否则要先按材料坐标建立对应关系。
+Use `fabric` to inspect arm lift, arm lowering, hem adjustment and release. In a standing pose, mark the front of both armholes and record the triangle IDs on the fabric midsurface. Track these triangles in each frame and project each region’s center into the current camera for a close-up. This keeps the same patch in view as the body turns or the camera moves. If topology or indexing changes between versions, establish correspondence in material coordinates first.
 
-1. 对区域内每条有两个邻面的边，按一致的绕序计算两个单位面法线 `n₁`、`n₂`。折角为 `2 × asin(min(1, ‖n₁ − n₂‖ / 2))`，乘 `180 / π` 换成度。
-2. 每帧分左右统计折角的第 95 百分位，回看峰值附近的正面和侧面。指标变小表示这片网格的局部折弯变缓。再看肩线、印花和衣摆能否自然移动，避免把整件衣服抹平。
-3. 如需修形，在躯干坐标系内只平滑局部修正量，让滚边和缝线跟随相同的材料点。重新打开工程，测量加厚后的两层布面是否自交，并连同缝线一起检查机身碰撞。逐帧检查只覆盖采样时刻。
+1. For each interior edge in the region, use consistent winding to compute adjacent unit normals `n₁` and `n₂`. The fold angle is `2 × asin(min(1, ‖n₁ − n₂‖ / 2))`. Multiply by `180 / π` for degrees.
+2. Track the 95th percentile of these angles per side and frame. Review peaks from the front and side. A lower value means gentler local bending. Check that the shoulders, print and hem still move naturally.
+3. Smooth only the local correction in torso coordinates. Keep binding and seams attached to the same material points. Reopen the scene and check both thickened fabric layers for self-intersection. Include seams when testing against the body. Frame checks cover sampled instants only.
 
 <a id="glass-check"></a>
-### 透明瓶转动时，怎样区分反光和变色
+### Separate reflections from changes in liquid color
 
-用 `glass` 配置固定材质、灯光、曝光与色彩变换。先检查液体着色器和节点树是否有动画，再看成片。手指挡住瓶身时，画面中剩下的液体可能主要是反射顶灯的上表面。
+Use `glass` and fix the materials, lighting, exposure and color transform. Check the liquid shader and node tree for animation before reviewing the film. When fingers obscure the vessel, the visible liquid may consist mostly of a top surface reflecting an overhead light.
 
-1. 从成片相机投影液体网格。按面编号区分侧面和上表面，每个像素取离相机最近的液体面。用手指、标签和其他不透明物体的深度排除遮挡。取样范围只由几何决定。
-2. 用影片标注的色彩矩阵解码。在两块区域分别记录可见像素数、逐像素 `R − max(G, B)` 的中位数和正值比例。空区域标为不可见。保留两块区域的独立记录，便于核对手指间的窄缝。
-3. 正值表示显示画面中红通道占优。若上表面变亮，先在同帧检查瓶身侧面和灯具倒影。这个投影没有追踪玻璃折射，轮廓附近会有偏差。色差读数也不能单独证明材质参数保持恒定。
+1. Project the liquid mesh through the film camera. Use face IDs to separate the sides and top. Keep the nearest liquid surface per pixel and exclude fingers, labels and other opaque occluders by depth. Define sampling regions from geometry alone.
+2. Decode with the film’s declared color matrix. For each region, record the visible pixel count, median of `R − max(G, B)` and fraction of positive values. Mark empty regions as hidden. Keep the records separate to check narrow gaps between fingers.
+3. A positive difference indicates red dominance on screen. When the top brightens, inspect the side and light reflections in that frame. The projection omits refraction through glass, so errors are possible near the silhouette. Color differences alone cannot establish that shader parameters stayed constant.
 
-## 用同一画面比较声音
+## Comparing sound over identical pictures
 
-[落球和桌面物体](../../tasks/AUDIO.md#task-index)用两组镜头回答不同问题。正面镜头遮住落点，同一组的所有声音都配这一条画面。核对镜头从上方或侧面拍每次运动，用来确认落点或掉落顺序。先听正面版，再打开对应的核对版。
+The [ball and tabletop scenes](../../tasks/AUDIO.md#task-index) use two views. The front camera hides the landing point. All sounds in one group share that picture. A side or overhead camera shows the actual landing point or drop order for each trial. Listen to the front clip before checking the corresponding verification view.
 
-[双视角脚本](../audio/paired_views.py)只渲染一次共同的正面画面。[听音对照](../audio/stereo.sh)直接复制视频流，分别静音、把左右声道的平均值送到两耳，或交换左右声道。检查时可逐包比较视频，解码后确认静音样本全为零、单声道版左右一致。交换版还需要与原声交叉比对，避免误将原声当成交换结果。
+The [paired-view script](../audio/paired_views.py) renders the common front image once. The [listening controls](../audio/stereo.sh) copy the video stream and mute, average the two channels into both ears or swap left and right. Compare video packets, check decoded silence for zero samples and verify channel equality for mono. Cross-check the swapped channels against the original audio.
 
-以下命令使用仓库自带的落球视频，需要 FFmpeg。给 `SW_OUT` 选一个新的外部目录即可在 CPU 上试用。
+Try the included drop clips with FFmpeg on the CPU. Choose a fresh external `SW_OUT`.
 
 ```sh
 export SW_OUT="$HOME/string-results/listening"
 bash tasks/selfdrop/stage_page.sh
 ```
 
-在 `$SW_OUT/selfdrop/out_ablation/` 中对照后缀为 `_mute`、`_mono` 和 `_swap` 的三个文件。原片位于 [selfdrop/out](../../tasks/selfdrop/out/)，带房间声学模型和机器人画面的版本分别写到 `out_phys_ablation` 和 `out_robot_ablation`。
+Compare the `_mute`, `_mono` and `_swap` files under `$SW_OUT/selfdrop/out_ablation/`. Originals live in [selfdrop/out](../../tasks/selfdrop/out/). The room-acoustics and robot versions go to `out_phys_ablation` and `out_robot_ablation` respectively.
 
-## 合成与检查
+## Compositing and review
 
-1. 保存无标题底片和源帧映射。把状态、相机、物理量、影片帧号和播放倍速放在同一张表。
-2. 从同一状态生成材质图和诊断图。相机保持一致时才做逐像素比较。单独叠加曲线和文字，避免遮住接触点。六段短片右侧放数值与趋势，左下通常放约束或剖面。
-3. 在断点检查前一帧、当前帧和后一帧。用源数据检查端点、速度、间隙或手指接触。用图像检查遮挡、纹理漂移、玻璃黑边和闪烁。
-4. 从第一帧连续编号的 30 fps 无声 PNG 序列可按下列命令编码。若源片从 F1 开始，修改 `-start_number`。已有音轨、混合帧率和慢放段需要按各自的时钟单独处理。
+1. Save a clean plate and the source frame map. Record state, camera, physical quantity, film frame and playback speed together.
+2. Produce material and field images from the same state. Compare pixels only when cameras match. Add plots and text as separate layers clear of the contact. The six clips put values and trends on the right and usually show a constraint or section at lower left.
+3. Check the frame before, at and after each cut. Read endpoints, velocities, gaps and finger contact from the source. Look for occlusion, drifting texture, dark glass edges and flicker in the pictures.
+4. Encode a continuous silent sequence of 30 fps PNGs with the commands below. Adjust `-start_number` if the first frame is F1. Soundtracks, mixed frame rates and slow motion need their own timing.
 
 ```sh
 ffmpeg -n -framerate 30 -start_number 0 -i "$SW_OUT/frames/%04d.png" \
@@ -168,12 +168,12 @@ ffprobe -v error -select_streams v:0 -count_frames \
 ffmpeg -v error -xerror -i "$SW_OUT/film.mp4" -f null -
 ```
 
-对照预期帧数、时长和首尾画面。短片脚本对无卡片底片使用 CRF 14，网页短片默认 CRF 20。如果还要剪辑，保留原序列，避免把网页压缩版当作新的渲染输入。
+Confirm the frame count, duration and endpoints. The clip scripts use CRF 14 for clean plates and CRF 20 by default for web copies. Retain the source sequence for subsequent edits.
 
-### 局部重渲和无损拼接
+### Partial renders and lossless joins
 
-长镜头可以分段渲染。例如，30 fps 的短袖镜头每段 15 帧，25 fps 的透明瓶镜头每段 10 帧。段首使用关键帧，记录首尾帧号、相机、工程和形变缓存的校验值。每段完整解码后再标记完成。
+Render long shots in chunks. For example, use 15-frame chunks for a 30 fps shirt shot or 10-frame chunks for a 25 fps glass shot. Start each chunk on a keyframe. Record the frame range and checksums for the camera, project and deformation caches. Decode each chunk completely before marking it done.
 
-修形后先逐帧比对几何、缝线、相机、物体变换和可见性。只有整段都一致，且材质、灯光、采样和色彩设置未变，才复用旧片段。若打开了运动模糊、时域降噪或跨帧合成，还要覆盖相邻采样时刻和依赖帧。
+After a shape edit, compare geometry, seams, camera, object transforms and visibility on every frame. Reuse a chunk only when those match throughout and materials, lighting, sampling and color settings are unchanged. Include neighboring samples and dependent frames for motion blur, temporal denoising or cross-frame compositing.
 
-在编码参数兼容时，用 FFmpeg 复制视频流拼接。以每秒 120,000 个时间刻度为例，30 fps 和 25 fps 的帧间隔分别为 4,000 和 4,800。按显示顺序核对时间戳，按解码顺序检查 DTS 单调递增。逐帧对照拼接前后的解码像素校验值，检查是否漏帧或重帧。保留原声时，另对照音频包、首尾时间和总时长。
+Join compatible streams with FFmpeg stream copy. At 120,000 ticks per second, 30 and 25 fps correspond to 4,000 and 4,800 ticks per frame. Verify presentation times in display order and increasing DTS in decode order. Compare decoded pixel checksums frame by frame before and after the join to catch missing or duplicated frames. When retaining sound, also compare audio packets, endpoints and total duration.

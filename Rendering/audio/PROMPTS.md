@@ -1,8 +1,8 @@
 # Audio-signal scenes: prompts and examples
 
-Four scenes where sound, not vision, carries the answer. Each was built from a short request (quoted below as written) and
-simulated with the FEM solver in `String_World/FEM` (`cs_run`). The sound is not part of the solver: each scene's
-`*_sound.py` derives contact impulses from the saved positions and synthesises the audio.
+These scenes test decisions a robot can make by listening. The prompts below are English translations of the original requests.
+The scenes use the FEM solver in `String_World/FEM` (`cs_run`). Each scene's `*_sound.py` derives contact impulses from saved
+positions and synthesises audio after the solve.
 
 Every scene folder has the generator and sound scripts, `configs/` (the exact solver configs of the shipped examples) and
 `out/` (the examples: video, audio, labels).
@@ -11,7 +11,7 @@ Every scene folder has the generator and sound scripts, `configs/` (the exact so
 
 Prompt:
 
-> 我想用 string_world_audio 测试这几个比较难的 audio 有关的 task … 可以，先从摇盒开始
+> I'd like to test a few challenging audio tasks with string_world_audio. Let's start by shaking a box.
 
 Scene: a closed opaque box is shaken. `loose` holds three free steel parts; `fixed` holds the same parts glued down (equal
 mass). The two opaque videos are the same frames; only the sound differs.
@@ -26,7 +26,7 @@ mass). The two opaque videos are the same frames; only the sound differs.
 
 Prompt:
 
-> 还有我需要打篮球的 就是打球的人在你后面 你需要根据声音判断这个球在你的那个方位 至少是binaural的
+> Put someone dribbling a basketball behind me. I should be able to tell which direction the ball is in by listening. Use at least binaural audio.
 
 Scene: a ball is dribbled on the spot 3 m from a listener, at seven bearings from right (90°) through directly behind
 (180°) to left (270°). Audio is binaural (rigid spherical head).
@@ -41,11 +41,11 @@ Scene: a ball is dribbled on the spot 3 m from a listener, at seven bearings fro
 
 Prompts (the scene was revised twice):
 
-> 还有一个场景是 我在桌子上操作物体 物体掉落了 然后我可以根据声音知道我应该往哪个方向捡
+> I'm handling something on a table and I drop it. I'd like to hear which way to reach to pick it up.
 
-> 这个好像看不出audio得作用 应该是我操作的时候 物体掉落了 但是掉到哪个方向是我的视野盲区
+> It's hard to tell what audio contributes here. The object should fall into a blind spot while I work, so I can't see which way it went.
 
-> 为什么全白色的 你可以拍一个侧面的视角让我verify这个东西掉到了哪里 正面视角是东西掉了然后发出声音
+> Why is everything white? Give me a side view so I can check where the object landed. In the front view it drops out of sight and you hear it land.
 
 Scene: the gripper carries a rubber ball past the far edge of a table; the ball slips and disappears behind the table. Out
 of view it lands on a ramp that sends it bouncing left, right, or back under the table. Three seeds per direction.
@@ -60,7 +60,7 @@ of view it lands on a ramp that sends it bouncing left, right, or back under the
 
 Prompt:
 
-> 我觉得还有一种是桌面有很多物体 但是你需要知道最新的accident发生在哪个地方
+> Put a lot of objects on the table and ask where the most recent accident happened.
 
 Scene: a table full of boxes. Three identical blocks sit on tall boxes (left, right, far) and fall off one after another
 while the head camera is on the tray at the centre. Before and after, the camera shows the whole table; the end state is
@@ -76,7 +76,7 @@ the same for every order. The file name gives the order: `acc_LFR` = left first,
 
 Prompt (after reading how a published sound simulator builds its audio):
 
-> 我觉得你可以考虑给我的simultaor加上这个
+> Could you add this to my simulator?
 
 `physaudio/physaudio.py` replaces the assumed mode values: finite-element modes of the object's mesh with the real
 material's stiffness, Rayleigh damping per material, Hertz contact time from the simulated impact speed, floors, tables and
@@ -98,7 +98,7 @@ Needs `pyroomacoustics` and `scikit-fem` (the scripts look for them in `string_w
 
 Prompt:
 
-> 我觉得需要给这些video task加上机器人本体 either whole body or 机械臂
+> Include the robot in these videos, either its whole body or an arm.
 
 Every scene is rendered again with the robot in it: two I2RT YAM arms with Sharpa Wave hands, the robot model in
 `String_World/FEM/asset/robot/yam_sharpa`. `robot/robotviz.py` builds it with the solver's own loader and solves its
@@ -113,7 +113,7 @@ and the fingers do not hold anything by contact. Test clips that must be identic
 
 Prompt:
 
-> 我觉得这个丢box有点故意了 你应该是机器人在做实验 不小心往自己这一测掉了
+> The box drop looks deliberate. Have the robot working on an experiment when something accidentally falls towards it.
 
 This replaces scene 3 on the demo page (`tabledrop/` is kept). The robot cups a ball from its far side and draws it back
 toward itself at 0.5 m/s; the ball slips out of the hand (the hand does not open), clears the near edge of the table and drops
