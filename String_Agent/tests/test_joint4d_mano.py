@@ -1,11 +1,11 @@
 """Stage-boundary regressions; synthetic records do not establish physical success."""
 from pathlib import Path
 import unittest
-from h4d.io import atomic_json, digest, file_record, read_json
-from h4d.mano import EXECUTION, accepted_result, authorize_mano
-from h4d.physics_gate import authorize
-from h4d.runner import run_experiment
-from h4d.transfer_gate import required_receipts
+from harness.io import atomic_json, digest, file_record, read_json
+from harness.mano import EXECUTION, accepted_result, authorize_mano
+from harness.physics_gate import authorize
+from harness.runner import run_experiment
+from harness.transfer_gate import required_receipts
 from test_physics_gate import GateFixture
 
 

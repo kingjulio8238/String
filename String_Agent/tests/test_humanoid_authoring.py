@@ -10,11 +10,11 @@ import unittest
 
 import numpy as np
 
-from h4d.humanoid.authoring import ROOT, create, prepare, fresh
-from h4d.humanoid.model import inspect_task
-from h4d.humanoid.program import load_task
-from h4d.io import atomic_json, read_json
-from h4d.scaffold import create_task
+from humanoid.authoring import ROOT, create, prepare, fresh
+from humanoid.model import inspect_task
+from humanoid.program import load_task
+from harness.io import atomic_json, read_json
+from harness.scaffold import create_task
 
 from test_humanoid import fixture
 

@@ -5,7 +5,7 @@
 ## 控制信号从哪里来
 
 1. [build.py](build.py) 接收 O01-B 静态模型和 [shot.json](shot.json) 里的已拟合参数。[set_shot.py](set_shot.py) 根据站姿、手掌方向、持球间隙、下蹲和伸展节奏，用双腿和手臂的逆运动学生成 169 个设计姿态，采样间隔 20 ms。
-2. [共享规划函数](../../../String_Agent/h4d/humanoid/planning.py) 求逆动力学、修正压力中心，在脚底分配支撑后，插值出 2 ms 间隔的关节位置目标。预览使用平地和固定朝向的参考骨盆。实际积分时骨盆自由运动。
+2. [共享规划函数](../../../String_Agent/humanoid/planning.py) 求逆动力学、修正压力中心，在脚底分配支撑后，插值出 2 ms 间隔的关节位置目标。预览使用平地和固定朝向的参考骨盆。实际积分时骨盆自由运动。
 3. [corrections.py](corrections.py) 与任务控制器应用事先拟合的出手方案。方案有 44 个覆盖 29 个本体轴的插值节点、双手弯曲与预载参数，随后还有 44 组修正，包括 36 组样条、7 组限速平滑和 1 组逐点修正。第 37 组直接写入 470 个采样时刻、29 个关节上的 2,044 个目标值。写入前后都会校验整张目标表。拟合已经使用这一工况的仿真反馈，复现不需要重新搜索。控制器没有调用 SONIC、Metaphor 或其他学习模型。
 4. 每次下发 71 个以弧度为单位的角度，共 1,680 次。direct 使用双精度。scheduled 将本体与两只手的指令分成三路、转成 float32 并提前两拍排队。本例的模拟延迟为 0 至 2 拍，无丢包，每条指令都能按时执行。这两个模式只描述发送方式。
 5. [String World Robotics](../../../String_World/Robotics/session.mjs) 用 ArmSession 和 MuJoCo WebAssembly 3.7.0 以 4 kHz 积分。高层按时间表发送目标，没有在线视觉纠偏。底层在每次积分时用关节角度和速度反馈计算 `clip(Kp × (q_ref − q) − Kd × qdot, τmin, τmax)`。除初始化外，不写入骨盆位姿、球的轨迹或外力。被动篮网由 [basket.py](basket.py) 加入。
@@ -29,7 +29,7 @@ bash "$h" humanoid verify "$d/run"
 
 也可以使用[篮球任务统一入口](../CONTROLS.md)。先运行 `bash tasks/basketball/basketball.sh shot`，即可在无需历史结果的情况下生成动作、仿真并用新状态评分。
 
-复现 direct 时用新的输出目录并指定 `--delivery direct`。如需生成其它短任务，使用 [Humanoid API](../../../String_Agent/h4d/humanoid/program.py) 绑定新的 rig、控制器、场景和具名位置目标。上述拟合参数只适用原模型，不能移用到其它身高、惯量或球位。
+复现 direct 时用新的输出目录并指定 `--delivery direct`。如需生成其它短任务，使用 [Humanoid API](../../../String_Agent/humanoid/program.py) 绑定新的 rig、控制器、场景和具名位置目标。上述拟合参数只适用原模型，不能移用到其它身高、惯量或球位。
 
 `actions.npz` 只有三个字段。`joints` 是模型关节名，`targets_rad` 是形状为 1680 × 71 的实际发送目标，`dt_s` 为 0.002。`design.npz` 另存设计姿态和离线修正前后的角度。`generation.json` 列出 47 个处理阶段的变化量和内容摘要。`task.json` 绑定源码、静态输入、控制表和场景。`run/` 保存验证回执、状态、命令以及逐积分步的关节反馈。
 

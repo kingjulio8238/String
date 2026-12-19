@@ -28,21 +28,25 @@ def prepare(model, assets, out):
         (
             "String_Agent",
             [
-                "h4d/**/*.py",
-                "h4d/humanoid/session.mjs",
-                "h4d/humanoid/feedback/sensor.mjs",
-                "h4d/humanoid/feedback/whole_body.mjs",
+                "h4d.py",
+                "harness/**/*.py",
+                "harness/schemas/*.json",
+                "humanoid/**/*.py",
+                "self_evolution/*.py",
+                "soft_body/*.py",
+                "solver_adapters/*.py",
+                "humanoid/session.mjs",
+                "humanoid/feedback/sensor.mjs",
+                "humanoid/feedback/whole_body.mjs",
                 "harness.sh",
                 "pyproject.toml",
                 "docs/HUMANOID.md",
-                "registry/capabilities.json",
-                "setups/unitree_g1_w02.json",
+                "config/*.json",
                 "tests/test_humanoid.py",
                 "tests/test_humanoid_feedback.py",
                 "tests/test_humanoid_whole_body.py",
                 "tests/test_humanoid_actions.py",
                 "tests/test_humanoid_authoring.py",
-                "setups/dual_hand_yam_box.json",
             ],
         ),
         ("String_World", ["Robotics/session.mjs"]),
@@ -131,24 +135,24 @@ def prepare(model, assets, out):
 
 用 `drive-control 7` 查看完整闭环合成。程序根据延迟的球位姿更新右臂，出手后根据骨盆与关节读数决定落地与站稳动作。共 72 个决策，实际计算最长需要数秒。仿真在计算期间等待。对照 `drive-control-arm 7` 只修改右臂。运行 `bash run.sh drive-control-fixed 7` 可检查关闭所有上层反馈的失败例，预期返回非零状态。三组共享参考、初始球位、PD 与网绳接触配置，和原始 `drive` 的差别见任务说明。
 
-    PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m h4d.humanoid.actions trace "$SW_OUT/O01/drive-control-7/trial" right_ankle_pitch_joint 3443
-    PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m h4d.humanoid.actions trace "$SW_OUT/O01/drive-control-7/trial" left_knee_joint 3966
+    PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m humanoid.actions trace "$SW_OUT/O01/drive-control-7/trial" right_ankle_pitch_joint 3443
+    PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m humanoid.actions trace "$SW_OUT/O01/drive-control-7/trial" left_knee_joint 3966
 
 推荐从 `drive` 开始。独立的 1.32 秒准备仿真从静止计算初态。主仿真中走跑运球、收球、起跳、穿网与站稳连续完成。目标角由代码、轨迹规划和离线拟合参数生成。没有调用 SONIC、Metaphor 或训练策略。在 500 Hz 位置目标下，限幅 PD 每 0.25 毫秒更新力矩。用以下命令查看覆盖出手时刻的右肘目标、实际角度以及八次力矩响应。
 
-    PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m h4d.humanoid.actions trace "$SW_OUT/O01/drive/trial" right_elbow_joint 3353
+    PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m humanoid.actions trace "$SW_OUT/O01/drive/trial" right_elbow_joint 3353
 
 `drive hold` 在相同初态下重新运行，随后保持最后的目标 6 秒。篮球依然可以弹回并与右手接触。主任务与复验都要通过 21 项检查。
 
 `drive-feedback 7` 重新生成基础计划，再使用 9 组延迟球位姿更新运球期间的右臂目标。控制器在独立的动力学模型上做短时预测，主机一次求解需要几秒。用下面的命令检查第 1650 条动作。标定方法和算法见 tasks/basketball/drills/README.md。对照入口 `bash run.sh drive-fixed 7` 使用相同的初始球心偏差。已测固定组的跨后端力矩误差超限，预期以非零状态退出，不计入任务评分。
 
-    PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m h4d.humanoid.actions trace "$SW_OUT/O01/drive-feedback-7/trial" right_elbow_joint 1650
+    PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m humanoid.actions trace "$SW_OUT/O01/drive-feedback-7/trial" right_elbow_joint 1650
 
 原网绳下另测了 20 对初态，两组都没有完整通过。用 `bash run.sh drive-net-feedback 5` 和 `bash run.sh drive-net-fixed 5` 可运行单独的网绳敏感性测试。这是含失败案例的材料对照，预计会返回非零状态。具体范围和评分修订见 tasks/basketball/drills/README.md。
 
 要检查 5.574 秒右肩的计划角、球位修正和连续 8 次 PD 力矩，请在上面的反馈试验完成后运行
 
-    PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m h4d.humanoid.actions trace "$SW_OUT/O01/advance-feedback/trial" right_shoulder_pitch_joint 2787
+    PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m humanoid.actions trace "$SW_OUT/O01/advance-feedback/trial" right_shoulder_pitch_joint 2787
 
 `shot cushioned` 从新编译的定时指令出发，只调整出手后两腿的目标。可在 `evidence/landing.json` 查看双脚接触力。投篮、收球和走跑变速各有三种运行配置。`gather` 在同一次仿真内执行慢走、加速运球、减速和双手持球。双臂的收球指令由 97 个拟合控制点生成，球的位置随动力学演化。推荐 `gather stable` 在 6.90 秒后增加双臂转腕，`gather hold` 接着用相同目标继续积分 12 秒。初版 `gather` 的短任务通过，但无法长期持球。
 

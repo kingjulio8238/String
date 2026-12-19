@@ -26,11 +26,11 @@ import mujoco as mj
 from build import MODEL_SHA256, RIG
 import drive, drive_net, policy
 from soft_shot import digest, require
-from h4d.io import read_json, atomic_json
-from h4d.humanoid import bind_task, write_targets
-from h4d.humanoid.job import verify_run
-from h4d.humanoid.program import load_task
-from h4d.humanoid.model import inspect_scene
+from harness.io import read_json, atomic_json
+from humanoid import bind_task, write_targets
+from humanoid.job import verify_run
+from humanoid.program import load_task
+from humanoid.model import inspect_scene
 from olympic_motion import compile_chain, place_pair, DT
 
 

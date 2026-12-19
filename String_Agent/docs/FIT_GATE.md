@@ -48,7 +48,7 @@ Runner复用 `H4D_PHYSICS_LOCK` 和初/末实际usage检查，锁文件status明
 
 证据 JSON 包含 `candidate_id`、已注册的 `policy_sha256`、参数文件的原始 `parameters_sha256`、离散清单的 `discretization_sha256`、参考网格的 `mesh_sha256`、`metrics`（与策略同名同单位）、`coverage`、`limitations`，以及 `checks` 中三个实际检查结果：`finite_stable_dynamics`、`valid_geometry`、`valid_boundary`。这些结果需要具体观测和实验支撑；布尔字段不替代科学检查。指标越界或硬检查失败会拒绝冻结。可用性评价必须对应这一个选定网格，不能用另一分辨率的低loss证明它合格。
 
-所有 run spec 必须声明 `phase`；支持集合及需要冻结的阶段以 [h4d.physics_gate](../h4d/physics_gate.py) 的 `PHASES`、`FROZEN_PHASES` 为准。常规物理任务必须有 `workspace`，并匹配其当前 `task_revision`。physics_fit 要求已注册策略且尚未冻结。未显式绑定joint_robot探索候选的 `FROZEN_PHASES` 要求 `FIT_ACCEPTABLE` 及匹配的 `physics_version`、`discretization_digest`（读取冻结结果中的值）；已有离线评估的声明与结论范围见 [OFFLINE_BACKEND](OFFLINE_BACKEND.md#接入与阶段)。旧的仅参数冻结记录不够，必须重新审核网格后冻结。
+所有 run spec 必须声明 `phase`；支持集合及需要冻结的阶段以 [h4d.physics_gate](../harness/physics_gate.py) 的 `PHASES`、`FROZEN_PHASES` 为准。常规物理任务必须有 `workspace`，并匹配其当前 `task_revision`。physics_fit 要求已注册策略且尚未冻结。未显式绑定joint_robot探索候选的 `FROZEN_PHASES` 要求 `FIT_ACCEPTABLE` 及匹配的 `physics_version`、`discretization_digest`（读取冻结结果中的值）；已有离线评估的声明与结论范围见 [OFFLINE_BACKEND](OFFLINE_BACKEND.md#接入与阶段)。旧的仅参数冻结记录不够，必须重新审核网格后冻结。
 
 [求解器迭代](SOLVER_EVOLUTION.md) 使用独立的 `solver_regression`，只接受固定的弦振动问题、指定执行器和两次拨弦轨迹。该结果只评价积分误差，不能用来通过物体拟合或机器人任务的门槛。
 
@@ -59,7 +59,7 @@ Runner复用 `H4D_PHYSICS_LOCK` 和初/末实际usage检查，锁文件status明
 后续 worker 使用以下接口，完整参数必须实际进入对象构造和模拟：
 
 ```python
-from h4d.physics_gate import load_frozen_parameters, load_frozen_discretization, record_physics_usage
+from harness.physics_gate import load_frozen_parameters, load_frozen_discretization, record_physics_usage
 physics = load_frozen_parameters()
 mesh = load_frozen_discretization()
 # 从 mesh['mesh_path'] 加载唯一参考网格，不再重采样。

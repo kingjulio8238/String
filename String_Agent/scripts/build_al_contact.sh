@@ -15,8 +15,8 @@ if [[ -n "$(git -C "$al_source" status --porcelain)" ]]; then
 fi
 al_revision="$(git -C "$al_source" rev-parse HEAD)"
 al_compile_source="$al_build/source"
-al_compat="$h4d_root/integrations/al_contact/gcc_compat.patch"
-al_telemetry="$h4d_root/integrations/al_contact/telemetry.patch"
+al_compat="$h4d_root/solver_adapters/al_contact_build/gcc_compat.patch"
+al_telemetry="$h4d_root/solver_adapters/al_contact_build/telemetry.patch"
 if [[ ! -d "$al_compile_source/.git" ]]; then
   mkdir -p "$al_build"
   git clone --shared --no-checkout "$al_source" "$al_compile_source"
@@ -49,10 +49,10 @@ with tempfile.TemporaryDirectory(dir=source.parent,prefix='patch-check-') as dir
 PY
 cmake -S "$al_compile_source" -B "$al_build/cmake" \
   -DCMAKE_BUILD_TYPE=Release -DCS_USE_DOUBLE=ON -DCS_ENABLE_GUI=OFF \
-  -DCMAKE_PROJECT_contact_solver_INCLUDE="$h4d_root/integrations/al_contact/describe.cmake" \
+  -DCMAKE_PROJECT_contact_solver_INCLUDE="$h4d_root/solver_adapters/al_contact_build/describe.cmake" \
   "$@"
 cmake --build "$al_build/cmake" --target cs_run h4d_al_describe --parallel "${H4D_BUILD_JOBS:-4}"
-"${H4D_PYTHON:-python3}" - "$al_build" "$al_revision" "$al_compat" "$al_telemetry" "$h4d_root/integrations/al_contact" <<'PY'
+"${H4D_PYTHON:-python3}" - "$al_build" "$al_revision" "$al_compat" "$al_telemetry" "$h4d_root/solver_adapters/al_contact_build" <<'PY'
 import hashlib, json, pathlib, sys
 root=pathlib.Path(sys.argv[1])
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()

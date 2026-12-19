@@ -71,7 +71,7 @@ tau       = sum_a cross(r[a], f[a]) + c[a]   N*m
 ## 原生 MuJoCo 接入
 
 ```python
-from h4d.backends.mujoco import capture_after_step
+from solver_adapters.mujoco import capture_after_step
 
 start = float(data.time)
 velocity = data.qvel.copy()
@@ -101,7 +101,7 @@ implicit/implicitfast 的原生盒体测试检查逐步 integration-state 完全
 ## 接触耦合响应
 
 ```python
-from h4d.backends.mujoco import isolated_body_response
+from solver_adapters.mujoco import isolated_body_response
 answer = isolated_body_response(
     model, data, body_id=1, point_local_m=[0, 0, 0],
     generalized_force_direction=direction_nv,  # 仅平移 DOF，单位范数

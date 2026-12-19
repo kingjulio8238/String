@@ -7,7 +7,7 @@ import argparse
 from pathlib import Path
 import sys
 import numpy as np
-from h4d.io import atomic_json
+from harness.io import atomic_json
 
 
 def create(directory,build,python=None):
@@ -42,10 +42,10 @@ def create(directory,build,python=None):
     atomic_json(directory/'request.json',request)
     repository=Path(__file__).resolve().parents[1]
     files=[directory/name for name in ('scene.json','object.json','motion.json','pad_motion.npy','cloth.obj','pad.obj','request.json')]
-    files+=[repository/'h4d/backends/al_contact.py',repository/'h4d/offline_motion.py',build/'cs_run',build/'h4d_al_describe']
+    files+=[repository/'solver_adapters/al_contact.py',repository/'harness/offline_motion.py',build/'cs_run',build/'h4d_al_describe']
     spec={'question':'Does the free synthetic cloth settle on a moving support and release onto the table?',
         'phase':'infrastructure','task_revision':1,'identity':{'model':'synthetic_support_release'},
-        'argv':[python or sys.executable,'-B','-m','h4d.backends.al_contact',str(directory/'request.json')],
+        'argv':[python or sys.executable,'-B','-m','solver_adapters.al_contact',str(directory/'request.json')],
         'cwd':str(repository),'files':[{'path':str(p)} for p in files],
         'expected_outputs':[{'path':'result.json','format':'json','required_values':{'status':'PASS',
             'claim_scope':'prescribed_motion_softbody','robot_feedback':False}},

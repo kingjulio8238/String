@@ -36,7 +36,7 @@ bash String_Agent/harness.sh humanoid trace "$suite/duel/guard/trial" left_shoul
 
 动作代码用脚步时序和足底受力中心预览生成骨盆、屈膝、转腰、肩肘和手掌参考。逆运动学求关节角，逆动力学估算力矩，接触仿真用于离线拟合局部修正，部分参数细到单次采样。生成的参考轨迹不直接控制物理状态。初态之后，球、骨盆和网绳由求解器推进。无逐帧改位、吸附、视频姿势驱动或对手实时决策。上一代 drive-coupled 有额外的球位反馈，这组五项仅在关节 PD 环内使用反馈。换手与投篮按预先生成的计划定时执行。
 
-[人形模块](../../../String_Agent/h4d/humanoid) 管理输入、命名关节、运行和数值复核。任务代码负责篮球运动与验收。每次生成静态带单个 home 的 scene.xml、actions.npz、generation.json、task.json、execution.json 和 verification.json。trial 下的 trajectory.npz 保留 500 Hz 的姿态、速度、指令和边界力矩，support.npz 记录 4 kHz 的足底、关节与力矩，contacts.json 记录接触。score.json 包括运动、球路、腾空、踝机构和判据。suite.json 汇总已选的任务。
+[人形模块](../../../String_Agent/humanoid) 管理输入、命名关节、运行和数值复核。任务代码负责篮球运动与验收。每次生成静态带单个 home 的 scene.xml、actions.npz、generation.json、task.json、execution.json 和 verification.json。trial 下的 trajectory.npz 保留 500 Hz 的姿态、速度、指令和边界力矩，support.npz 记录 4 kHz 的足底、关节与力矩，contacts.json 记录接触。score.json 包括运动、球路、腾空、踝机构和判据。suite.json 汇总已选的任务。
 
 [olympic_checks.py](olympic_checks.py) 以独立复核的轨迹计分。每次完整回弹都要从手到地再到手，相邻拍间距在 0.20 和 0.70 s 之间。检查双脚与击球时间重叠、关节运动、非手部触球、空中速度和旋转、躯干姿态、支撑漂移、限速、踝连杆工作区和估算电机力矩。踝部检查是拟合机构的数值估算。该试验没有实机载荷或关节安全认证。更换编译环境、初态、球压或动作参数后需重新验收。
 

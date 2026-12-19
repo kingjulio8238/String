@@ -19,7 +19,7 @@ def main():
             'identity': {'kind': 'synthetic_fixture', 'real_object_measurement': False},
             'argv': [sys.executable, '-B', str(ROOT / 'examples/native_probe.py')], 'cwd': str(ROOT),
             'files': [{'path': str(ROOT / p)} for p in ['examples/native_probe.py', 'examples/native_box.xml',
-                'h4d/backends/mujoco.py', 'h4d/mechanics/loads.py', 'h4d/mechanics/response.py']],
+                'solver_adapters/mujoco.py', 'soft_body/loads.py', 'soft_body/response.py']],
             'progress_file': 'progress.json', 'min_progress_step': 350, 'wall_timeout_s': 60,
             'stall_timeout_s': 15,
             'expected_outputs': [{'path': 'result.json', 'format': 'json', 'required_values': {'status': 'PASS'}}]}

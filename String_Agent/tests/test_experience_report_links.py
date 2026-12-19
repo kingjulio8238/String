@@ -1,6 +1,6 @@
 import re,tempfile,json,unittest
 from pathlib import Path
-from h4d.experience_report import write_experience_report
+from harness.experience_report import write_experience_report
 
 class ExperienceLinksTests(unittest.TestCase):
  def test_numeric_references_resolve_to_existing_html_anchor(self):

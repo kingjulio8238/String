@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-from h4d.io import atomic_json, digest, encoded, read_json
+from harness.io import atomic_json, digest, encoded, read_json
 
 
 class IOTests(unittest.TestCase):
@@ -20,11 +20,11 @@ class IOTests(unittest.TestCase):
         self.temporary.cleanup()
 
     def test_pretty_bytes_and_canonical_digest_remain_distinct_and_stable(self):
-        value = {"z": [True, None, 1.25], "é": "中文", "a": ("x", 2)}
+        value = {"z": [True, None, 1.25], "é": "Unicode ✓", "a": ("x", 2)}
         expected = ('{\n  "a": [\n    "x",\n    2\n  ],\n'
                     '  "z": [\n    true,\n    null,\n    1.25\n  ],\n'
-                    '  "é": "中文"\n}\n').encode("utf-8")
-        canonical = '{"a":["x",2],"z":[true,null,1.25],"é":"中文"}'.encode("utf-8")
+                    '  "é": "Unicode ✓"\n}\n').encode("utf-8")
+        canonical = '{"a":["x",2],"z":[true,null,1.25],"é":"Unicode ✓"}'.encode("utf-8")
         atomic_json(self.path, value)
         self.assertEqual(self.path.read_bytes(), expected)
         self.assertEqual(read_json(self.path), {**value, "a": ["x", 2]})
@@ -32,7 +32,7 @@ class IOTests(unittest.TestCase):
         self.assertEqual(digest(value), hashlib.sha256(canonical).hexdigest())
 
     def test_compact_is_opt_in_and_preserves_all_json_values(self):
-        value = {"z": [True, None, 1.25], "é": "中文", "a": ("x", 2)}
+        value = {"z": [True, None, 1.25], "é": "Unicode ✓", "a": ("x", 2)}
         atomic_json(self.path, value)
         pretty = self.path.read_bytes()
         atomic_json(self.path, value, compact=True)
@@ -48,7 +48,7 @@ class IOTests(unittest.TestCase):
                  ({2: "x"}, ValueError), ({"x": set()}, ValueError),
                  ({"x": "\ud800"}, UnicodeEncodeError)]
         for value, error in cases:
-            with self.subTest(value=value), patch("h4d.io.tempfile.mkstemp") as temporary:
+            with self.subTest(value=value), patch("harness.io.tempfile.mkstemp") as temporary:
                 with self.assertRaises(error) as caught:
                     atomic_json(self.path, value, compact=True)
                 temporary.assert_not_called()
@@ -61,7 +61,7 @@ class IOTests(unittest.TestCase):
     def test_invalid_values_fail_before_temporary_creation_and_preserve_target(self):
         self.path.write_bytes(b"previous receipt")
         for value in ({"x": float("nan")}, {"x": float("inf")}, {2: "x"}, {"x": set()}):
-            with self.subTest(value=value), patch("h4d.io.tempfile.mkstemp") as temporary:
+            with self.subTest(value=value), patch("harness.io.tempfile.mkstemp") as temporary:
                 with self.assertRaisesRegex(ValueError, "JSON must contain finite, plain values and string keys"):
                     atomic_json(self.path, value)
                 temporary.assert_not_called()
@@ -73,7 +73,7 @@ class IOTests(unittest.TestCase):
                  ({"\ud800": "x"}, "\\ud800", 2),
                  (["x", "\udfff"], "\\udfff", 6)]
         for value, character, position in cases:
-            with self.subTest(character=character, position=position), patch("h4d.io.tempfile.mkstemp") as temporary:
+            with self.subTest(character=character, position=position), patch("harness.io.tempfile.mkstemp") as temporary:
                 with self.assertRaises(UnicodeEncodeError) as caught:
                     atomic_json(self.path, value)
                 self.assertEqual(str(caught.exception),
@@ -96,7 +96,7 @@ class IOTests(unittest.TestCase):
                                        ("replace", Mock(side_effect=OSError("replace failed")))):
             self.path.write_bytes(b"previous receipt")
             for compact in (False, True):
-                with self.subTest(operation=operation, compact=compact), patch("h4d.io.os." + operation, replacement):
+                with self.subTest(operation=operation, compact=compact), patch("harness.io.os." + operation, replacement):
                     with self.assertRaises(OSError):
                         atomic_json(self.path, {"answer": 42}, compact=compact)
                 self.assertEqual(self.path.read_bytes(), b"previous receipt")
@@ -120,7 +120,7 @@ class IOTests(unittest.TestCase):
 
         for compact in (False, True):
             events.clear()
-            with patch("h4d.io.os.fsync", sync), patch("h4d.io.os.replace", replace):
+            with patch("harness.io.os.fsync", sync), patch("harness.io.os.replace", replace):
                 atomic_json(self.path, {"answer": 42}, compact=compact)
             self.assertEqual(events, ["file_sync", "replace", "directory_sync"])
             self.assertEqual(stat.S_IMODE(self.path.stat().st_mode), reference_mode)
@@ -129,7 +129,7 @@ class IOTests(unittest.TestCase):
         # After replace, a durability error must not roll back the new receipt.
         self.path.write_bytes(b"previous receipt")
         for compact in (False, True):
-            with patch("h4d.io.os.fsync", side_effect=[None, OSError("directory sync failed")]):
+            with patch("harness.io.os.fsync", side_effect=[None, OSError("directory sync failed")]):
                 with self.assertRaisesRegex(OSError, "directory sync failed"):
                     atomic_json(self.path, {"answer": 42}, compact=compact)
             self.assertEqual(read_json(self.path), {"answer": 42})

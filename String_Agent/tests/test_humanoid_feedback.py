@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from h4d.humanoid import feedback as fb
+from humanoid import feedback as fb
 
 
 def arm(at, measurements):

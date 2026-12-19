@@ -1,7 +1,7 @@
 import inspect
 import unittest
 from unittest.mock import patch
-from h4d.queries import QUERIES, resolve_query
+from harness.queries import QUERIES, resolve_query
 
 
 class QueryInterfaceTests(unittest.TestCase):
@@ -42,11 +42,11 @@ class QueryInterfaceTests(unittest.TestCase):
                 self.assertFalse(answer["executable"])
 
     def test_native_backend_and_dependency_are_checked_without_model_execution(self):
-        with patch("h4d.queries.find_spec", return_value=object()):
+        with patch("harness.queries.find_spec", return_value=object()):
             observer = resolve_query("native_mujoco_observer")
             self.assertEqual(observer["status"], "unverified")
             self.assertEqual(observer["interface"], "python_api")
-            self.assertEqual(observer["target"], "h4d.backends.mujoco.capture_after_step")
+            self.assertEqual(observer["target"], "solver_adapters.mujoco.capture_after_step")
             self.assertIn("step_started_at_s", observer["required_arguments"])
             self.assertIn("RK4 rejected", observer["limits"][0])
             current = resolve_query("native_mujoco_observer", backend="mujoco")
@@ -57,11 +57,11 @@ class QueryInterfaceTests(unittest.TestCase):
             self.assertIn("body_id", response["required_arguments"])
             self.assertIn("No custom callbacks/plugins", response["limits"][0])
             self.assertEqual(resolve_query("native_mujoco_observer", backend="al_contact")["status"], "unavailable")
-        with patch("h4d.queries.find_spec", return_value=None):
+        with patch("harness.queries.find_spec", return_value=None):
             self.assertEqual(resolve_query("native_mujoco_observer", backend="mujoco")["status"], "unavailable")
 
     def test_registry_mismatch_and_module_do_not_fabricate_a_dispatch(self):
-        wrong = [{"id": "represented_thickness", "implementation": "h4d.missing.callable",
+        wrong = [{"id": "represented_thickness", "implementation": "harness.missing.callable",
                   "limits": "fixture"}]
         self.assertEqual(resolve_query("represented_thickness", capabilities=wrong)["status"], "unavailable")
         wrong[0].update(id="native_mujoco_observer")
@@ -70,7 +70,7 @@ class QueryInterfaceTests(unittest.TestCase):
             self.assertEqual(resolve_query(name)["status"], "unavailable")
 
     def test_reuses_supplied_registry_without_cache_or_extra_reads(self):
-        with patch("h4d.queries.read_json", side_effect=AssertionError("Unexpected registry read")):
+        with patch("harness.queries.read_json", side_effect=AssertionError("Unexpected registry read")):
             answer = resolve_query("pad_coordinates", capabilities=[])
             self.assertEqual(answer["required_arguments"], ["points_world_m", "pad_origin_world_m", "world_from_pad"])
             self.assertEqual(resolve_query("capabilities", capabilities=[])["interface"], "cli_registry")

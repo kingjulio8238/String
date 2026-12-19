@@ -8,7 +8,7 @@
 
 再按手、物体、事件、静止/低运动区、快速动作及遮挡区分别检查轨迹。对有可靠相同几何点身份的序列，用真实 dt 计算位移、速度、加速度及当前点相对前后两点时间插值的偏离，保留分位数、极值和异常位置。时间平滑项存在不代表消抖已经成功。上述量也包含真实加速，不是 ground-truth 重建误差，更不能仅凭降低它们宣布通过。对应失效或缺测应掩码；逐帧重网格时不能假定同一索引就是同一点。
 
-通用数值入口：`python -B -m h4d.temporal GEOMETRY.npz --positions POINTS_KEY --out METRICS.json`。默认时间键为 `relative_time_s`，坐标单位为米、形状为 `(T,...,3)`；可用 `--times` 和逐点 `--valid` 键。最近邻回放可增加 `--frame-map MAP.json`，格式为 `frames` 列表，每项含 `output_target_time_s` 和 `reference_index`。插值渲染器须另存左右源状态、权重和输出时间；不能把插值帧当新观测。工具只出 `MEASURED_NOT_ACCEPTED`，不替代源视频比较。
+通用数值入口：`python -B -m harness.temporal GEOMETRY.npz --positions POINTS_KEY --out METRICS.json`。默认时间键为 `relative_time_s`，坐标单位为米、形状为 `(T,...,3)`；可用 `--times` 和逐点 `--valid` 键。最近邻回放可增加 `--frame-map MAP.json`，格式为 `frames` 列表，每项含 `output_target_time_s` 和 `reference_index`。插值渲染器须另存左右源状态、权重和输出时间；不能把插值帧当新观测。工具只出 `MEASURED_NOT_ACCEPTED`，不替代源视频比较。
 
 ## 修复与最终检查
 

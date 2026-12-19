@@ -10,7 +10,7 @@ import mujoco as mj
 import numpy as np
 from scipy.interpolate import CubicSpline
 from scipy.spatial.transform import Rotation
-from h4d.humanoid import planning
+from humanoid import planning
 from kinematics import (
     base,
     fk,

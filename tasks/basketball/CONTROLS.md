@@ -57,7 +57,7 @@ bash tasks/basketball/basketball.sh shot cushioned
 查看出手时的右肘。第 3353 条指令覆盖仿真时间 6.706 至 6.708 秒，最后一次指尖接触结束于 6.7075 秒。
 
 ```bash
-PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m h4d.humanoid.actions trace \
+PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m humanoid.actions trace \
   "$SW_OUT/O01/drive/trial" right_elbow_joint 3353
 ```
 
@@ -68,7 +68,7 @@ PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m h4d.humanoid.actions trace \
 种子 7 的反馈实验通过了跨后端复核及 21 项动作检查。按下列命令可追溯 3.300 秒的右肘修正量和 8 个连续力矩。要检查如何从基础动作生成局部模型，见[标定与对照](drills/README.md#o01drive-response-标定与对照)。
 
 ```bash
-PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m h4d.humanoid.actions trace \
+PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m humanoid.actions trace \
   "$SW_OUT/O01/drive-feedback-7/trial" right_elbow_joint 1650
 ```
 
@@ -85,7 +85,7 @@ PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m h4d.humanoid.actions trace \
 想追踪某次下发的 action，可以从仓库或独立包的根目录执行以下命令。先完成下节的反馈组试验。
 
 ```bash
-PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m h4d.humanoid.actions trace \
+PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m humanoid.actions trace \
   "$SW_OUT/O01/advance-feedback/trial" right_shoulder_pitch_joint 2787
 ```
 
@@ -96,7 +96,7 @@ PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m h4d.humanoid.actions trace \
 看完整收球动作请运行 `gather stable`。变速运球、停步、最后一拍、双手承接和转腕在一次 8.21 秒的仿真中完成。输出目录为 `$SW_OUT/O01/gather-stable`。要复核第 7 秒左肩的指令、实际角度和力矩，运行
 
 ```bash
-PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m h4d.humanoid.actions trace \
+PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m humanoid.actions trace \
   "$SW_OUT/O01/gather-stable/trial" left_shoulder_roll_joint 3500
 ```
 

@@ -6,6 +6,8 @@ uses the same A1–A8 identifiers. This directory includes the articulated scene
 the measured traces and all 2,915 display poses. A fresh checkout is sufficient
 for the frame inspector.
 
+See [humanoid control](../../String_Agent/humanoid/README.md#basketball) for the shared motion and contact analysis tools.
+
 ## Quick start
 
 Run from the repository root with Python 3.11 or newer.

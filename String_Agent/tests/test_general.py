@@ -6,11 +6,11 @@ import sys
 import tempfile
 import unittest
 
-from h4d.io import atomic_json, file_record, read_json
-from h4d.physics_gate import authorize, check_current
-from h4d.scaffold import create_task, ROOT
-from h4d.transfer_gate import required_receipts
-from h4d.workspace import Workspace
+from harness.io import atomic_json, file_record, read_json
+from harness.physics_gate import authorize, check_current
+from harness.scaffold import create_task, ROOT
+from harness.transfer_gate import required_receipts
+from harness.workspace import Workspace
 from test_physics_gate import GateFixture
 
 
@@ -110,7 +110,7 @@ class StageTests(GateFixture, unittest.TestCase):
             atomic_json(self.ws.path, state)
             self.install_receipts()
             # Observation dependency authorization is independent of object representation.
-            from h4d.transfer_gate import authorize_transfer
+            from harness.transfer_gate import authorize_transfer
             authorize_transfer(self.spec('physics_fit'), self.ws, self.ws.read())
 
     def test_object_only_fit_does_not_require_human_or_robot_receipts(self):

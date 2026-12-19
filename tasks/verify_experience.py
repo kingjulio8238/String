@@ -2,7 +2,7 @@ from pathlib import Path
 import json,hashlib,math,sys
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT.parent/'String_Agent'))
-from h4d.schema_store import load_schema_collection
+from harness.schema_store import load_schema_collection
 checks=0
 for folder in ROOT.iterdir():
  if not (folder/'experience').is_dir():continue

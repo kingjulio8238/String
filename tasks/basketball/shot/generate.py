@@ -42,10 +42,10 @@ def main():
     require(not out.is_relative_to(ROOT), "Write research data outside the checkout")
     require(not out.exists(), "New output directory expected")
     sys.path[:0] = [str(agent), str(planner)]
-    from h4d.humanoid import write_targets, bind_task
-    from h4d.humanoid.program import load_task
-    from h4d.humanoid.model import inspect_task
-    from h4d.io import atomic_json, read_json
+    from humanoid import write_targets, bind_task
+    from humanoid.program import load_task
+    from humanoid.model import inspect_task
+    from harness.io import atomic_json, read_json
 
     # Log actual project dependencies, including imported submodules and assets.
     reads = set()
@@ -131,7 +131,7 @@ def main():
     generation = out / "generation.json"
     atomic_json(generation, origin)
     manifest = bind_task(out / "task.json", task_id="O01.shot",
-                         rig=agent / "setups/unitree_g1_w02.json", scene=scene_path, targets=controls,
+                         rig=agent / "config/unitree_g1_w02.json", scene=scene_path, targets=controls,
                          controller="O01 human.policy · inverse dynamics and bounded joint PD · "+args.delivery,
                          sources=[Path(__file__), parameters, generation, out / "design.npz", *sorted(reads)])
     _, records = load_task(manifest)

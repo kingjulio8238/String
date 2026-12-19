@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 import mujoco as mj
 import numpy as np
-from h4d.humanoid.planning import (
+from humanoid.planning import (
     inverse_dynamics,
     pressure_correction,
 )

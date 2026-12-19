@@ -1,8 +1,8 @@
 import copy,json,tempfile,unittest
 from pathlib import Path
-from h4d.io import atomic_json
-from h4d.schema_commands import prepare_schema_input,save_schema_response
-from h4d.schema_store import load_schema_collection
+from harness.io import atomic_json
+from harness.schema_commands import prepare_schema_input,save_schema_response
+from harness.schema_store import load_schema_collection
 
 class SchemaCommandsTests(unittest.TestCase):
  def setUp(self):

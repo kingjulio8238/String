@@ -4,8 +4,8 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
-from h4d.io import atomic_json, encoded, file_record, read_json, verify_record
-from h4d.runner import run_experiment, inspect_run, same_process
+from harness.io import atomic_json, encoded, file_record, read_json, verify_record
+from harness.runner import run_experiment, inspect_run, same_process
 
 
 class RunnerTests(unittest.TestCase):
@@ -80,7 +80,7 @@ class RunnerTests(unittest.TestCase):
     def test_duplicate_input_records_preserve_manifest_roles_and_reverify_after_run(self):
         spec = self.spec("(p/'result.json').write_text('{\"answer\": 42}')\n")
         spec["files"].append({"path": str(self.script), "role": "frozen_dependency"})
-        with patch("h4d.runner.verify_record", wraps=verify_record) as verify:
+        with patch("harness.runner.verify_record", wraps=verify_record) as verify:
             result = run_experiment(spec, self.run_dir, .02)
         self.assertEqual(result["status"], "completed")
         self.assertEqual(verify.call_count, 2)
@@ -100,12 +100,12 @@ class RunnerTests(unittest.TestCase):
         self.script.write_bytes(b"original")
         record = file_record(self.script)
         records = [record, {**record, "role": "different_role"}, record]
-        with patch("h4d.runner.verify_record", wraps=verify_record) as verify:
+        with patch("harness.runner.verify_record", wraps=verify_record) as verify:
             self.assertEqual(self.inspect_records(records)["status"], "completed")
             self.assertEqual(self.inspect_records(records)["status"], "completed")
         self.assertEqual(verify.call_count, 6)
         self.script.write_bytes(b"corrupt!")
-        with patch("h4d.runner.verify_record", wraps=verify_record) as verify:
+        with patch("harness.runner.verify_record", wraps=verify_record) as verify:
             errors = self.inspect_records(records)["inspection_errors"]
         self.assertEqual(verify.call_count, 3)
         self.assertEqual(errors, ["Artifact changed: " + str(self.script)] * 3)
@@ -117,7 +117,7 @@ class RunnerTests(unittest.TestCase):
                    {**record, "bytes": record["bytes"] + 1},
                    {**record, "sha256": [record["sha256"]]},
                    {**record, "bytes": str(record["bytes"])}]
-        with patch("h4d.runner.verify_record", wraps=verify_record) as verify:
+        with patch("harness.runner.verify_record", wraps=verify_record) as verify:
             errors = self.inspect_records(records)["inspection_errors"]
         self.assertEqual(verify.call_count, 6)
         self.assertEqual(errors, ["Artifact changed: " + str(self.script)] * 4)
@@ -146,7 +146,7 @@ class RunnerTests(unittest.TestCase):
                 self.script.write_bytes(b"corrupt!")
                 os.utime(self.script, ns=(original.st_atime_ns, original.st_mtime_ns))
 
-        with patch("h4d.runner.verify_record", side_effect=verify_then_mutate):
+        with patch("harness.runner.verify_record", side_effect=verify_then_mutate):
             errors = self.inspect_records([record, record])["inspection_errors"]
         self.assertEqual(calls, 2)
         self.assertEqual(errors, ["Artifact changed: " + str(self.script)])
@@ -163,7 +163,7 @@ class RunnerTests(unittest.TestCase):
             if calls == 1:
                 self.script.write_bytes(b"corrupt!")
 
-        with patch("h4d.runner.verify_record", side_effect=verify_then_mutate):
+        with patch("harness.runner.verify_record", side_effect=verify_then_mutate):
             errors = self.inspect_records([record, record, record])["inspection_errors"]
         self.assertEqual(calls, 3)
         self.assertEqual(errors, ["Artifact changed: " + str(self.script)] * 2)

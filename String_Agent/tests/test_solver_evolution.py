@@ -9,10 +9,10 @@ import wave
 
 import numpy as np
 
-from h4d.__main__ import main
-from h4d.evolution import benchmark, film, writer
-from h4d.io import read_json
-from h4d.physics_gate import authorize
+from harness.__main__ import main
+from self_evolution import benchmark, film, writer
+from harness.io import read_json
+from harness.physics_gate import authorize
 
 
 class SolverEvolutionTests(unittest.TestCase):

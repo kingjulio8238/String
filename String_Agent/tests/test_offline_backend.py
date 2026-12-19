@@ -6,14 +6,14 @@ import unittest
 from unittest.mock import patch
 import numpy as np
 import mujoco
-from h4d.io import atomic_json, read_json, file_record, digest
-from h4d.offline_motion import bake_surface, export_mujoco_motion, validate_transforms
-from h4d.offline_replay import OfflineReplay
-from h4d.backends.al_contact import StatsReader, prepare
-from h4d.runner import run_experiment
-from h4d.physics_gate import authorize
-from h4d.transfer_gate import required_receipts
-from h4d.workspace import MODES
+from harness.io import atomic_json, read_json, file_record, digest
+from harness.offline_motion import bake_surface, export_mujoco_motion, validate_transforms
+from harness.offline_replay import OfflineReplay
+from solver_adapters.al_contact import StatsReader, prepare
+from harness.runner import run_experiment
+from harness.physics_gate import authorize
+from harness.transfer_gate import required_receipts
+from harness.workspace import MODES
 from test_physics_gate import GateFixture
 
 
@@ -62,7 +62,7 @@ class OfflineTests(unittest.TestCase):
         atomic_json(self.root/'request.json',request)
         spec={'question':'Synthetic CLI contract, not real physics','phase':'infrastructure','task_revision':1,
             'identity':{'model':'fake_cli_fixture'},'cwd':str(Path(__file__).resolve().parents[1]),
-            'argv':[sys.executable,'-B','-m','h4d.backends.al_contact',str(self.root/'request.json')],
+            'argv':[sys.executable,'-B','-m','solver_adapters.al_contact',str(self.root/'request.json')],
             'files':[{'path':str(self.root/'request.json')}],
             'expected_outputs':[{'path':'result.json','format':'json','required_values':{'status':'PASS','robot_feedback':False}}],
             'progress_file':'progress.json','min_progress_step':3,'wall_timeout_s':15,'stall_timeout_s':10}
@@ -138,7 +138,7 @@ class OfflineTests(unittest.TestCase):
 
     def test_offline_evidence_cannot_bypass_freeze_or_be_an_execution_candidate(self):
         state={'revision':1,'frozen_physics':None}
-        with patch('h4d.workspace.Workspace') as workspace:
+        with patch('harness.workspace.Workspace') as workspace:
             workspace.return_value.read.return_value=state
             with self.assertRaisesRegex(ValueError,'frozen model'):
                 authorize({'phase':'offline_evaluation','workspace':'unused','task_revision':1,

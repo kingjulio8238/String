@@ -11,7 +11,7 @@ from drive import CFG, home
 from score_gather import classify, groups, motion, verify_run
 from soft_shot import digest, impact
 from drive_checks import SIDES, audit, check_free, require, shot
-from h4d.io import read_json
+from harness.io import read_json
 
 DT = 0.00025
 

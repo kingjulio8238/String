@@ -8,10 +8,10 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from h4d.context import compare_experiments, decision_context
-from h4d.io import atomic_json, file_record, read_json
+from harness.context import compare_experiments, decision_context
+from harness.io import atomic_json, file_record, read_json
 from test_physics_gate import GateFixture
-from h4d.workspace import Workspace
+from harness.workspace import Workspace
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -223,8 +223,8 @@ class ContextTests(unittest.TestCase):
         c = self.candidate("c")
         self.report(c, "r")
         before = self.ws.path.read_bytes()
-        from h4d.io import verify_record
-        with patch("h4d.context.verify_record", wraps=verify_record) as verify, \
+        from harness.io import verify_record
+        with patch("harness.context.verify_record", wraps=verify_record) as verify, \
                 patch("subprocess.Popen", side_effect=AssertionError("Context must not spawn")):
             context = decision_context(self.ws.root, "diagnose", "c")
         self.assertEqual(verify.call_count, 2)
@@ -305,7 +305,7 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(json.loads(run.stdout)["state_ref"], str(self.ws.path))
 
     def test_linked_runner_metadata_cost_progress_and_identity_are_read_only(self):
-        from h4d.runner import run_experiment
+        from harness.runner import run_experiment
         script = self.root / "worker.py"
         script.write_text("import os\nfrom pathlib import Path\nPath(os.environ['H4D_RUN_DIR']).joinpath('out.txt').write_text('fixture')\n")
         runroot = self.root / "runs" / "one"
@@ -323,7 +323,7 @@ class ContextTests(unittest.TestCase):
 
     def recorded_run(self):
         """Real finite CPU worker; the metadata is a synthetic comparison fixture."""
-        from h4d.runner import run_experiment
+        from harness.runner import run_experiment
         script = self.root / "complete-worker.py"
         script.write_text(
             "import os\nfrom pathlib import Path\n"
@@ -364,7 +364,7 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(before, {path: path.read_bytes() for path in before})
 
     def test_running_receipt_reads_latest_progress_without_spawning_or_mutating(self):
-        from h4d.runner import process_identity
+        from harness.runner import process_identity
         candidate, _, receipt, runroot = self.recorded_run()
         # The worker has exited. Use this test's real PID identity to exercise
         # liveness reads without starting an ongoing simulation/background job.
@@ -385,7 +385,7 @@ class ContextTests(unittest.TestCase):
     def test_proposed_physics_context_never_opens_another_task_gate(self):
         candidate, spec, _, _ = self.recorded_run()
         proposed = dict(spec, phase="physics_validation", workspace=str(self.root / "other-task"))
-        with patch("h4d.physics_gate.authorize", side_effect=AssertionError("Cross-task read")):
+        with patch("harness.physics_gate.authorize", side_effect=AssertionError("Cross-task read")):
             context = decision_context(self.ws.root, "plan", candidate["id"], experiment=proposed)
         self.assertEqual(context["comparisons"][0]["kind"], "Unknown")
 
@@ -465,7 +465,7 @@ class FrozenContextComparisonTests(GateFixture, unittest.TestCase):
     """Actual runner/gates with synthetic contract workers, not object dynamics."""
 
     def test_frozen_and_mano_inputs_compare_identically_without_generated_locks(self):
-        from h4d.runner import run_experiment
+        from harness.runner import run_experiment
         self.ready()
         for phase in ("physics_validation", "mano_replay"):
             with self.subTest(phase=phase):

@@ -19,8 +19,8 @@ sys.path[:0] = [str(AGENT), str(SHOT)]
 import numpy as np
 import mujoco as mj
 from scipy.interpolate import CubicSpline
-from h4d.humanoid import bind_task, planning, write_targets
-from h4d.humanoid.model import inspect_scene
+from humanoid import bind_task, planning, write_targets
+from humanoid.model import inspect_scene
 import advance
 import basket
 from kinematics import smooth

@@ -8,11 +8,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from h4d.io import atomic_json, file_record, digest, read_json
-from h4d.physics_gate import authorize, check_current, record_physics_usage, verify_usage
-from h4d.mano import EXECUTION, record_mano_usage
-from h4d.runner import run_experiment
-from h4d.workspace import Workspace
+from harness.io import atomic_json, file_record, digest, read_json
+from harness.physics_gate import authorize, check_current, record_physics_usage, verify_usage
+from harness.mano import EXECUTION, record_mano_usage
+from harness.runner import run_experiment
+from harness.workspace import Workspace
 
 
 class GateFixture:
@@ -42,15 +42,15 @@ class GateFixture:
         self.worker = self.root / "worker.py"
         self.worker.write_text(
             "import os\nfrom pathlib import Path\n"
-            "from h4d.io import atomic_json\n"
-            "from h4d.physics_gate import load_frozen_parameters, load_frozen_discretization, record_physics_usage\n"
+            "from harness.io import atomic_json\n"
+            "from harness.physics_gate import load_frozen_parameters, load_frozen_discretization, record_physics_usage\n"
             "p=load_frozen_parameters()\n"
             "m=load_frozen_discretization()\n"
             "record_physics_usage(p, 'initial', m)\n"
             "record_physics_usage(p, 'final', m)\n"
             "if 'H4D_MANO_LOCK' in os.environ:\n"
-            " from h4d.io import read_json\n"
-            " from h4d.mano import record_mano_usage\n"
+            " from harness.io import read_json\n"
+            " from harness.mano import record_mano_usage\n"
             " from mano_fixture import write_result\n"
             " ml=read_json(os.environ['H4D_MANO_LOCK'])\n"
             " limits=read_json(ml['definition']['actuation_limits']['path'])\n"
@@ -102,8 +102,8 @@ class GateFixture:
         return self.ws.freeze_physics(self.candidate())
 
     def spec(self, phase="manipulation"):
-        from h4d.transfer_gate import required_receipts
-        from h4d.mano import EXECUTION
+        from harness.transfer_gate import required_receipts
+        from harness.mano import EXECUTION
         required = required_receipts(self.ws.read()['task']['pipeline'], phase)
         hashes = {name: file_record(self.ws.root / 'prerequisites' / (name + '.json'))['sha256']
                   for name in required if (self.ws.root / 'prerequisites' / (name + '.json')).exists()}
@@ -121,8 +121,8 @@ class GateFixture:
                                       "required_values": {"ok": True}}]}
 
     def install_receipts(self):
-        from h4d.transfer_gate import CHECKS, FIT_OBSERVATION_CHECKS
-        from h4d.mano import EXECUTION
+        from harness.transfer_gate import CHECKS, FIT_OBSERVATION_CHECKS
+        from harness.mano import EXECUTION
         from mano_fixture import make_plan, write_result
         state = self.ws.read()
         policy = state['task']['pipeline']

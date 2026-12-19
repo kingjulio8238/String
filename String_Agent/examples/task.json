@@ -1,5 +1,5 @@
 {
-  "objective": "示例任务：核查 toy 对象 0–1 秒的观测几何；使用前替换为真实用户目标",
+  "objective": "Check the observed geometry of a toy over the first second. Replace this example with the requested goal.",
   "object_id": "example_object",
   "mode": "reconstruction_4d",
   "deliverable_claims": [

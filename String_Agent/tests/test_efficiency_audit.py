@@ -268,8 +268,8 @@ class EfficiencyAuditTests(unittest.TestCase):
         report = {"status": "findings", "scope": str(self.task), "unknown": ["GPU_compute_time"],
                   "findings": [{"source": [{"path": str(source), "quote": "records.append(row)"},
                                             {"path": str(log), "quote": "wall_s=100\nstep=10"}],
-                                "evidence": "成本证据 " * 250, "confidence": "suspected",
-                                "recommendation": "核对累计序列化消费者"} for _ in range(5)]}
+                                "evidence": "Measured cost " * 250, "confidence": "suspected",
+                                "recommendation": "Trace the consumers of cumulative serialization"} for _ in range(5)]}
         self.assertGreater(len(audit.encoded(report)), 4096)
         self.assertEqual(audit.validate_report(report, snap), report)
         report["findings"][0]["source"][0]["quote"] = "invented source evidence"
@@ -284,7 +284,7 @@ class EfficiencyAuditTests(unittest.TestCase):
         source.write_text("records.append(row)")
         report = {"status": "findings", "scope": str(self.task), "unknown": [],
                   "findings": [{"source": [{"path": str(source), "quote": "records.append(row)"}],
-                                "evidence": "真实开销待确认", "confidence": "suspected", "recommendation": "核对"}]}
+                                "evidence": "Cost remains uncertain", "confidence": "suspected", "recommendation": "Review"}]}
         with self.assertRaisesRegex(ValueError, "unsupported_finding_source"):
             audit.validate_report(report, snap)
         report["findings"][0]["source"][0]["path"] = str(self.checkpoint)
@@ -306,18 +306,18 @@ import json, os, sys
 from pathlib import Path
 args = sys.argv[1:]
 prompt = sys.stdin.read()
-assert "自主" in prompt and "无工具调用" not in prompt
+assert "independently" in prompt and "no tool calls allowed" not in prompt
 if '"audit_kind":"physical"' in prompt:
- assert "你像人类physical reviewer" in prompt
- assert "按实际任务进展和后续可操作性" in prompt
- assert "下一步优先提出最小有区分力的实验" not in prompt
- assert "并同时核对保持、穿透、稳定性和释放" not in prompt
+ assert "Act as a physical reviewer" in prompt
+ assert "actual task progress and feasibility of subsequent actions" in prompt
+ assert "Always propose a minimal diagnostic experiment first" not in prompt
+ assert "Always check retention, penetration, stability and release together" not in prompt
 else:
- assert "寻找有价值的重复开销" in prompt
+ assert "Look for costly repeated work" in prompt
 assert args[args.index("--model") + 1] == "gpt-6.1-sol"
 assert 'service_tier="ultrafast"' in args
 assert "--dangerously-bypass-approvals-and-sandbox" in args
-assert all(os.environ[key] == "/tmp" for key in ("TMPDIR", "TMP", "TEMP"))
+assert all(Path(os.environ[key]) == Path(args[args.index("--output-last-message") + 1]).parent for key in ("TMPDIR", "TMP", "TEMP"))
 task = args[args.index("--cd") + 1]
 print(json.dumps({"type":"item.completed", "item":{"type":"command_execution", "command":"cat runtime/research_resume_checkpoint.json", "exit_code":0}}))
 Path(args[args.index("--output-last-message") + 1]).write_text(json.dumps({"status":"no_action", "scope":task, "findings":[], "unknown":["CPU time"]}))

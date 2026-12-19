@@ -13,7 +13,7 @@ from score import intervals
 
 AGENT = Path(__file__).resolve().parents[3] / "String_Agent"
 sys.path.insert(0, str(AGENT))
-from h4d.humanoid.job import verify_run
+from humanoid.job import verify_run
 
 
 def classify(a, b):

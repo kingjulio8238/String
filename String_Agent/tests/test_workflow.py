@@ -2,8 +2,8 @@ import copy
 from pathlib import Path
 import tempfile
 import unittest
-from h4d.workspace import Workspace
-from h4d.io import atomic_json, read_json, digest
+from harness.workspace import Workspace
+from harness.io import atomic_json, read_json, digest
 
 
 class WorkflowTests(unittest.TestCase):
@@ -37,7 +37,7 @@ class WorkflowTests(unittest.TestCase):
                    "evidence": [{"path": str(evidence), "role": "fixture_measurement"}]})
 
     def decision(self, kind, **extra):
-        return {"kind": kind, "user_quote": "可以继续，但只接受这一小段", "interpretation": "scope-limited decision",
+        return {"kind": kind, "user_quote": "Continue, but I only accept this short segment.", "interpretation": "scope-limited decision",
                 "scope": {**self.scope, "time_window_s": [0, 1]}, **extra}
 
     def test_local_acceptance_does_not_complete_global_task(self):
@@ -73,7 +73,7 @@ class WorkflowTests(unittest.TestCase):
         self.workspace.adopt("c1", "final", ["r2"])
 
     def test_more_force_is_not_implicit_attachment_permission(self):
-        self.workspace.steer(self.decision("constraint_change", user_quote="这段可以提高力矩",
+        self.workspace.steer(self.decision("constraint_change", user_quote="Allow more torque during this segment.",
                                           task_patch={"constraints": {"attachments": "not_authorized", "higher_torque_scope": [0, 1]}}))
         self.assertEqual(self.workspace.read()["task"]["constraints"]["attachments"], "not_authorized")
         with self.assertRaises(ValueError):

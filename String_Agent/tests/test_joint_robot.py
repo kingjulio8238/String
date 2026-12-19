@@ -1,11 +1,11 @@
 """Joint exploration is opt-in; evidence identity and final adoption stay strict."""
 import unittest
 
-from h4d.context import decision_context
-from h4d.io import atomic_json, digest, file_record, read_json
-from h4d.physics_gate import authorize, candidate_physics, check_current
-from h4d.runner import run_experiment
-from h4d.transfer_gate import required_receipts, validate_pipeline
+from harness.context import decision_context
+from harness.io import atomic_json, digest, file_record, read_json
+from harness.physics_gate import authorize, candidate_physics, check_current
+from harness.runner import run_experiment
+from harness.transfer_gate import required_receipts, validate_pipeline
 from test_physics_gate import GateFixture
 
 

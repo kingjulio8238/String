@@ -7,8 +7,8 @@ import unittest
 
 import numpy as np
 
-from h4d.humanoid.actions import compile_keys, sample, _servo
-from h4d.humanoid.program import load_task, read_targets
+from humanoid.actions import compile_keys, sample, _servo
+from humanoid.program import load_task, read_targets
 from test_humanoid import fixture
 
 

@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-from h4d.workspace import Workspace
+from harness.workspace import Workspace
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,7 +48,7 @@ class AgentLaunchTests(unittest.TestCase):
     def tearDown(self):
         self.temporary.cleanup()
 
-    def launch(self, *flags, exit_code=0, goal="继续当前任务"):
+    def launch(self, *flags, exit_code=0, goal="Continue this task"):
         env = os.environ.copy()
         env.update(H4D_CODEX=str(self.fake), H4D_PYTHON=str(self.interpreter),
                    H4D_TEST_CAPTURE=str(self.capture), H4D_TEST_EXIT=str(exit_code),
@@ -66,7 +66,7 @@ class AgentLaunchTests(unittest.TestCase):
                              "objective": "Inspect synthetic evidence", "deliverable_claims": []})
 
     def test_flags_goal_environment_and_missing_workspace(self):
-        goal = "literal $(false) `false` 用户目标"
+        goal = "literal $(false) `false` user goal"
         result, captured = self.launch("--json", "--ephemeral", "-c", "custom='a b'", goal=goal)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(captured["argv"], ["exec", "--cd", str(self.task), "--json",
@@ -104,7 +104,7 @@ class AgentLaunchTests(unittest.TestCase):
         before = self.workspace.path.read_bytes()
         result, second = self.launch()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(first["stdin"], "继续当前任务\n")
+        self.assertEqual(first["stdin"], "Continue this task\n")
         self.assertEqual(second["stdin"], first["stdin"])
         self.assertEqual(self.workspace.read()["revision"], 1)
         self.assertEqual(self.workspace.path.read_bytes(), before)

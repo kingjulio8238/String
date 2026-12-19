@@ -8,13 +8,13 @@ from unittest.mock import patch
 
 import numpy as np
 
-from h4d.__main__ import parser
-from h4d.humanoid import bind_task, from_keyframes, write_targets
-from h4d.humanoid.job import job
-from h4d.humanoid.model import inspect_task
-from h4d.humanoid.planning import pressure_correction, rate_project
-from h4d.humanoid.program import RIG, load_task, read_targets
-from h4d.physics_gate import authorize
+from harness.__main__ import parser
+from humanoid import bind_task, from_keyframes, write_targets
+from humanoid.job import job
+from humanoid.model import inspect_task
+from humanoid.planning import pressure_correction, rate_project
+from humanoid.program import RIG, load_task, read_targets
+from harness.physics_gate import authorize
 
 HERE = Path(__file__).resolve().parents[1]
 
@@ -78,9 +78,9 @@ class HumanoidTests(unittest.TestCase):
     def test_preserves_default_transfer_and_bimanual_setup(self):
         new = parser().parse_args(["new", "sample", "--object-id", "sample"])
         self.assertEqual(new.profile, "human_object_transfer")
-        old = json.loads((HERE / "setups/dual_hand_yam_box.json").read_text())
+        old = json.loads((HERE / "config/dual_hand_yam_box.json").read_text())
         self.assertEqual((old["robot_setup_kind"], old["end_effectors"]), ("yam_box", "Sharpa"))
-        rig = json.loads((HERE / "setups/unitree_g1_w02.json").read_text())
+        rig = json.loads((HERE / "config/unitree_g1_w02.json").read_text())
         self.assertEqual(len(set(sum(rig["groups"].values(), []))), 71)
         self.assertEqual([len(rig["groups"][s + "_hand"]) for s in ["left", "right"]], [21, 21])
 
@@ -176,7 +176,7 @@ class HumanoidTests(unittest.TestCase):
 
     def test_canonical_runner_request(self):
         with patch(
-            "h4d.humanoid.job.dependencies", return_value={"session": str(Path(__file__).resolve())}
+            "humanoid.job.dependencies", return_value={"session": str(Path(__file__).resolve())}
         ):
             spec = job(self.task)
             gate = authorize(spec)

@@ -1,6 +1,6 @@
 """Analytic temporal evidence for control-flow tests, never real-video acceptance."""
-from h4d.io import atomic_json, file_record
-from h4d.temporal import REVIEW_CHECKS, trajectory_metrics
+from harness.io import atomic_json, file_record
+from harness.temporal import REVIEW_CHECKS, trajectory_metrics
 
 
 def make_review(root, receipt, geometry, replay):

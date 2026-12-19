@@ -2,6 +2,8 @@
 
 Fold a T-shirt. The task ID is `cloth`.
 
+[Folding and dressing methods](../../String_Agent/soft_body/README.md#folding) cover material tracking and protected garment edits.
+
 ## Replay the recorded scene
 
 Start from the repository root with Python 3 and the [MuJoCo replay dependencies](../../Rendering/replay/README.md).

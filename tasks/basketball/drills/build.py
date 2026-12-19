@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 AGENT = ROOT.parents[2] / "String_Agent"
-RIG = AGENT / "setups/unitree_g1_w02.json"
+RIG = AGENT / "config/unitree_g1_w02.json"
 MODEL_SHA256 = "c53dc65e16f6013a1f25ec2039a496724e8e1da1fc542185c7cf7a1d2cbeaf5f"
 
 
@@ -22,8 +22,8 @@ def build(model, action, out):
     import mujoco as mj
 
     sys.path.insert(0, str(AGENT))
-    from h4d.humanoid import bind_task, planning, write_targets
-    from h4d.humanoid.model import inspect_scene
+    from humanoid import bind_task, planning, write_targets
+    from humanoid.model import inspect_scene
 
     from policy import synthesize
 

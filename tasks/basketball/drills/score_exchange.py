@@ -188,7 +188,7 @@ def dribble(t, q, v, legs, events, action):
 def score(root):
     agent = Path(__file__).resolve().parents[3] / "String_Agent"
     sys.path.insert(0, str(agent))
-    from h4d.humanoid.job import verify_run
+    from humanoid.job import verify_run
 
     result = verify_run(root)
     if result["task_id"] not in ("O01.crossover", "O01.between"):

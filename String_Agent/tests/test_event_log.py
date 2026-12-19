@@ -4,9 +4,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from h4d.event_log import (materialize_events, prepare_model_input, validate_observation,
+from harness.event_log import (materialize_events, prepare_model_input, validate_observation,
                            validate_proposal, validate_pure_event)
-from h4d.io import digest, encoded, file_record
+from harness.io import digest, encoded, file_record
 
 
 class EventLogTests(unittest.TestCase):
@@ -261,7 +261,7 @@ class EventLogTests(unittest.TestCase):
     def test_source_cache_reuses_hash_and_rechecks_changed_files(self):
         event = materialize_events(self.packet, self.proposal)[0]
         cache = {}
-        with patch("h4d.event_log.file_record", wraps=file_record) as hasher:
+        with patch("harness.event_log.file_record", wraps=file_record) as hasher:
             validate_pure_event(event, verified=cache)
             validate_pure_event(event, verified=cache)
             self.assertEqual(hasher.call_count, 1)
@@ -282,7 +282,7 @@ class EventLogTests(unittest.TestCase):
     def test_workspace_set_cache_avoids_repeated_source_hashing(self):
         event = materialize_events(self.packet, self.proposal)[0]
         cache = set()
-        with patch("h4d.event_log.file_record", wraps=file_record) as hasher:
+        with patch("harness.event_log.file_record", wraps=file_record) as hasher:
             validate_pure_event(event, verified=cache)
             validate_pure_event(event, verified=cache)
             self.assertEqual(hasher.call_count, 1)

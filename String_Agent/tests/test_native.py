@@ -1,8 +1,8 @@
 import unittest
 import numpy as np
 import mujoco
-from h4d.backends.mujoco import capture_after_euler_step, capture_after_step, integration_state, isolated_body_response
-from h4d.mechanics.loads import contact_distribution
+from solver_adapters.mujoco import capture_after_euler_step, capture_after_step, integration_state, isolated_body_response
+from soft_body.loads import contact_distribution
 
 CONTACT_XML = '''<mujoco><option timestep="0.001" integrator="Euler"><flag energy="enable"/></option>
 <worldbody><geom name="floor" type="plane" size="1 1 .1" condim="6"/>

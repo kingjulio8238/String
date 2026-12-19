@@ -39,8 +39,8 @@ def main():
     dest = args.out.resolve()
     require(not dest.is_relative_to(HERE.parents[2]), "Write results outside the repository")
     sys.path.insert(0, str(args.agent.resolve()))
-    from h4d.humanoid.job import verify_run
-    from h4d.io import read_json, atomic_json
+    from humanoid.job import verify_run
+    from harness.io import read_json, atomic_json
     verify_run(root)
     meta = read_json(root / "model.json")
     source = read_json(root.parent / "generation.json")

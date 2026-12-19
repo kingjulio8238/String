@@ -4,7 +4,7 @@
 
 ## 回执
 
-所有回执位于 research/prerequisites，公共字段为 kind、status=PASS、task_revision、pipeline_digest、assessment、checks、evidence。pipeline_digest 使用 h4d.io.digest(task.pipeline)；文件记录使用 h4d.io.file_record。checks 的集合由 h4d.transfer_gate.CHECKS 定义，非人手 profile 不要求 HUMAN_4D_CHECKS。布尔值必须有实际证据支持。
+所有回执位于 research/prerequisites，公共字段为 kind、status=PASS、task_revision、pipeline_digest、assessment、checks、evidence。pipeline_digest 使用 harness.io.digest(task.pipeline)；文件记录使用 harness.io.file_record。checks 的集合由 harness.transfer_gate.CHECKS 定义，非人手 profile 不要求 HUMAN_4D_CHECKS。布尔值必须有实际证据支持。
 
 | kind | 附加绑定与内容 |
 | --- | --- |

@@ -4,9 +4,9 @@ import os
 from pathlib import Path
 import numpy as np
 import mujoco
-from h4d.io import atomic_json, file_record
-from h4d.backends.mujoco import capture_after_euler_step, integration_state, isolated_body_response
-from h4d.mechanics.loads import contact_distribution
+from harness.io import atomic_json, file_record
+from solver_adapters.mujoco import capture_after_euler_step, integration_state, isolated_body_response
+from soft_body.loads import contact_distribution
 
 
 def main():

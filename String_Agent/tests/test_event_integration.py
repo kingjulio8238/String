@@ -6,12 +6,12 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from h4d.__main__ import main
-from h4d.context import decision_context
-from h4d.event_commands import log_proposal, prepare_input
-from h4d.event_log import materialize_events
-from h4d.io import atomic_json, read_json
-from h4d.workspace import Workspace
+from harness.__main__ import main
+from harness.context import decision_context
+from harness.event_commands import log_proposal, prepare_input
+from harness.event_log import materialize_events
+from harness.io import atomic_json, read_json
+from harness.workspace import Workspace
 import test_event_log
 
 

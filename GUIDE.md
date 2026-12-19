@@ -25,7 +25,7 @@ to find a reusable simulation capability. Each task has either its own folder an
 README or a named section in its family's README with an exact task ID, config
 and shared runner. Parameter variants use the same task entry.
 
-The [humanoid short-task module](String_Agent/docs/HUMANOID.md) runs named position commands on a free base. The [O01 basketball task](tasks/basketball/drills/README.md) generates walking, jogging, changes of pace, a two-hand gather and two alternating hand exchanges with a G1 and dual W02 model. The [family runner](tasks/basketball/CONTROLS.md) also compares fixed commands, delayed ball feedback and [whole-body control](tasks/basketball/drills/README.md#o01drive-control-全身反馈) on the same initial displacement. Create a fresh draft with `bash String_Agent/harness.sh humanoid new "$SW_OUT/my-task" --task-id my-task`, or select `--profile humanoid_short` in the shared `new` command. Use `humanoid prepare` to snapshot the model and joint keys, then `humanoid run` and `humanoid trace` to simulate and inspect one joint. The [29-axis dribble](tasks/basketball/drills/README.md#o01drive-coupled-29-轴运球反馈) uses the same runner. The existing transfer workflow still defaults to the dual YAM and Sharpa setup. The [O01 set shot](tasks/basketball/shot/README.md) uses the same module and records how the fitted motion becomes joint targets and torques.
+The [humanoid short-task module](String_Agent/docs/HUMANOID.md) runs named position commands on a free base. The [O01 basketball task](tasks/basketball/drills/README.md) generates walking, jogging, changes of pace, a two-hand gather and two alternating hand exchanges with a G1 and dual W02 model. The [family runner](tasks/basketball/CONTROLS.md) also compares fixed commands, delayed ball feedback and [whole-body control](tasks/basketball/drills/README.md) on the same initial displacement. Create a fresh draft with `bash String_Agent/harness.sh humanoid new "$SW_OUT/my-task" --task-id my-task`, or select `--profile humanoid_short` in the shared `new` command. Use `humanoid prepare` to snapshot the model and joint keys, then `humanoid run` and `humanoid trace` to simulate and inspect one joint. The [29-axis dribble](tasks/basketball/drills/README.md) uses the same runner. The existing transfer workflow still defaults to the dual YAM and Sharpa setup. The [O01 set shot](tasks/basketball/shot/README.md) uses the same module and records how the fitted motion becomes joint targets and torques.
 
 The [basketball Olympics](tasks/basketball/olympics/README.md) adds three short tasks, a continuous running dribble with two hand changes and a pull-up, and a one-on-one finish. Use `bash tasks/basketball/olympics.sh all` to generate commands from the static robot, run the humanoid harness for each player and check the two robots together in a native 142-axis simulation.
 
@@ -63,7 +63,13 @@ Rendering/
   replay/               # existing portable saved-state replay
   pipette_pour/         # close-up Cycles renderer of the pipette pour
   source/               # retained original rendering source snapshots
-String_Agent/           # reusable agent framework, the Harness (its own AGENTS.md applies)
+String_Agent/           # reusable agent framework (see its AGENTS.md)
+  self_evolution/       # solver writer, benchmark, trials and reports
+  humanoid/             # floating-base planning, execution and feedback
+  soft_body/            # garments, laces, contact and material diagnostics
+  harness/              # commands, workspaces, experiment runner and evidence
+  solver_adapters/      # simulator probes and source provenance
+  config/               # camera and rig setups, cases and capabilities
 ```
 
 The integrated source tips are recorded in
@@ -144,7 +150,7 @@ its required patch/build in its README. The policy, hidden scene variation and
 evaluation remain under `tasks/<task>/`.
 
 **Source provenance stays checkable.** The original solver snapshot is indexed in
-`String_Agent/integrations/String_World-solver-files.json`. Its source,
+`String_Agent/solver_adapters/String_World-solver-files.json`. Its source,
 licenses, bundled examples and recorded values are retained byte-for-byte. New
 extension paths are checked separately; do not regenerate that manifest to hide
 a source change. If future work intentionally changes original kernels, record

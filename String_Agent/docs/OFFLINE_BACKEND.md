@@ -54,11 +54,11 @@ motion.json 提供相同 SI 世界标架、`time_origin_s`、`sample_dt_s`、`ac
 
 uniform 采样间隔必须是 solver dt 的整数倍；首帧是 motion 的 time_origin，关键帧必须覆盖模拟前缀及末端。原生插值是世界顶点线性插值，刚体旋转存在弦近似；按速度/间隙验证或提高采样率。接口不凭空补齐缺失动作。
 
-`h4d.offline_motion.export_mujoco_motion` 在私有 MjData 上做 FK，导出 body 相对参考姿态的变换；不步进、不改在线 data。调用者需先证明碰撞表面与 reference_qpos 下的身体标架注册正确。IK、限位、机器人自碰撞和动作语义属于动作生成/验收，不由轨迹转换自动证明。
+`harness.offline_motion.export_mujoco_motion` 在私有 MjData 上做 FK，导出 body 相对参考姿态的变换；不步进、不改在线 data。调用者需先证明碰撞表面与 reference_qpos 下的身体标架注册正确。IK、限位、机器人自碰撞和动作语义属于动作生成/验收，不由轨迹转换自动证明。
 
 ## 运行与输出
 
-实验 spec 的 argv 为 `[python, -B, -m, h4d.backends.al_contact, /task/request.json]`，声明上述 phase、物理版本、离散 digest、实际输入/代码/二进制 files，以及必要 outputs。仍通过：
+实验 spec 的 argv 为 `[python, -B, -m, solver_adapters.al_contact, /task/request.json]`，声明上述 phase、物理版本、离散 digest、实际输入/代码/二进制 files，以及必要 outputs。仍通过：
 
 ```bash
 bash harness.sh run /task/experiment.json /task/new_run
@@ -75,7 +75,7 @@ bash harness.sh run /task/experiment.json /task/new_run
 第一版从同一原生场景初态重跑完整前缀，到评价窗口末端。evaluation_window 可只覆盖后段，但 simulated_window 和耗时记录真实包含前缀。原生 x/v restart 未恢复完整接触历史，接口拒绝把它当作精确续跑。完整 warm checkpoint 通过恢复对照后再开放。
 
 ```bash
-MUJOCO_GL=egl python -B -m h4d.offline_replay /task/new_run/replay_manifest.json /task/replay.mp4
+MUJOCO_GL=egl python -B -m harness.offline_replay /task/new_run/replay_manifest.json /task/replay.mp4
 ```
 
 默认 front/side/top 为展示视角，不声称匹配标定相机；`--cameras` 可提供 lookat/distance/azimuth/elevation。回放模型 nq=nv=nflex=0，通过视觉 skin 更新表面，绝不调用 mj_step 或把轨迹当作物体真实执行状态。视频按需生成。

@@ -2,6 +2,8 @@
 
 Tie a shoelace or inspect fingertip contact during a pull. The task ID is `shoelace`.
 
+[Shoelace diagnostics](../../String_Agent/soft_body/README.md#shoelace) measure crossing order and drift at a marked section.
+
 ## Replay the recorded scene
 
 Start from the repository root with Python 3 and the [MuJoCo replay dependencies](../../Rendering/replay/README.md).

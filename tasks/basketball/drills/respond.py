@@ -18,8 +18,8 @@ sys.path.insert(0, str(AGENT))
 import mujoco as mj
 import numpy as np
 
-from h4d.io import read_json, atomic_json
-from h4d.humanoid import feedback, planning, write_targets, bind_task
+from harness.io import read_json, atomic_json
+from humanoid import feedback, planning, write_targets, bind_task
 from pose_control import DelayedDribble
 from exchange import reference, SHOT
 

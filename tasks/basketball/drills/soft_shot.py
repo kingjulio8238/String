@@ -25,10 +25,10 @@ ROOT = HERE.parents[2]
 AGENT = ROOT / "String_Agent"
 SHOT = ROOT / "tasks/basketball/shot"
 sys.path.insert(0, str(AGENT))
-from h4d.humanoid import bind_task, write_targets
-from h4d.humanoid.program import load_task
-from h4d.humanoid.job import verify_run
-from h4d.io import atomic_json, read_json
+from humanoid import bind_task, write_targets
+from humanoid.program import load_task
+from humanoid.job import verify_run
+from harness.io import atomic_json, read_json
 
 DT = 0.002
 START, END = 605, 805
@@ -179,7 +179,7 @@ def build(model, folder):
     request = bind_task(
         folder / "task.json",
         task_id="O01.shot",
-        rig=AGENT / "setups/unitree_g1_w02.json",
+        rig=AGENT / "config/unitree_g1_w02.json",
         scene=scene,
         targets=dest,
         controller="G1 set shot with post-release leg compliance / bounded angle targets",

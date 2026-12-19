@@ -1,0 +1,74 @@
+# Soft-body methods
+
+Use `bash String_Agent/harness.sh cases KEYWORD` from the repository root to
+find a diagnostic, its assumptions and a counterexample. The examples below
+are synthetic. The harness reads only the input supplied to each query.
+
+## Shoelace
+
+```sh
+bash String_Agent/harness.sh query lace_crossings String_Agent/examples/shoelace.json
+bash String_Agent/harness.sh query grasp_drift String_Agent/examples/grasp.json
+```
+
+Keep the two tails in material order. For a ribbon, use the centre of each
+cross section, preserving the same indices across frames. Register both
+tails in one frame and choose an orthonormal `world_from_view` with positive
+view Z toward the camera. [lace_crossings](shoelace.py) reports fractional
+sample indices and depth order at projected segment intersections.
+Use a tolerance that reflects depth uncertainty. A crossing can change with
+the camera. Check a second view, finite thickness and the settled state
+after release before drawing a conclusion about a knot.
+
+During pickup, crossing, threading and pull-through, track a marked section
+against a finger anchor over each held interval. [grasp_drift](shoelace.py)
+reports both marked and nearest distances. A stationary nearest point can
+hide a changing material identity. For whole-body retargeting, keep the two
+wrist targets and the lace in the same transform. Check foot support and
+wrist residuals on the source clock. See the [shoelace task](../../tasks/shoelace/README.md).
+
+## Folding
+
+Follow a marked hem patch from pickup through release. Keep the initial
+material reference fixed. Compare the layer order in a section, the opposite
+corner, and the resting outline. Compare the accepted prefix again after a
+timing edit. The [cloth task](../../tasks/cloth/README.md) contains the
+folding replay and recorded evidence.
+
+## Dressing
+
+```sh
+bash String_Agent/harness.sh cases dressing
+bash String_Agent/harness.sh query relax_garment String_Agent/examples/garment.json
+```
+
+The dressing method edits an already posed mesh. It is separate from the
+folding recording. For a short-sleeve shirt, preserve the neckline, sleeve
+openings and hem. Keep the shirt's UVs and printed panel attached to their
+original vertices.
+
+1. Register the shirt in the torso frame. Locate the underarm seam on each
+   side. Select the affected cloth with a weight field that fades toward the
+   chest. Avoid selecting an unrelated layer just because it is close in space.
+2. Mark cuffs, collar, held hem patches and contact points as `protected`.
+   [relax_garment](garment.py) attenuates edits over connected rings.
+   If paired inner and outer vertices exist, supply disjoint `pairs` so both
+   layers receive the same displacement.
+3. Give the edit a limit in metres and a fractional edge-length limit.
+   With measured `clearance_m` and `margin_m`, the remaining clearance bounds
+   each move. A vertex already within the margin stays fixed. Inspect the
+   returned edge ratios, protected drift, pair error and local roughness.
+4. Ramp the weights through the pull and release. Review temporal changes,
+   side views, arm clearance and self-intersections on the final thickened
+   mesh, including seams and trim. Allow gentle folds outside the selected
+   region. A smaller roughness value alone cannot certify cloth quality.
+
+These tools edit or measure supplied geometry. They do not simulate fabric
+forces. Recheck any physical claim with a declared solver and its own evidence.
+
+## Mechanics
+
+[Sections](geometry.py), [material state](material.py), [contact loads](loads.py),
+[energy](energy.py) and [response](response.py) use explicit units and
+representations. See [simulator queries](../docs/SIMULATOR.md) and the
+[offline adapter](../docs/OFFLINE_BACKEND.md).

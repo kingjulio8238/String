@@ -17,10 +17,10 @@ if __name__ == "__main__":
 
 import numpy as np
 import drive_response as base
-from h4d.io import read_json, atomic_json
-from h4d.humanoid import bind_task, feedback
-from h4d.humanoid.program import load_task
-from h4d.humanoid.job import verify_run
+from harness.io import read_json, atomic_json
+from humanoid import bind_task, feedback
+from humanoid.program import load_task
+from humanoid.job import verify_run
 from soft_shot import require, digest
 from score_drive import score_motion
 

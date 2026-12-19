@@ -1,4 +1,4 @@
 interface:
-  display_name: "利用物理经验"
-  short_description: "核对当前情境与 Schema 的适用性，形成有依据的观察和行动方案"
+  display_name: "Apply a physical schema"
+  short_description: "Assess a schema and choose the next observation or action"
   default_prompt: "Use $use-physical-schema to assess relevant experience against the current task and propose the next observation or action."

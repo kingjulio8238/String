@@ -10,7 +10,7 @@
 
 1. [gait.py](gait.py) 生成左右脚落点、支撑权重、摆脚轨迹和躯干节律。慢跑采用垂直加速度积分设计腾空段。
 2. [kinematics.py](kinematics.py) 对腿、手臂求逆运动学。[policy.py](policy.py) 在移动躯干坐标下同步手掌落点、法向、拍球速度、护球手与手指。
-3. [通用规划工具](../../../String_Agent/h4d/humanoid/planning.py) 计算全身逆动力学与压力中心修正，从期望姿态、速度和力矩算出位置目标。预先通过接触仿真拟合的稀疏脉冲调整右臂，慢跑还包含最后收腕与轻拍的修正。
+3. [通用规划工具](../../../String_Agent/humanoid/planning.py) 计算全身逆动力学与压力中心修正，从期望姿态、速度和力矩算出位置目标。预先通过接触仿真拟合的稀疏脉冲调整右臂，慢跑还包含最后收腕与轻拍的修正。
 4. [人形模块](../../../String_Agent/docs/HUMANOID.md) 把 500 Hz 指令交给 String World Robotics。两次独立积分分别使用 Node.js 中的 MuJoCo WebAssembly 3.7.0 和同版本的 Python 原生库，物理步长 0.25 毫秒。基础版采用关节 PD 反馈和上层时序控制。球观测版的控制周期和复核过程见下文。
 
 ### O01.drive-coupled 29 轴运球反馈
@@ -38,7 +38,7 @@ export PYTHONPATH="$PWD/String_Agent"
 task=tasks/basketball/drills
 d="$SW_OUT/O01/drive-coupled-42"
 "$H4D_PYTHON" -B "$task/calibrate_dribble_body.py" "$d/nominal" "$task/drive_response.json" --compare "$task/dribble_body.json"
-"$H4D_PYTHON" -B -m h4d.humanoid.actions trace "$d/trial" left_shoulder_yaw_joint 1379
+"$H4D_PYTHON" -B -m humanoid.actions trace "$d/trial" left_shoulder_yaw_joint 1379
 ```
 
 ### O01.drive-control 全身反馈
@@ -67,7 +67,7 @@ bash tasks/basketball/basketball.sh drive-control-fixed 7
 
 球位 7 为开发示例。全身组走跑 2.351 米，收球前有 12 个交替步和 9 次回弹，6.70725 秒出手，球心在约 7.50962 秒向下过圈，偏心 18.3 毫米。只开右臂时同样命中。加入腰腿修正后，结束时骨盆速度从 3.88 降到 3.43 毫米/秒，着地单步峰值从 2,301 升到 2,416 牛。单例不能证明冲击降低。球位 11 的全身组没有通过双后端数值门槛，保留原始记录，不授予任务分数。
 
-用 `condition.json` 检查种子和球位，用 `synth/observations.json` 和 `decisions.json` 查看测量与预测，`synth/plan.bin` 和 `trial/targets.bin` 均为按行存放的小端 float64。完整执行后 `policy-receipt.json` 给出指令和状态复核，`score.json` 另报物理任务结果。可按[全身反馈入口](../../../String_Agent/docs/HUMANOID.md#全身反馈入口)追踪某个目标。重新生成原始 `drive` 后可从其静态场景和动作复算落地恢复表与 60 组增益。
+用 `condition.json` 检查种子和球位，用 `synth/observations.json` 和 `decisions.json` 查看测量与预测，`synth/plan.bin` 和 `trial/targets.bin` 均为按行存放的小端 float64。完整执行后 `policy-receipt.json` 给出指令和状态复核，`score.json` 另报物理任务结果。可按[全身反馈入口](../../../String_Agent/docs/HUMANOID.md#whole-body-feedback)追踪某个目标。重新生成原始 `drive` 后可从其静态场景和动作复算落地恢复表与 60 组增益。
 
 ```bash
 bash tasks/basketball/basketball.sh drive
@@ -140,7 +140,7 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
 
 ## 延迟球位姿反馈
 
-[respond.py](respond.py) 先计算标称计划，再用 [pose_control.py](pose_control.py) 与 [harness 反馈接口](../../../String_Agent/h4d/humanoid/feedback/__init__.py) 生成当次动作。以控制采样序号 k 表示新指令开始的时刻。
+[respond.py](respond.py) 先计算标称计划，再用 [pose_control.py](pose_control.py) 与 [harness 反馈接口](../../../String_Agent/humanoid/feedback/__init__.py) 生成当次动作。以控制采样序号 k 表示新指令开始的时刻。
 
 * 最晚一帧球位姿取自 k−5。到 k−3 时发出请求。从最后观测到新动作相隔 10 毫秒，指令预留 6 毫秒的仿真时间。模拟器等主机返回才继续，主机耗时写入 `synth/capture.json`。
 * 每个观测只有球心三坐标和 wxyz 四元数。通过已有帧拟合重力下的球心、线速度和旋转速度。初始从静止释放时使用已知初速。回调看不到未来位置、接触力、随机种子或试验偏移。

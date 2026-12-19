@@ -32,9 +32,9 @@ records the proposed source, the diff from the best candidate and the checks.
 | Fixed ends, one 2 ms step | All four values of hωₘₐₓ exceed 2 | Subdivide the interval |
 | Fixed ends, 1250, 1600, 2000 and 2500 steps | All four chains and damped modes pass | Export `solver.py` and `response.wav` |
 
-The [worker](../h4d/evolution/chains.py) tests the first mode, the fastest
+The [worker](../self_evolution/chains.py) tests the first mode, the fastest
 mode and a repeatable mixed state on each of 16, 20, 24 and 28 intervals.
-It stops an unstable coarse trial after one update. The [judge](../h4d/evolution/film.py)
+It stops an unstable coarse trial after one update. The [judge](../self_evolution/film.py)
 computes the largest frequency from the stiffness matrix. It checks both
 supports to 10⁻⁹, hωₘₐₓ < 2, the relative change in the modified energy
 below 10⁻⁹ and the discrete equations to 10⁻¹⁰. A stationary solver can
@@ -43,7 +43,7 @@ preserve energy but fails the equations.
 For each chain the worker also integrates one damped mode at 48 kHz.
 The judge checks the trapezoidal equations and energy balance to 10⁻¹⁰
 over 24,000 samples and measures energy decay after the first 256.
-The [audio example](../h4d/evolution/film_report.py) bins the left support
+The [audio example](../self_evolution/film_report.py) bins the left support
 reaction over 2 ms and convolves it with that mode's impulse response.
 Each half-second example is normalized separately, in order of increasing
 frequency from 220 to 880 Hz. This tests discrete updates and illustrates

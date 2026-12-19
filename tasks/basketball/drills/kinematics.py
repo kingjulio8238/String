@@ -2,7 +2,7 @@
 
 import mujoco as mj
 import numpy as np
-from h4d.humanoid.planning import kinematics as fk
+from humanoid.planning import kinematics as fk
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 

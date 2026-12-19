@@ -4,7 +4,7 @@
 
 ## 参考语义与动作自由
 
-人类4D是操作示教和候选初始化，不是操控数值真值。任务意图、必要关系与动作自由的唯一通用定义见 [意图转录](PIPELINE.md#意图转录与机器人自由度)；双手分工或具体材料点不自动固定。参考数值差异可作诊断，不默认设成接受阈值；只有任务明确要求量化复刻时才声明相应指标。
+人类4D是操作示教和候选初始化，不是操控数值真值。任务意图、必要关系与动作自由的唯一通用定义见 [意图转录](PIPELINE.md#task-intent)；双手分工或具体材料点不自动固定。参考数值差异可作诊断，不默认设成接受阈值；只有任务明确要求量化复刻时才声明相应指标。
 
 允许直接选择可执行抓法、换抓点、重定时或用真实接触整理物体，不必先尝试数值复刻再证明失败。首个baseline是根据示教意图与当前状态生成的适配动作。判断候选是否完成当前操作并支持后续任务，不以精确对齐参考点或局部姿态loss代替结果。参考哈希绑定用于追溯来源，不要求执行数值与参考相同。
 
@@ -62,7 +62,7 @@ MANO 与机器人操控允许软接触模型产生合理、受控且可恢复的
 
 ## 启动接口
 
-run spec 在通用冻结模型和 prerequisites 字段之外包含 mano_plan 文件记录及以下精确声明（h4d.mano.EXECUTION）：
+run spec 在通用冻结模型和 prerequisites 字段之外包含 mano_plan 文件记录及以下精确声明（harness.mano.EXECUTION）：
 
 ```json
 {
@@ -93,7 +93,7 @@ actuation_limits JSON 含非空 actuators 列表，每项 name 唯一，force_ra
 runner 将计划及依赖纳入文件身份检查，通过 H4D_MANO_LOCK 提供锁定定义。worker 在初次步进前和末尾回读编译后模型/控制器的有效声明与全部力限，调用：
 
 ```python
-from h4d.mano import record_mano_usage
+from harness.mano import record_mano_usage
 record_mano_usage(actual_execution, actual_actuation_limits, 'initial')
 # 运行实际动力学；同时保留通用 record_physics_usage 的物体前后检查。
 record_mano_usage(actual_execution, actual_actuation_limits, 'final')
@@ -109,7 +109,7 @@ actual_execution 是上面全部声明；actual_actuation_limits 与计划内限
 
 optimization_log 为 `{trials: [...], selected_trial: ID}`。首项 kind=baseline；各项有唯一 id、change、observed_outcome、controls/rollout 文件记录，以及与结果相同的四个身份字段。后续项记录有证据的动作修正。选中项的控制与轨迹哈希必须等于最终结果。既有 trial 可按哈希引用，不复制视频。
 
-局部试验以 optimization 和 FAIL/INCOMPLETE 保存，不要求每次都完成任务。命令 completed 不等于任务 PASS。正式采用和机器人迁移须为 validation + PASS，覆盖完整目标事件，满足所有注册指标和 h4d.mano.FINAL_CHECKS：动力学稳定、原生接触、自由物体、有限驱动、状态连续、交互关系、完整任务及释放/最终状态。兼容字段 reference_deviation_acceptable 核查示教的操作含义是否保留，不默认要求轨迹或姿态数值一致；计划显式注册的 reference_deviation 最大值仍照常核验。task_checks 必须逐项通过，不用笼统完成声明代替抓持/拿起等实际条件。
+局部试验以 optimization 和 FAIL/INCOMPLETE 保存，不要求每次都完成任务。命令 completed 不等于任务 PASS。正式采用和机器人迁移须为 validation + PASS，覆盖完整目标事件，满足所有注册指标和 harness.mano.FINAL_CHECKS：动力学稳定、原生接触、自由物体、有限驱动、状态连续、交互关系、完整任务及释放/最终状态。兼容字段 reference_deviation_acceptable 核查示教的操作含义是否保留，不默认要求轨迹或姿态数值一致；计划显式注册的 reference_deviation 最大值仍照常核验。task_checks 必须逐项通过，不用笼统完成声明代替抓持/拿起等实际条件。
 
 MANO 候选包含 mano_plan、mano_result 及启动时相同的物理声明；mano_result 必须属于候选 artifacts。最终 prerequisites/mano_replay.json 也携带这两个文件记录、物理声明和通用回执字段。入口会读它们的实际内容，而不只相信回执 PASS。
 

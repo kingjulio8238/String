@@ -90,7 +90,7 @@ test two plucks, or have your own coding agent propose the next change.
 | Directory | What you can do |
 | --- | --- |
 | [String_World](String_World/ARCHITECTURE.md) | Inspect the [FEM](String_World/FEM/README.md), [MPM](String_World/MPM/README.md) and [shell–air](String_World/AERO/README.md) solvers, [acoustics](String_World/Audio/README.md) and [touch](String_World/Tactile/README.md). |
-| [String_Agent](String_Agent/README.md) | [Create a task](REPRODUCIBILITY.md#create-an-agent-workspace), inspect the [agent workflow](String_Agent/docs/PIPELINE.md) and trace [Events and Schemas](String_Agent/docs/EVENTS.md). |
+| [String_Agent](String_Agent/README.md) | Try [solver self-evolution](String_Agent/self_evolution/), [humanoid control](String_Agent/humanoid/) or [soft-body methods](String_Agent/soft_body/). [Create a task](REPRODUCIBILITY.md#create-an-agent-workspace) or review [Events and Schemas](String_Agent/docs/EVENTS.md). |
 | [tasks](tasks/README.md) | Start with [basketball](tasks/basketball/README.md), [three-arm surgery simulation](tasks/surgery/README.md) or [cell culture](tasks/cell_culture/README.md). Browse the seven [replay libraries](tasks/README.md#object-replay-and-experience-libraries), [bimanual tasks](tasks/BIMANUAL.md), [audio](tasks/AUDIO.md), [tactile scenarios](tasks/TACTILE.md) and [humanoid examples](tasks/basketball/CONTROLS.md). |
 | [Rendering](Rendering/README.md) | Explore [six film examples and seven Cycles profiles](Rendering/film/README.md), replay states in [MuJoCo or Blender](Rendering/replay/README.md) or inspect the [robot arm viewer](tasks/robot_arm_lab/README.md). |
 

@@ -22,11 +22,11 @@ def repository_files(root, areas, suffix):
 
 def main():
  sys.path.insert(0,str(ROOT/'String_Agent'))
- from h4d.schema_store import load_schema_collection
+ from harness.schema_store import load_schema_collection
  actual={p.name for p in ROOT.iterdir()if p.is_dir()and not p.name.startswith('.')}
  assert actual=={'String_Agent','String_World','tasks','Rendering'},actual
- assert json.loads((ROOT/'String_Agent/integrations/String_World-source.json').read_text())['commit']==PIN
- source=json.loads((ROOT/'String_Agent/integrations/String_World-solver-files.json').read_text())
+ assert json.loads((ROOT/'String_Agent/solver_adapters/String_World-source.json').read_text())['commit']==PIN
+ source=json.loads((ROOT/'String_Agent/solver_adapters/String_World-solver-files.json').read_text())
  assert source['commit']==PIN
  expected=set()
  for row in source['files']:

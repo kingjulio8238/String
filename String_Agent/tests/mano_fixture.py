@@ -1,7 +1,7 @@
 """Synthetic contract fixtures only; no real MANO or object result."""
 from pathlib import Path
-from h4d.io import atomic_json, file_record, read_json
-from h4d.mano import EXECUTION, FINAL_CHECKS, authorize_mano
+from harness.io import atomic_json, file_record, read_json
+from harness.mano import EXECUTION, FINAL_CHECKS, authorize_mano
 
 
 def make_plan(root, state, target):

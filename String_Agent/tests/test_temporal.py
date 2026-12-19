@@ -3,10 +3,10 @@ import json
 import unittest
 from unittest.mock import patch
 import numpy as np
-from h4d.io import atomic_json, file_record, read_json
-from h4d.physics_gate import authorize
-from h4d.temporal import trajectory_metrics, replay_metrics
-from h4d.runner import run_experiment
+from harness.io import atomic_json, file_record, read_json
+from harness.physics_gate import authorize
+from harness.temporal import trajectory_metrics, replay_metrics
+from harness.runner import run_experiment
 from test_physics_gate import GateFixture
 
 
@@ -32,7 +32,7 @@ class TemporalMetricsTests(unittest.TestCase):
                     points[~valid] = np.nan
                 result = trajectory_metrics(times, points, valid)
                 # Compare the changed selector against its pre-optimization behavior.
-                with patch('h4d.temporal.heapq.nlargest', side_effect=lambda n, items, key:
+                with patch('harness.temporal.heapq.nlargest', side_effect=lambda n, items, key:
                            sorted(items, key=key, reverse=True)[:n]):
                     expected = trajectory_metrics(times, points, valid)
                 self.assertEqual(result, expected)
@@ -58,7 +58,7 @@ class TemporalMetricsTests(unittest.TestCase):
             worst = sorted(locations, key=lambda ij: residual[tuple(ij)], reverse=True)[:10]
             expected = [{'time_s': float(times[i + 1]), 'flat_point_index': j,
                          'deviation_m': float(residual[i, j])} for i, j in worst]
-            with patch('h4d.temporal.heapq.nlargest', side_effect=AssertionError('Expected full-sort fallback')):
+            with patch('harness.temporal.heapq.nlargest', side_effect=AssertionError('Expected full-sort fallback')):
                 result = trajectory_metrics(times, points)
         # NaN does not compare equal to itself; serialization retains the legacy values/order.
         self.assertEqual(json.dumps(result['worst_deviations']), json.dumps(expected))
@@ -142,7 +142,7 @@ class TemporalGateTests(GateFixture, unittest.TestCase):
         self.policy()
         path = self.root / 'synthetic_temporal_metrics.json'
         self.worker.write_text(
-            "import os\nfrom pathlib import Path\nfrom h4d.io import atomic_json\n"
+            "import os\nfrom pathlib import Path\nfrom harness.io import atomic_json\n"
             f"atomic_json({str(path)!r}, {{'altered': True}})\n"
             "atomic_json(Path(os.environ['H4D_RUN_DIR'])/'result.json', {'ok': True})\n")
         result = run_experiment(self.spec('physics_fit'), self.root / 'changed_evidence')

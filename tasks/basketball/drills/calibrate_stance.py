@@ -10,7 +10,7 @@ from hashlib import sha256
 import time, argparse
 import drive_response as base
 import drive_recovery
-from h4d.io import read_json
+from harness.io import read_json
 from contact_choice import cushion, FIRST, STOP
 from pose_control import project
 from soft_shot import require

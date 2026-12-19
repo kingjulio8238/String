@@ -22,7 +22,7 @@ AREAS = (
     'tasks', 'String_World/Audio', 'String_World/Tactile',
     'String_World/FEM/extensions', 'Rendering/bimanual', 'Rendering/audio',
     'String_World/Robotics', 'Rendering/robot_viewer', 'Rendering/tactile',
-    'String_Agent/h4d/humanoid', 'String_World/MPM/extensions', 'Rendering/pipette_pour',
+    'String_Agent/humanoid', 'String_World/MPM/extensions', 'Rendering/pipette_pour',
 )
 
 

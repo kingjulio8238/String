@@ -1,6 +1,6 @@
 import json,tempfile,unittest
 from pathlib import Path
-from h4d.experience_report import write_experience_report
+from harness.experience_report import write_experience_report
 
 class ExperienceReportTests(unittest.TestCase):
  def test_report_preserves_log_and_handles_nulls_and_html(self):

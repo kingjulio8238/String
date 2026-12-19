@@ -48,10 +48,10 @@ def build(model_path, out, delivery):
     import mujoco as mj
 
     sys.path[:0] = [str(AGENT), str(O01), str(HERE)]
-    from h4d.humanoid import planning, bind_task, write_targets
-    from h4d.humanoid.model import inspect_task
-    from h4d.humanoid.program import load_task
-    from h4d.io import read_json, atomic_json
+    from humanoid import planning, bind_task, write_targets
+    from humanoid.model import inspect_task
+    from humanoid.program import load_task
+    from harness.io import read_json, atomic_json
     from basket import scene_with_home
     from set_shot import synthesize, TICK, PLAN_DT
     from corrections import digest
@@ -67,7 +67,7 @@ def build(model_path, out, delivery):
         sha256(recipe.read_bytes()).hexdigest() == spec["shot_sha256"], "Unexpected fitted controller"
     )
     model = mj.MjModel.from_xml_string(xml.decode("utf-8"))
-    rig = AGENT / "setups/unitree_g1_w02.json"
+    rig = AGENT / "config/unitree_g1_w02.json"
     names = [model.joint(i).name for i in model.actuator_trnid[:, 0]]
     require((model.nq, model.nv, model.nu, model.nkey) == (85, 83, 71, 0), "Unexpected model topology")
     require(names == sum(read_json(rig)["groups"].values(), []), "Unexpected drive order")

@@ -14,7 +14,9 @@ def intervals(mask):
 
 def contacts(rows, dt):
     # Group multiple finger pads in a single impact on the same hand.
-    kinds = {}
+    from humanoid.contact_timing import contact_timing
+
+    samples = []
     for i, a, b, force, _ in rows:
         if "leather" not in (a, b):
             raise ValueError("Unexpected body collision")
@@ -35,26 +37,16 @@ def contacts(rows, dt):
             )
             else "other"
         )
-        group = kinds.setdefault(kind, [])
-        if not group or (i - group[-1]["end"]) * dt > 0.035:
-            group.append(dict(start=i, loads={}))
-        part = group[-1]
-        part["end"] = i
-        part["loads"][i] = part["loads"].get(i, 0.0) + force
-    sequence = []
-    for label, history in kinds.items():
-        for event in history:
-            impulse = sum(event["loads"].values()) * dt
-            if impulse > 0.08 or label == "other":
-                peak = max(event["loads"], key=event["loads"].get)
-                sequence.append(dict(contact=label, peak_s=peak * dt, normal_Ns=impulse))
-    return sorted(sequence, key=lambda contact: contact["peak_s"])
+        samples.append((i, kind, force))
+    events = contact_timing(samples, dt_s=dt, max_gap_s=0.035)["events"]
+    return [{k: e[k] for k in ("contact", "peak_s", "normal_Ns")}
+            for e in events if e["normal_Ns"] > 0.08 or e["contact"] == "other"]
 
 
 def score(root):
     agent = Path(__file__).resolve().parents[3] / "String_Agent"
     sys.path.insert(0, str(agent))
-    from h4d.humanoid.job import verify_run
+    from humanoid.job import verify_run
 
     result = verify_run(root)
     if result["task_id"] not in ("O01.run", "O01.walk", "O01.advance"):

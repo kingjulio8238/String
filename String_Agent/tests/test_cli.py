@@ -8,8 +8,8 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
-from h4d.__main__ import main
-from h4d.io import atomic_json, read_json
+from harness.__main__ import main
+from harness.io import atomic_json, read_json
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -63,7 +63,7 @@ class CLITests(unittest.TestCase):
             self.assertIsNone(state["final_candidate"])
 
     def test_case_and_capability_registry_consumers(self):
-        cases = read_json(ROOT / "registry/cases.json")["cases"]
+        cases = read_json(ROOT / "config/cases.json")["cases"]
         all_cases = self.call("cases")
         self.assertEqual(all_cases.returncode, 0, all_cases.stderr)
         self.assertEqual(json.loads(all_cases.stdout), cases)
@@ -75,18 +75,18 @@ class CLITests(unittest.TestCase):
         self.assertEqual(json.loads(missing.stdout), [])
         with tempfile.TemporaryDirectory(prefix="h4d-cli-registry-") as folder:
             output = Path(folder) / "cases.json"
-            result = self.call("--out", output, "cases", "最近空间点")
+            result = self.call("--out", output, "cases", "nearest spatial point")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual([case["id"] for case in read_json(output)], ["material_correspondence"])
             result = self.call("--out", output, "capabilities")
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(read_json(output), read_json(ROOT / "registry/capabilities.json"))
+            self.assertEqual(read_json(output), read_json(ROOT / "config/capabilities.json"))
 
     def test_cases_search_serializes_each_case_once_and_skips_empty_search(self):
-        cases = read_json(ROOT / "registry/cases.json")["cases"]
+        cases = read_json(ROOT / "config/cases.json")["cases"]
         for terms, expected_count in ((["generalized", "prior", "constants"], len(cases)), ([], 0)):
-            with self.subTest(terms=terms), patch("h4d.__main__.read_json", return_value={"cases": cases}), \
-                    patch("h4d.__main__.json.dumps", wraps=json.dumps) as serialize, redirect_stdout(io.StringIO()):
+            with self.subTest(terms=terms), patch("harness.__main__.read_json", return_value={"cases": cases}), \
+                    patch("harness.__main__.json.dumps", wraps=json.dumps) as serialize, redirect_stdout(io.StringIO()):
                 self.assertEqual(main(["cases", *terms]), 0)
             case_serializations = sum(any(call.args[0] is case for case in cases)
                                       for call in serialize.call_args_list)
@@ -101,7 +101,7 @@ class CLITests(unittest.TestCase):
             module.write_text("ANSWER = 'extra path preserved'\n")
             worker = root / "worker.py"
             worker.write_text("import os\nfrom pathlib import Path\nimport preserved_path\n"
-                              "from h4d.io import atomic_json\n"
+                              "from harness.io import atomic_json\n"
                               "atomic_json(Path(os.environ['H4D_RUN_DIR'])/'result.json', "
                               "{'answer': preserved_path.ANSWER})\n")
             spec = root / "spec.json"

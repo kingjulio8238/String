@@ -1,8 +1,8 @@
 import copy,json,tempfile,unittest
 from pathlib import Path
-from h4d.io import atomic_json
-from h4d.schema_store import load_schema_collection,write_schema_collection
-from h4d.experience_report import write_experience_report
+from harness.io import atomic_json
+from harness.schema_store import load_schema_collection,write_schema_collection
+from harness.experience_report import write_experience_report
 
 class SchemaStoreTests(unittest.TestCase):
  def setUp(self):

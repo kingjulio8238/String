@@ -80,7 +80,7 @@ New managed applications should be registered in tasks.
 ## Source boundary
 
 The 1,613 original solver files are pinned by
-[String_World-solver-files.json](../String_Agent/integrations/String_World-solver-files.json).
+[String_World-solver-files.json](../String_Agent/solver_adapters/String_World-solver-files.json).
 Keep their bytes and licenses intact; extensions are tracked separately in
 `Audio/`, `Tactile/`, `Robotics/`, `FEM/extensions/`, `MPM/extensions/` and the allowed support files. This guide
 does not replace the snapshot's README or change its provenance manifest.

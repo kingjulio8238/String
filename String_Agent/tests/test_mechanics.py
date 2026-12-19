@@ -1,12 +1,12 @@
 import unittest
 import numpy as np
-from h4d.mechanics.loads import contact_distribution
-from h4d.mechanics.material import (deformation_state, tetrahedron_states, neo_hookean,
+from soft_body.loads import contact_distribution
+from soft_body.material import (deformation_state, tetrahedron_states, neo_hookean,
                                     rod_geometry, thickness_compression)
-from h4d.mechanics.geometry import mesh_section, pad_coordinates
-from h4d.mechanics.energy import energy_balance
-from h4d.mechanics.response import directional_response
-from h4d.compare import compare_prefix
+from soft_body.geometry import mesh_section, pad_coordinates
+from soft_body.energy import energy_balance
+from soft_body.response import directional_response
+from harness.compare import compare_prefix
 
 
 def contact(position, force, material="r0", couple=(0, 0, 0)):

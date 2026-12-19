@@ -1,6 +1,6 @@
 # STRING Rendering
 
-Start with the [film guide / 影片渲染手册](film/README.md). Open
+Start with the [film guide](film/README.md). Open
 `Rendering/film/index.html` in a browser to compare the material and physical
 field views in six published films. Select a clip, step either view by one
 frame or switch to a local copy. The guide lists source timing, units, field

@@ -469,14 +469,14 @@ def run_worker(codex, snap, timeout_s=TIMEOUT_S):
         (temp / "schema.json").write_bytes(encoded(REPORT_SCHEMA))
         agent_snapshot = {k: v for k, v in snap.items() if k != "audit_runtime"}
         prompt = role["developer_instructions"] + (
-            "\n以下是轻量启动指针，不是唯一证据；请自主使用可用工具只读审查现场。"
-            "需要时继续读取当前任务源码、进度、日志和明确引用的输出/launcher。"
-            "最后返回schema规定的JSON报告：\n"
+            "\nUse the following pointers to start an independent read-only review. "
+            "Inspect current task code, progress, logs and explicitly referenced outputs or launchers as needed. "
+            "Return a JSON report following the supplied schema.\n"
         ) + encoded(agent_snapshot).decode()
-        # Use host-accessible executor temporaries; Slurm's inherited TMPDIR
+        # Keep worker caches and temporary files in this run. An inherited TMPDIR
         # can refer to an inaccessible job directory after a session handoff.
         worker_env = os.environ.copy()
-        worker_env.update(TMPDIR="/tmp", TMP="/tmp", TEMP="/tmp")
+        worker_env.update(TMPDIR=str(temp), TMP=str(temp), TEMP=str(temp))
         process = subprocess.Popen(worker_command(codex, snap, temp), stdin=subprocess.PIPE,
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True,
                                    env=worker_env)

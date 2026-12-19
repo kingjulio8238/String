@@ -21,11 +21,11 @@ import mujoco as mj
 import gather, soft_shot
 from drive_motion import compile_drive
 from soft_shot import require, DT, digest
-from h4d.humanoid import bind_task, write_targets
-from h4d.humanoid.model import inspect_scene
-from h4d.humanoid.program import load_task
-from h4d.humanoid.job import verify_run
-from h4d.io import read_json, atomic_json
+from humanoid import bind_task, write_targets
+from humanoid.model import inspect_scene
+from humanoid.program import load_task
+from humanoid.job import verify_run
+from harness.io import read_json, atomic_json
 
 HERE = Path(__file__).resolve().parent
 CFG = HERE / "drive.json"

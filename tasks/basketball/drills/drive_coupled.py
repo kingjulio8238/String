@@ -17,12 +17,12 @@ if __name__ == "__main__":
 import numpy as np
 import dribble_body as body
 import drive_control as ctrl
-from h4d.humanoid import bind_task
-from h4d.humanoid.program import load_task, write_targets
-from h4d.humanoid.feedback import whole_body as whole
-from h4d.humanoid.job import verify_run
-from h4d.humanoid.model import inspect_scene
-from h4d.io import read_json, atomic_json
+from humanoid import bind_task
+from humanoid.program import load_task, write_targets
+from humanoid.feedback import whole_body as whole
+from humanoid.job import verify_run
+from humanoid.model import inspect_scene
+from harness.io import read_json, atomic_json
 from soft_shot import require, digest
 from score_drive import score_motion
 

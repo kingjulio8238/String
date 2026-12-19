@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 import mujoco as mj
 import numpy as np
-from h4d.humanoid.planning import position_targets, rate_project
+from humanoid.planning import position_targets, rate_project
 from numpy import pi
 from scipy.interpolate import CubicSpline
 

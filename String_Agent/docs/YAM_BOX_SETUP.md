@@ -1,6 +1,6 @@
 # 双手 MANO 与 YAM box＋Sharpa 共享设定
 
-这是用户跨物体使用的共同硬件和流程要求。默认配置见 [setup](../setups/dual_hand_yam_box.json)，不包含任何物体拟合答案。新对象默认双手联合几何4D后直接进入机器人动作与物理候选优化，MANO物理验证按需选择；不因对象变化而退回单手或任意摆放的单臂。
+这是用户跨物体使用的共同硬件和流程要求。默认配置见 [setup](../config/dual_hand_yam_box.json)，不包含任何物体拟合答案。新对象默认双手联合几何4D后直接进入机器人动作与物理候选优化，MANO物理验证按需选择；不因对象变化而退回单手或任意摆放的单臂。
 
 公开装配参考为 [I2RT station 模型说明](https://github.com/i2rt-robotics/i2rt/blob/120c3c81400171174604e503943f8d1ebc891058/i2rt/robot_models/station/yambox_linear_4310_d405_decxin/README.md)。复用有来源的固定运动学树和两臂相对关系；将公开手部资产与明确记录的 Sharpa 转接结合。依赖缺失时按公开来源获取，不把某次对象运行生成的场景当成公共资产。
 

@@ -21,8 +21,8 @@ import numpy as np
 from scipy.interpolate import CubicSpline
 from scipy.ndimage import gaussian_filter1d
 from scipy.spatial.transform import Rotation
-from h4d.humanoid import bind_task, planning, write_targets
-from h4d.humanoid.model import inspect_scene
+from humanoid import bind_task, planning, write_targets
+from humanoid.model import inspect_scene
 from gait import Config, Footframe, Plan, rot2
 from kinematics import SIDES, base, smooth
 from policy import ARM, Pattern, basic_arm, clipped, hand_keys

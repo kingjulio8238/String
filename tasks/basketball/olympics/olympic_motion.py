@@ -29,8 +29,8 @@ from kinematics import (
 )
 from gait import Footframe, Config, Plan
 from advance import pulse, Transition
-from h4d.humanoid import planning
-from h4d.humanoid.planning import rate_project
+from humanoid import planning
+from humanoid.planning import rate_project
 
 DT = 0.002
 G1 = np.r_[0:22, 43:50]

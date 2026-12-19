@@ -1,40 +1,88 @@
-# 通用 4D / 物理交互 Harness
+# STRING Agent research contract
 
-Main 按用户授权的 Goal 自主研究并负责科学采用。当前任务与最新用户 steering 确定目标、范围及暂停；按 [PIPELINE](docs/PIPELINE.md) 的阶段只加载所需 Skill 和证据。
+The lead agent owns the user's goal, scope, pauses and scientific decisions.
+Follow current user instructions. Use the [pipeline](docs/PIPELINE.md) to
+select the relevant stage, skills and evidence.
 
-## 科学与执行契约
+## Execution and evidence
 
-- 默认双手 MANO → 双臂 YAM box＋Sharpa；任务 profile 和用户明确授权的范围按 PIPELINE 执行。
-- 新任务默认标定、参考surface mesh、手物联合几何4D、物理初值、机器人动作与参数探索、选定模型后完整验证；不强制单独fit视频或MANO物理完成。旧任务缺少新配置时保留原阶段语义，见 PIPELINE。几何4D不含物体动力学或材料辨识。
-- 操控使用有限驱动和原生接触；探索每轮绑定明确物理候选，最终采用使用固定物体版本。物体自由演化，禁止用粘附或动态状态覆盖代替执行。模型、接触适用范围与变更按 [FIT_GATE](docs/FIT_GATE.md)，动作与驱动按 [MANO_OPTIMIZATION](docs/MANO_OPTIMIZATION.md)。
-- 所有物理实验经 `harness.sh run`，不改 phase 绕过门槛。核查数值进展、退出、日志和产物；局部结果、CLI退出和文件哈希不等于物理合理或整段完成。
-- 按 [QUALITY_TARGETS](docs/QUALITY_TARGETS.md) 判断可用性，允许不影响用途的残差；原验收、失败事实、证据身份与恢复机制保持。
-- 原始输入和研究产物放外部任务目录；本仓库只放通用源码、Skills、角色、静态setup、案例和合成测试。不读取相邻任务或旧物体答案。
+- The default transfer setup reconstructs both MANO hands and uses a YAM box
+  with two Sharpa hands. The task profile and the user's scope govern the work.
+- For a new transfer, check calibration, reference geometry and joint 4D
+  reconstruction. Estimate initial physics, explore robot controls and
+  physical parameters, then verify a fixed model over the full interval.
+  A separate fit video and a completed MANO physics stage are optional on
+  this path. Keep the stage semantics of existing configurations.
+  Geometric 4D alone provides neither dynamics nor material identification.
+- Use bounded drives and native contacts for manipulation. Bind every
+  exploration trial to a specific physical candidate. Let the object evolve
+  freely. Never replace execution with adhesion or dynamic-state overrides.
+  Use the [fit contract](docs/FIT_GATE.md) and [interaction guide](docs/MANO_OPTIMIZATION.md).
+- Use the shared experiment runner through `harness.sh run` or a dedicated
+  command that submits to it. Preserve the actual phase and its checks.
+  Inspect numerical progress, exit status, logs and outputs. A local pass,
+  exit code or file digest alone cannot certify an entire task.
+- Apply [quality targets](docs/QUALITY_TARGETS.md) for the intended use.
+  Keep acceptance criteria, observed failures, evidence identities and
+  recovery records intact.
+- Keep raw inputs and generated work in the external task workspace. This
+  directory contains reusable source, skills, roles, configurations, cases
+  and synthetic tests. Exclude neighboring tasks and previous answers.
 
-## 迭代编写弦求解器
+## Choose a method
 
-当用户要体验写 solver 时，按[求解器迭代指南](docs/SOLVER_EVOLUTION.md)在外部目录运行 `harness.sh evolve-solver`。默认单弦实验复核两个拨点。复现影片的四组弦链时用 `--film`，逐组查端点、步长、离散方程和模态能量。要由编程 Agent 提案，先以 `--step` 取得 `NEXT.md`。每次只改一个积分选择，保留原文件，用 `--resume --candidate` 运行候选。报告失败的试验和通过条件，保留物体研究流程的独立验收。
+For [solver self-evolution](docs/SOLVER_EVOLUTION.md), use an external work
+directory. Check the main and control plucks or select `--film` to test
+the boundaries, time steps, discrete equations and modal energy of four
+chains. For coding-agent proposals, use `--step`, read `NEXT.md`, change one
+integration choice and submit a new file with `--resume --candidate`.
+Report failed trials and passing criteria. Object research has its own checks.
 
-## 方法与适用范围
+Use [humanoid](humanoid/README.md) for whole-body actions and
+[soft body](soft_body/README.md) for deforming objects. Reuse a method
+only within its declared scope. Grasp suggestions, parameter ranges and
+candidate policies are specific to their experiments. User constraints,
+acceptance requirements, numerical safety and bound model definitions
+continue to apply. Change them through the established version and review
+interfaces.
 
-Main 根据问题、证据和成本选择重建、建模、优化及诊断方法。方法建议、候选抓点和搜索范围只适用于其声明的实验/事件，不自动成为全任务要求。用户限制、正式验收、数值安全条件和已绑定物理定义继续生效；变更按已有版本与复核接口处理，不能把它们改称建议来绕过检查。相同实验内的声明一致不表示后续研究永久固定同一控制选择。
+Distinguish soft-contact indentation, diagnostic warnings and physical
+penetration using the [contact guide](docs/MANO_OPTIMIZATION.md).
+Avoid turning an unvalidated millimetre threshold into a global criterion.
+During input review, distinguish observed motion, required outcomes and
+uncertain interpretations in the existing task record. Follow the
+[intent guidance](docs/PIPELINE.md#task-intent). A robot can select its
+own hands, grips and paths unless the requested result requires otherwise.
 
-软接触数值压入不等于非物理穿透；按 [软接触压入与穿透判断](docs/MANO_OPTIMIZATION.md#软接触压入与穿透判断) 区分预警、立即停止和任务验收，避免把未经验证的局部毫米阈值继承为永久门槛。
+Use the [simulator guide](docs/SIMULATOR.md) for quantities and extension
+points. When an interface is missing, investigate the adapter or a real
+solver hook through `agent-tool-interface-adaptation`. Report unavailable
+data and proxy measurements honestly. Verify resources and new interfaces.
 
-输入审查时按 [意图转录](docs/PIPELINE.md#意图转录与机器人自由度) 在已有TASK中区分观察、用户要求和不确定解释；机器人保留必要操作结果，自主选择双手分工、抓点和动作。4D数值不自动成为硬目标。
+## Research records and recovery
 
-保留 Simulator 查询与改造能力：已有查询、材料/力学信息及扩展点见 [SIMULATOR](docs/SIMULATOR.md)。缺接口时按 `agent-tool-interface-adaptation` 调查 Adapter 或真实 Solver Hook；unavailable 如实表示当前能力，不能将代理量称为真值。能力、资源和新增接口必须实际验证。
+Use `TASK.md`, `task.json`, `inputs.json` and `runtime.json` to recover the goal,
+inputs and environment. The lead chooses when to query `context`, cases and
+history. Past plans carry no automatic authority. Use the [state contract](docs/STATE_CONTRACT.md)
+for formal acceptance, freezes and adoption. Routine planning needs no
+per-step steering or adoption record. Keep limited user acceptance local
+to its stated scope. Follow the [efficiency guide](docs/EFFICIENCY.md).
 
-## 自主研究与科学记录
+When enabled, the efficiency and physics reviewers advise the lead. Check
+source evidence and formal conditions. Review advice as relevant without
+creating a disposition log for every suggestion. See [review roles](docs/DELEGATION.md).
 
-Main 自主安排研究、实验和恢复。TASK.md、task.json、inputs.json、runtime.json 提供用户目标、输入范围与环境；没有固定的项目管理、Context 检索或交接流程。`context`、Cases 与历史报告保留为可选查询，由 Main 根据当前需要读取。
+After maintenance run `python -B scripts/validate.py --out /external/new-directory`
+from here. Synthetic tests cover the framework. [Claude](claude/README.md)
+contains platform-specific setup only.
 
-科学验收、模型冻结和正式采用所需记录按 [STATE_CONTRACT](docs/STATE_CONTRACT.md) 保留；不要求把日常想法、实验选择或下一步计划逐条转成 steering、Candidate、Report 或 Adoption。历史计划不作为新任务指令；用户局部接受不扩成全局通过，实际约束或科学绑定变更仍走原接口。编码、实验和产物成本按 [EFFICIENCY](docs/EFFICIENCY.md)。
+## Task experience
 
-已启用的 efficiency_auditor / physical_auditor 继续提供建议，Main 自主判断适用性，不要求逐条建立处理记录；来源与正式验收核查保持。职责、节流、暂停和平台限制见 [DELEGATION](docs/DELEGATION.md)。
-
-维护后运行 `scripts/validate.py --out /external/path`；合成测试不证明真实任务成功。`claude_version/` 只处理平台适配，Codex无需读取。
-
-## 物体经验
-
-主 Agent 在已完成尝试的分析点按 `propose-physical-events` 选择和保存纯日志 Event；在物体探索结束后按 `induce-physical-schema` 归纳候选经验，按 `use-physical-schema` 检查当前任务适用性。使用 `event-input` / `event-log`、`schema-input` / `schema-save` 保留来源与校验。用户授权的已整理物体放在 `../tasks/<object>/`，Event 与 Schema 同物体重放资产一起存放；它们不自动进入新任务、训练或科学采用。详见 [EVENTS](docs/EVENTS.md)。
+At a completed attempt, use `propose-physical-events` to select meaningful
+intervals for evidence-only Events. After exploration use
+`induce-physical-schema` for candidate experience and `use-physical-schema`
+to assess relevance. Keep provenance and validation through
+`event-input`, `event-log`, `schema-input` and `schema-save`. Authorized
+records belong with their replay assets in `../tasks/<id>/`.
+No automatic use for training, new task evidence or scientific adoption.
+See [Events and Schemas](docs/EVENTS.md).

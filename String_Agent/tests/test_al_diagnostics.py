@@ -5,11 +5,11 @@ from pathlib import Path
 import unittest
 import numpy as np
 
-from h4d.backends.al_contact import contact_packet, bundle_contacts
-from h4d.mechanics.loads import contact_distribution
+from solver_adapters.al_contact import contact_packet, bundle_contacts
+from soft_body.loads import contact_distribution
 import test_offline_backend as offline_fixture
-from h4d.io import read_json, atomic_json
-from h4d.runner import run_experiment
+from harness.io import read_json, atomic_json
+from harness.runner import run_experiment
 
 
 class ALContactTests(unittest.TestCase):

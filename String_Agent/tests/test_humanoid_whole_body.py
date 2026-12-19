@@ -3,7 +3,7 @@
 import unittest
 from pathlib import Path
 import numpy as np
-from h4d.humanoid.feedback import whole_body as fb
+from humanoid.feedback import whole_body as fb
 
 
 class BodySchedule(unittest.TestCase):

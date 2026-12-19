@@ -27,7 +27,7 @@ from kinematics import (
     RIGHT_HAND,
 )
 from gait import Footframe
-from h4d.humanoid import planning
+from humanoid import planning
 from olympic_motion import project, guard
 
 
