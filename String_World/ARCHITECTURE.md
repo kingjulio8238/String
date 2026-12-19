@@ -8,6 +8,7 @@ and demo instructions should be read with the current [repository setup](../GUID
 
 ```text
 String_World/
+  Realtime/                 # reduced CPU gas, liquid, rigid and deformable dynamics
   Robotics/               # fixed-base arm models, MuJoCo state control and metrology
   FEM/
     src/fem/                 # deformable solids and shells
@@ -31,6 +32,7 @@ String_World/
 
 | Capability | Implementation and documentation | Typical consumers |
 | --- | --- | --- |
+| [Realtime](Realtime/README.md) | Headless MAC air, SPH liquid, a rigid sphere and XPBD cloth, rope or solid with [clock and stability checks](Realtime/TIMING.md) | Interactive control and CPU timing experiments |
 | [Filament contact](FEM/extensions/filament_contact/README.md) | CPU filament, deformable solid and rigid contact with optional moving guides | Dry mechanical regression fixtures |
 | [Robotics](Robotics/README.md) | Rigid articulated dynamics through MuJoCo, URDF and drive import, resumable model state and measured TCP checks | Interactive robot arm design bench |
 | [FEM](FEM/README.md) | C++/CUDA solids, shells, strings, contact and collision | Bimanual tasks, audio scene dynamics and string probes |

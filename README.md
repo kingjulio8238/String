@@ -44,6 +44,19 @@ python3 -B -m unittest discover -s tasks
 
 The checks cover the source layout, the original solver snapshot and the evidence behind **105 Events and 41 candidate Schemas** in seven object libraries. Open [the bread records](tasks/bread/experience/README.md) to follow the evidence without installing a simulator.
 
+### Run four physics models at 60 Hz
+
+Use the [headless CPU example](String_World/Realtime/README.md) with a C++17
+compiler. One clock drives air, liquid, a rigid sphere and a deformable
+object. Measure the [timing and accuracy tradeoffs](String_World/Realtime/TIMING.md)
+on your machine before using a preset. The high-resolution research demos
+keep their original solvers and time steps.
+
+```sh
+export SW_OUT="$HOME/string-runs"
+python3 -B String_World/Realtime/benchmark.py --seconds 10 --mode matrix
+```
+
 ### Replay a paper box
 
 The smallest complete replay is about 59 MB. Public downloads work without a token. From the repository root, run

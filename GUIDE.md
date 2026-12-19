@@ -54,6 +54,7 @@ String_World/
     fem/                # sensor maps, ray casting, hand registration, state-to-Tacmap conversion
     mujoco/             # MuJoCo hand/sensor adapter, Tacmap and pinch IK
   Audio/                # physical acoustics, binaural filters and validation
+  Realtime/             # reduced CPU physics, interactive control and timing
   Robotics/             # arm model import, MuJoCo state and TCP checks
   paths.py              # shared checkout/output/dependency path resolution
   extensions_env.sh     # portable environment setup for integrated extensions
@@ -96,6 +97,12 @@ use the old names; map them (the last two moves in
 the old directories.
 
 ## How the simulator is organized
+
+**[Realtime](String_World/Realtime/README.md)** advances air, liquid, a
+rigid sphere and a deformable object in one small CPU scene. Run
+`python3 -B String_World/Realtime/benchmark.py --tune` to find a profile
+with spare time on the current machine. The profiles apply to this example.
+Use the task-specific solvers for full-resolution reproduction.
 
 **FEM — deformable solids, shells, strings and contact.** The C++20/CUDA solver
 lives in `FEM/src/`: `fem/` contains deformation models, `strings/` the vibrating

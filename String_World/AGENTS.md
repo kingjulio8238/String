@@ -5,7 +5,7 @@ solver-side tests belong here; task scenes, policies, evaluation and task data
 belong in tasks. Do not import task implementations into a simulator module.
 
 FEM, MPM and AERO include a pinned historical source snapshot. Keep its manifest
-and licenses intact. Integrated new modules are Audio/, Tactile/,
+and licenses intact. Integrated new modules are Realtime/, Audio/, Tactile/,
 FEM/extensions/bimanual/ and MPM/extensions/; use paths.py and extensions_env.sh
 for portable paths.
 Bimanual patches are explicit build variants, not an implicitly changed stock
