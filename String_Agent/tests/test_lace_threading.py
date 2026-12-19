@@ -165,6 +165,80 @@ class PassageTests(unittest.TestCase):
             self.assertEqual(found["span"], list(choices[0][1:]))
             self.assertAlmostEqual(found["margin_m"], choices[1][0] - choices[0][0])
 
+    def test_near_minimum_can_change_the_count(self):
+        loop = [[-1., 1., 0.], [-1., -1., 0.], [0., -1.7, 0.],
+                [1., -1., 0.], [1.0001, 1., 0.]]
+        path = [[.1, .2, -1.], [.1, .2, 1.]]
+        args = dict(loop_m=loop, through_m=path, spans=[[0, 4]], neck_searches=[[2, 1, 2]])
+        narrow = lace_threading(**args, neck_band_m=.00005)
+        self.assertEqual(narrow["neck_searches"][0]["nearby_cut_indices"], [1])
+        self.assertIsNone(narrow["neck_searches"][0]["agreement"])
+        wide = lace_threading(**args, neck_band_m=.0001)
+        row = wide["neck_searches"][0]
+        self.assertEqual(row["nearby_cut_indices"], [0, 1])
+        self.assertEqual(row["cut_index"], 1)
+        self.assertFalse(row["agreement"])
+        self.assertEqual([r["signed_passages"] for r in wide["cuts"]], [1, 0])
+        self.assertNotIn("agreement", lace_threading(**args)["neck_searches"][0])
+
+    def test_interpolated_cut_and_sample_tie(self):
+        loop = np.array([[-1., -.2, 0.], [1., -.2, 0.], [1., 2., 1.],
+                         [0., 1., .5], [0., -1., .5]])
+        path = np.array([[.1, .2, -1.], [.1, .2, 1.]])
+        for scale in (1., .001):
+            result = lace_threading(loop * scale, path * scale, [[0, 4]],
+                                    neck_searches=[[2, 1, 2]], neck_band_m=0.)
+            row = result["neck_searches"][0]
+            self.assertIsNone(row["cut_index"])
+            self.assertEqual(result["status"], "unresolved")
+            self.assertTrue(row["agreement"])
+            cut = result["cuts"][row["segment_cut_index"]]
+            np.testing.assert_allclose(cut["span"], [.5, 3.6])
+            self.assertAlmostEqual(cut["closing_chord_m"], .5 * scale)
+            self.assertEqual(cut["signed_passages"], 1)
+            json.dumps(result, allow_nan=False)
+
+    def test_parallel_windows_and_single_sample(self):
+        loop = [[-1., 1., 0.], [-1., -1., 0.], [0., -1.7, 0.],
+                [1., -1., 0.], [1., 1., 0.]]
+        result = lace_threading(loop, [[.1, .2, -1.], [.1, .2, 1.]], [[0, 4]],
+                                neck_searches=[[2, 1, 2], [2, 2, 2]], neck_band_m=0.)
+        parallel, fixed = result["neck_searches"]
+        self.assertEqual(parallel["segment_cut_index"], 0)
+        self.assertFalse(parallel["agreement"])
+        self.assertEqual(fixed["nearby_cut_indices"], [0])
+        self.assertEqual(fixed["segment_cut_index"], 0)
+        self.assertEqual(len(result["cuts"]), 2)
+
+    def test_closest_point_can_be_inside_only_one_segment(self):
+        loop = [[0., 0., 0.], [0., 2., 0.], [1., 3., 0.],
+                [1., 1.5, 0.], [2., 0., 0.]]
+        for order, expected in ((loop, [.75, 3]), (loop[::-1], [1, 3.25])):
+            result = lace_threading(order, [[4., 4., 0.], [5., 6., 3.]],
+                                    [[0, 4]], neck_searches=[[2, 1, 2]], neck_band_m=0.)
+            choice = result["neck_searches"][0]
+            cut = result["cuts"][choice["segment_cut_index"]]
+            np.testing.assert_allclose(cut["span"], expected)
+            self.assertAlmostEqual(cut["closing_chord_m"], 1.)
+
+    def test_collapsed_alternative_is_unresolved(self):
+        loop = [[-1., 1., 0.], [0., 0., 0.], [0., -1., 0.],
+                [0., 0., 0.], [1., 1., 0.]]
+        result = lace_threading(loop, [[2., 2., 0.], [2., 2., 1.]], [[0, 4]],
+                                neck_searches=[[2, 1, 2]], neck_band_m=.1)
+        self.assertEqual(result["status"], "unresolved")
+        self.assertIsNone(result["neck_searches"][0]["agreement"])
+        self.assertEqual(result["cuts"][1]["unresolved"], "collapsed loop")
+
+    def test_neck_band_validation(self):
+        args = self.example["arguments"]
+        for width in (-.01, True, "one", [], np.inf, np.nan):
+            with self.assertRaises(ValueError):
+                lace_threading(**args, neck_band_m=width)
+        args.pop("neck_searches")
+        with self.assertRaises(ValueError):
+            lace_threading(**args, neck_band_m=.001)
+
     def test_reject_invalid_inputs(self):
         path = [[0., 0., -1.], [0., 0., 1.]]
         for spans in ([], [0, 3], [[-1, 2]], [[0, 4]], [[1, 2]], [[2, 1]],

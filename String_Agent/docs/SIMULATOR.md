@@ -10,7 +10,7 @@ See [contact loads and diagnostics](OFFLINE_BACKEND.md#contact-loads-and-diagnos
 | --- | --- | --- |
 | `contact_distribution` | Resultant, full first and second spatial moments, independent couples, normal load center, covariance and principal axes | Positions, forces, both entities and materials, common evaluation time. Summarizes discrete loads. |
 | `pressure` inside that query | Patch-averaged pressure and traction, area-weighted quantiles | Requires disjoint current surface quadrature areas from the model. |
-| `lace_threading` | Signed 3D passages, material coordinates and length to the tip | Ordered loop, full opposite strand and selected spans in consistent orientation. Counts depend on the virtual closure. |
+| `lace_threading` | Signed 3D passages, material coordinates and length to the tip | Supply the full opposing strand. Use [neck searches and a distance band](../soft_body/README.md#shoelace) to compare sampled and interpolated closures. |
 | `mesh_section` | Triangle–plane intersections with face and material IDs. Coplanar and degenerate cases reported separately. | Needs the actual finite-width mesh. Point ordering in a band and continuous collision detection are separate operations. |
 | `pad_coordinates` | Local pad coordinates and edge margin in an explicit rectangular chart | Requires the pad frame. Margins measure chart distances, which can differ from geodesic distances. |
 | `deformation_state` | F, Green–Lagrange strain, J, principal stretches and Cauchy stress if P is available | Needs a reference configuration and material mapping. Geometry alone cannot determine stress. |

@@ -104,7 +104,78 @@ def _nearest_span(strand, search, eps):
                 unresolved="indistinguishable neck chords" if tied else None)
 
 
-def lace_threading(loop_m, through_m, spans, *, tolerance_m=0., neck_searches=None):
+def _closest_segments(x, y):
+    """Return one minimum as fractional sample positions on two polylines."""
+    if len(x) == len(y) == 1:
+        return 0, 0
+    u, v = np.diff(x, axis=0), np.diff(y, axis=0)
+    # A boundary minimum has one endpoint at a vertex, including the
+    # parallel case. The remaining candidates lie inside both segments.
+    best = (np.inf, 0., 0.)
+
+    def consider(delta, a, b):
+        nonlocal best
+        d = _dot(delta, delta)
+        i, j = np.unravel_index(d.argmin(), d.shape)
+        best = min(best, (float(d[i, j]), float(i + a[i, j]), float(j + b[i, j])))
+
+    # Bound the working set even for long material windows.
+    batch = max(1, 65536 // len(y))
+    for start in range(0, len(x), batch):
+        w = x[start:start + batch, None] - y[None, :]
+        p = u[start:start + batch, None]
+        t = np.clip(_dot(w[:, :-1], v) / _dot(v, v), 0., 1.)
+        consider(w[:, :-1] - v * t[..., None], np.full_like(t, start), t)
+        if not len(p):
+            continue
+        s = np.clip(-_dot(w[:len(p)], p) / _dot(p, p), 0., 1.)
+        consider(w[:len(p)] + p * s[..., None], s + start, np.zeros_like(s))
+        w = w[:len(p), :-1]
+        normal = np.cross(p, v)
+        det = _dot(normal, normal)
+        usable = det > 0.
+        denom = np.where(usable, det, 1.)
+        s = _dot(np.cross(v, w), normal) / denom
+        t = _dot(np.cross(p, w), normal) / denom
+        inside = usable & (s > 0) & (s < 1) & (t > 0) & (t < 1)
+        if inside.any():
+            delta = w + p * s[..., None] - v * t[..., None]
+            consider(np.where(inside[..., None], delta, np.inf), s + start, t)
+    return best[1:]
+
+
+def _alternatives(strand, search, band, eps, register):
+    center = search["center"]
+    left = center - search["outer"]
+    right = center + search["inner"]
+    x = strand[left:center - search["inner"] + 1]
+    y = strand[right:center + search["outer"] + 1]
+    limit = search["minimum_chord_m"] + band + eps
+    nearby = []
+    for i, point in enumerate(x):
+        for j in np.flatnonzero(np.linalg.norm(y - point, axis=1) <= limit):
+            nearby.append(register([left + i, right + int(j)]))
+    a, b = _closest_segments(x, y)
+    # Avoid creating a sliver next to a vertex due to round-off alone.
+    def snap(t):
+        return round(t) if abs(t - round(t)) <= 64 * np.spacing(max(t, 1.)) else t
+
+    span = [snap(left + a), snap(right + b)]
+    search.update(band_m=band, nearby_cut_indices=nearby, segment_cut_index=register(span))
+
+
+def _subarc(strand, first, last):
+    if isinstance(first, int) and isinstance(last, int):
+        return strand[first:last + 1]
+
+    def point(t):
+        i = int(t)
+        return strand[i] + (t - i) * (strand[int(np.ceil(t))] - strand[i])
+
+    return np.vstack((point(first), strand[int(first) + 1:int(np.ceil(last))], point(last)))
+
+
+def lace_threading(loop_m, through_m, spans, *, tolerance_m=0., neck_searches=None, neck_band_m=None):
     """Compare 3D passages across inclusive spans of a bight, in metres.
 
     Supply the entire other strand in material order, ending at the free tip.
@@ -112,7 +183,8 @@ def lace_threading(loop_m, through_m, spans, *, tolerance_m=0., neck_searches=No
     joined by a straight virtual chord. Optional [center, inner, outer]
     searches add the shortest sampled chord across each marked loop.
     The widths count material samples on either side of the center.
-    This diagnostic is closure-dependent.
+    Set neck_band_m to compare all sampled chords that far from the
+    shortest length and one closest segment pair. Results depend on closure.
     """
     strand, _, _ = _strand(loop_m)
     through, _, sizes = _strand(through_m)
@@ -132,6 +204,20 @@ def lace_threading(loop_m, through_m, spans, *, tolerance_m=0., neck_searches=No
     eps = max(float(tolerance_m), 64 * np.finfo(float).eps * scale)
     selected = bounds.tolist()
     searches = []
+    if neck_band_m is not None:
+        if (isinstance(neck_band_m, (bool, np.bool_))
+                or not isinstance(neck_band_m, (int, float, np.integer, np.floating))
+                or not np.isfinite(neck_band_m) or neck_band_m < 0):
+            raise ValueError("Use a finite nonnegative neck band in metres")
+    indices = {tuple(span): i for i, span in enumerate(selected)}
+
+    def register(span):
+        key = tuple(span)
+        if key not in indices:
+            indices[key] = len(selected)
+            selected.append(span)
+        return indices[key]
+
     if neck_searches is not None:
         if (not isinstance(neck_searches, (list, tuple, np.ndarray))
                 or (isinstance(neck_searches, np.ndarray) and neck_searches.ndim == 0)):
@@ -140,18 +226,25 @@ def lace_threading(loop_m, through_m, spans, *, tolerance_m=0., neck_searches=No
             choice = _nearest_span(strand, search, eps)
             span = choice["span"]
             if span is not None:
-                if span not in selected:
-                    selected.append(span)
-                choice["cut_index"] = selected.index(span)
+                choice["cut_index"] = register(span)
             searches.append(choice)
+    if neck_band_m is not None:
+        if not searches:
+            raise ValueError("A neck band requires at least one neck search")
+        for choice in searches:
+            _alternatives(strand, choice, float(neck_band_m), eps, register)
     rows = []
-    for first, last in selected:
-        ring = strand[first:last + 1]
+    for index, (first, last) in enumerate(selected):
+        ring = _subarc(strand, first, last)
         gap = float(np.linalg.norm(ring[-1] - ring[0]))
         if gap == 0.:
             ring = ring[:-1]
         if len(ring) < 3:
-            raise ValueError("A closed span needs at least three distinct vertices")
+            if index < len(bounds) or neck_band_m is None:
+                raise ValueError("A closed span needs at least three distinct vertices")
+            rows.append(dict(span=[first, last], closing_chord_m=gap, signed_passages=None,
+                             hits=None, unresolved="collapsed loop", fan_center_m=None))
+            continue
         middle = ring.mean(0)
         # A perfectly centred passage can touch several triangles sharing
         # the same radial edge. Retry at an interior weighted average.
@@ -167,6 +260,11 @@ def lace_threading(loop_m, through_m, spans, *, tolerance_m=0., neck_searches=No
         rows.append(dict(span=[first, last], closing_chord_m=gap, signed_passages=net,
                          hits=hits, unresolved=reason, fan_center_m=center.tolist()))
     nets = [row["signed_passages"] for row in rows]
+    if neck_band_m is not None:
+        for choice in searches:
+            ids = set(choice["nearby_cut_indices"]) | {choice["segment_cut_index"]}
+            counts = {nets[k] for k in ids}
+            choice["agreement"] = len(counts) == 1 if None not in counts and len(ids) > 1 else None
     resolved = None not in nets and all(item["unresolved"] is None for item in searches)
     result = dict(status="measured" if resolved else "unresolved", cuts=rows,
                   agreement=(len(set(nets)) == 1 if resolved and len(rows) > 1 else None),

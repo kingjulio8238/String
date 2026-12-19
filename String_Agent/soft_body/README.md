@@ -41,6 +41,21 @@ span. If two lengths differ by at most the tolerance, the search reports
 `unresolved`. A small `margin_m` warns that the choice can change with
 measurement noise. Search widths count samples, so use consistent spacing.
 
+To check how much the choice matters, add `"neck_band_m": 0.00005` beside
+`neck_searches`. For each search, `nearby_cut_indices` references every
+sampled chord within 0.05 mm of the shortest length, allowing for the
+geometric tolerance. `segment_cut_index` references a closest pair of
+points on the segments in the same windows. Its span can have fractional
+indices. Both fields index the shared `cuts` list. Leave out the band
+to keep only the original sampled search.
+
+The search's `agreement` compares the signed passages of those distinct
+cuts. A false value flags a change. A null value indicates that fewer
+than two cuts were available or a count was unresolved. The sampled
+minimum can still be tied even if the counts agree. For parallel segments
+there can be many shortest chords. The segment check gives one example.
+Start with a narrow band because a wide band can select every sample pair.
+
 Truncating the other strand can lose a crossing when material slides
 through the loop. A narrow span can also miss a turn that remains visible
 in a wider one. Compare the chords, hits and tip distances before calling

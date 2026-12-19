@@ -2,7 +2,7 @@
 
 Tie a shoelace or inspect fingertip contact during a pull. The task ID is `shoelace`.
 
-[Shoelace diagnostics](../../String_Agent/soft_body/README.md#shoelace) measure crossing order and drift at a marked section.
+[Shoelace diagnostics](../../String_Agent/soft_body/README.md#shoelace) measure crossing order and drift at a marked section. When a loop slides under load, use `neck_band_m` in `lace_threading` to check whether nearby cuts change the passage count.
 
 ## Replay the recorded scene
 
