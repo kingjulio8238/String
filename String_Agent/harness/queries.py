@@ -10,13 +10,14 @@ from soft_body.geometry import mesh_section, pad_coordinates
 from soft_body.energy import energy_balance
 from soft_body.garment import relax_garment
 from soft_body.shoelace import lace_crossings, grasp_drift
+from soft_body.release import lace_release
 from .compare import compare_prefix
 from .io import digest, read_json
 
 QUERIES = {f.__name__: f for f in (contact_distribution, deformation_state, tetrahedron_states,
            neo_hookean, thickness_compression, rod_geometry, mesh_section,
            pad_coordinates, energy_balance, compare_prefix, relax_garment,
-           lace_crossings, grasp_drift, contact_timing)}
+           lace_crossings, grasp_drift, lace_release, contact_timing)}
 
 
 def resolve_query(name, backend=None, capabilities=None):

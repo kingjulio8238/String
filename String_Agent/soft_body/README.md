@@ -9,6 +9,7 @@ are synthetic. The harness reads only the input supplied to each query.
 ```sh
 bash String_Agent/harness.sh query lace_crossings String_Agent/examples/shoelace.json
 bash String_Agent/harness.sh query grasp_drift String_Agent/examples/grasp.json
+bash String_Agent/harness.sh query lace_release String_Agent/examples/lace_release.json
 ```
 
 Keep the two tails in material order. For a ribbon, use the centre of each
@@ -26,6 +27,22 @@ reports both marked and nearest distances. A stationary nearest point can
 hide a changing material identity. For whole-body retargeting, keep the two
 wrist targets and the lace in the same transform. Check foot support and
 wrist residuals on the source clock. See the [shoelace task](../../tasks/shoelace/README.md).
+
+After tying, remove all temporary grips and record the remaining supports.
+Start the control and each load test from the same positions and velocities.
+Include no load, one end at a time, simultaneous pulls and staggered pulls.
+Use the released configuration to determine which way is outward. The ends
+may have exchanged sides while threading.
+
+Supply [lace_release](release.py) with timestamps in seconds, the knot centre,
+two marked ends and two loop marks in metres, the resultant force on each
+end in newtons, temporary grip counts and the support plane normal. Keep the
+two sides in the same material order throughout. Use the first sample as the
+release reference. The query flags inward and ambiguous pulls relative to
+both the release pose and the current pose. It separates translation of the
+whole knot from movement of marked sections within it. Review the final
+unloaded interval and check the actual threading in 3D. A gap between two
+marks alone cannot establish that either end still passes through its loop.
 
 ## Folding
 

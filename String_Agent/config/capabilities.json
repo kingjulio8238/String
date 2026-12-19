@@ -173,6 +173,14 @@
       "limits": "Projected crossing order only. Requires an explicit right-handed view."
     },
     {
+      "id": "lace_release",
+      "class": "soft_body",
+      "implementation": "soft_body.release.lace_release",
+      "interface": "harness.sh query lace_release",
+      "status": "implemented",
+      "limits": "Audits measured pull direction, material marks and declared guides. The solver and topology require separate verification."
+    },
+    {
       "id": "grasp_drift",
       "class": "soft_body",
       "implementation": "soft_body.shoelace.grasp_drift",

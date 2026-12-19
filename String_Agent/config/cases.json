@@ -230,6 +230,32 @@
       "source": "Reusable method only. Load task evidence explicitly."
     },
     {
+      "id": "released_lace",
+      "category": "soft_body",
+      "tags": [
+        "shoelace",
+        "knot",
+        "pull",
+        "release"
+      ],
+      "guide": "soft_body/README.md#shoelace",
+      "example": "examples/lace_release.json",
+      "symptom": "A knot looks stable under a simultaneous pull but slips during release or one-sided loading.",
+      "hypotheses": [
+        "The ends exchanged sides during threading and the load now points inward",
+        "A temporary grip remains active",
+        "Loop material migrates even while the knot centre stays near its initial location"
+      ],
+      "queries": [
+        "lace_release",
+        "lace_crossings"
+      ],
+      "discriminating_check": "Replay the same released state with no load, each end alone, both ends together and staggered pulls. Compare grip counts, direction and material drift through the free interval.",
+      "applicability": "Ordered material tracks, support normal and measured external forces in one consistent frame.",
+      "counterexample": "A nonzero loop gap can persist after an end slips out. Inspect whether each material path still passes through the intended opening.",
+      "source": "Reusable method only. Load task evidence explicitly."
+    },
+    {
       "id": "garment_fit",
       "category": "soft_body",
       "tags": [
