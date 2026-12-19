@@ -71,12 +71,48 @@ def _fan(loop, path, distances, origin, eps):
     return sorted(hits, key=lambda hit: hit["material_index"]), None
 
 
-def lace_threading(loop_m, through_m, spans, *, tolerance_m=0.):
+def _nearest_span(strand, search, eps):
+    """Find the two closest samples on opposite sides of a marked loop."""
+    if (not isinstance(search, (list, tuple, np.ndarray)) or np.ndim(search) != 1
+            or len(search) != 3 or any(isinstance(x, (bool, np.bool_))
+                                      or not isinstance(x, (int, np.integer)) for x in search)):
+        raise ValueError("Use integer [center, inner, outer] for each neck search")
+    center, inner, outer = map(int, search)
+    if not (1 <= inner <= outer and 0 <= center - outer and center + outer < len(strand)):
+        raise ValueError("Both search windows must fit on the marked strand")
+    # Search over material indices, allowing the sides to slide independently.
+    # Keep one row at a time so the memory cost stays linear in window width.
+    right = strand[center + inner:center + outer + 1]
+    best, second, span = np.inf, np.inf, None
+    for left in range(center - inner, center - outer - 1, -1):
+        gaps = np.linalg.norm(right - strand[left], axis=1)
+        j = int(gaps.argmin())
+        length = float(gaps[j])
+        gaps[j] = np.inf
+        second = min(second, float(gaps.min()))
+        if length < best:
+            second, best = min(second, best), length
+            span = [left, center + inner + j]
+        else:
+            second = min(second, length)
+    if span is None:
+        raise ValueError("Distances overflowed, use finite coordinates in metres")
+    margin = None if np.isinf(second) else second - best
+    tied = margin is not None and margin <= eps
+    return dict(center=center, inner=inner, outer=outer, minimum_chord_m=best,
+                margin_m=margin, span=None if tied else span, cut_index=None,
+                unresolved="indistinguishable neck chords" if tied else None)
+
+
+def lace_threading(loop_m, through_m, spans, *, tolerance_m=0., neck_searches=None):
     """Compare 3D passages across inclusive spans of a bight, in metres.
 
     Supply the entire other strand in material order, ending at the free tip.
     Each span defines an oriented surface. The two ends of the span are
-    joined by a straight virtual chord. This diagnostic is closure-dependent.
+    joined by a straight virtual chord. Optional [center, inner, outer]
+    searches add the shortest sampled chord across each marked loop.
+    The widths count material samples on either side of the center.
+    This diagnostic is closure-dependent.
     """
     strand, _, _ = _strand(loop_m)
     through, _, sizes = _strand(through_m)
@@ -94,8 +130,22 @@ def lace_threading(loop_m, through_m, spans, *, tolerance_m=0.):
     arc = np.r_[0., sizes.cumsum()]
     scale = max(np.abs(strand).max(), np.abs(through).max())
     eps = max(float(tolerance_m), 64 * np.finfo(float).eps * scale)
+    selected = bounds.tolist()
+    searches = []
+    if neck_searches is not None:
+        if (not isinstance(neck_searches, (list, tuple, np.ndarray))
+                or (isinstance(neck_searches, np.ndarray) and neck_searches.ndim == 0)):
+            raise ValueError("Provide a sequence of neck searches")
+        for search in neck_searches:
+            choice = _nearest_span(strand, search, eps)
+            span = choice["span"]
+            if span is not None:
+                if span not in selected:
+                    selected.append(span)
+                choice["cut_index"] = selected.index(span)
+            searches.append(choice)
     rows = []
-    for first, last in bounds.tolist():
+    for first, last in selected:
         ring = strand[first:last + 1]
         gap = float(np.linalg.norm(ring[-1] - ring[0]))
         if gap == 0.:
@@ -117,8 +167,11 @@ def lace_threading(loop_m, through_m, spans, *, tolerance_m=0.):
         rows.append(dict(span=[first, last], closing_chord_m=gap, signed_passages=net,
                          hits=hits, unresolved=reason, fan_center_m=center.tolist()))
     nets = [row["signed_passages"] for row in rows]
-    resolved = None not in nets
-    return dict(status="measured" if resolved else "unresolved", cuts=rows,
-                agreement=(len(set(nets)) == 1 if resolved and len(rows) > 1 else None),
-                scope="Signed centreline crossings of selected surfaces. Open laces have no unique closure. "
-                      "These counts alone cannot certify a knot, friction, contact or load capacity.")
+    resolved = None not in nets and all(item["unresolved"] is None for item in searches)
+    result = dict(status="measured" if resolved else "unresolved", cuts=rows,
+                  agreement=(len(set(nets)) == 1 if resolved and len(rows) > 1 else None),
+                  scope="Signed centreline crossings of selected surfaces. Open laces have no unique closure. "
+                        "These counts alone cannot certify a knot, friction, contact or load capacity.")
+    if neck_searches is not None:
+        result["neck_searches"] = searches
+    return result

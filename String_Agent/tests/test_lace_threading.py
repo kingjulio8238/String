@@ -27,6 +27,7 @@ class PassageTests(unittest.TestCase):
         r = query("lace_threading", self.example)
         self.assertTrue(r["agreement"])
         self.assertEqual([s["signed_passages"] for s in r["cuts"]], [2, 2])
+        self.assertEqual(r["neck_searches"][0]["cut_index"], 1)
         first, last = r["cuts"][0]["hits"]
         self.assertAlmostEqual(last["distance_to_tip_m"], .015)
         self.assertAlmostEqual(first["material_index"], .5)
@@ -102,6 +103,67 @@ class PassageTests(unittest.TestCase):
         self.assertEqual(section(np.asarray(p) + [3., 0., 0.])["hits"], [])
         degenerate = [[x, 0., 0.] for x in range(4)]
         self.assertIsNone(section(p, degenerate)["signed_passages"])
+
+    def test_independent_sides_and_shared_cut(self):
+        arc = [[-1., 3., 0.], [-.3, .1, 0.], [-.9, -.3, 0.],
+               [0., -1.4, 0.], [.95, -.5, 0.], [1.5, .7, 0.], [.2, .1, 0.]]
+        line = [[.05, -.45, -1.], [.05, -.45, 1.]]
+        r = lace_threading(arc, line, [[1, 5]], neck_searches=[[3, 1, 3], [3, 2, 3]])
+        self.assertEqual([c["span"] for c in r["cuts"]], [[1, 5], [1, 6]])
+        self.assertTrue(r["agreement"])
+        for choice in r["neck_searches"]:
+            self.assertEqual(choice["cut_index"], 1)
+            self.assertEqual(choice["span"], [1, 6])
+            self.assertAlmostEqual(choice["minimum_chord_m"], .5)
+            self.assertGreater(choice["margin_m"], .6)
+        self.assertEqual(r["cuts"][1]["signed_passages"], 1)
+
+    def test_equal_or_noisy_chords_are_unresolved(self):
+        shape = [[-1., 1., 0.], [-1., -1., 0.], [0., -1.7, 0.],
+                 [1., -1., 0.], [1., 1., 0.]]
+        path = [[.1, .2, -1.], [.1, .2, 1.]]
+        for change, tol in [(0., 0.), (.0001, .0002)]:
+            shape[4][0] = 1. + change
+            r = lace_threading(shape, path, [[0, 4]], neck_searches=[[2, 1, 2]], tolerance_m=tol)
+            self.assertEqual(r["status"], "unresolved")
+            self.assertIsNone(r["agreement"])
+            self.assertEqual(r["cuts"][0]["signed_passages"], 1)
+            hit = r["neck_searches"][0]
+            self.assertIsNone(hit["span"])
+            self.assertIsNone(hit["cut_index"])
+            self.assertAlmostEqual(hit["margin_m"], change)
+            self.assertTrue(hit["unresolved"])
+
+    def test_only_candidate_and_default_output(self):
+        a = self.example["arguments"].copy()
+        a.pop("neck_searches")
+        self.assertNotIn("neck_searches", lace_threading(**a))
+        r = lace_threading(**a, neck_searches=[[3, 2, 2]])
+        self.assertEqual(r["neck_searches"][0]["span"], [1, 5])
+        self.assertIsNone(r["neck_searches"][0]["margin_m"])
+        self.assertEqual(len(r["cuts"]), 2)
+        json.dumps(r, allow_nan=False)
+
+    def test_neck_bounds_and_sample_types(self):
+        path = [[.2, .1, -1.], [.2, .1, 1.]]
+        for item in (3, [1, 1, 1], [[1, 1]], [[1, 0, 1]], [[1, 1, 2]],
+                     [[2, 1, 2]], [[2, True, 1]], [[1., 1, 1]], [[1, 2, 1]],
+                     [[2, -1, 1]], [[1, 1, 2, 3]], np.array(0), {}):
+            with self.subTest(searches=item):
+                with self.assertRaises(ValueError):
+                    lace_threading(SQUARE, path, SPAN, neck_searches=item)
+
+    def test_nearest_pair_matches_brute_force(self):
+        rng = np.random.default_rng(173)
+        through = [[10., .1, 0.], [10., .1, 1.]]
+        for n in range(2, 26):
+            v = rng.normal(size=(2*n + 1, 3))
+            r = lace_threading(v, through, [[0, 2*n]], neck_searches=[[n, 1, n]])
+            found = r["neck_searches"][0]
+            choices = sorted((np.linalg.norm(v[a] - v[b]), a, b)
+                             for a in range(n) for b in range(n+1, 2*n+1))
+            self.assertEqual(found["span"], list(choices[0][1:]))
+            self.assertAlmostEqual(found["margin_m"], choices[1][0] - choices[0][0])
 
     def test_reject_invalid_inputs(self):
         path = [[0., 0., -1.], [0., 0., 1.]]

@@ -31,8 +31,16 @@ remaining arc length to the tip. Reversing one strand reverses the signs.
 A return through the loop can cancel an earlier crossing in the signed sum.
 
 Run this check in both directions across the loaded and unloaded frames.
-Keep the original material spans for comparison. Also inspect the narrowest
-part of the moving loop and log its endpoints if you use a moving span.
+Keep the original material spans for comparison. To track a moving loop,
+add `"neck_searches": [[90, 15, 34], [90, 17, 29]]` to the arguments for
+a sufficiently long strand. The first search compares samples 56–75 with
+105–124 on opposite sides of sample 90. Each side can slide independently.
+The shortest sampled chord selects a cut. Its zero-based `cut_index` points
+to the result in `cuts`, including when several searches select the same
+span. If two lengths differ by at most the tolerance, the search reports
+`unresolved`. A small `margin_m` warns that the choice can change with
+measurement noise. Search widths count samples, so use consistent spacing.
+
 Truncating the other strand can lose a crossing when material slides
 through the loop. A narrow span can also miss a turn that remains visible
 in a wider one. Compare the chords, hits and tip distances before calling
