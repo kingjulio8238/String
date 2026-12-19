@@ -8,6 +8,7 @@ are synthetic. The harness reads only the input supplied to each query.
 
 ```sh
 bash String_Agent/harness.sh query lace_crossings String_Agent/examples/shoelace.json
+bash String_Agent/harness.sh query lace_threading String_Agent/examples/lace_threading.json
 bash String_Agent/harness.sh query grasp_drift String_Agent/examples/grasp.json
 bash String_Agent/harness.sh query lace_release String_Agent/examples/lace_release.json
 ```
@@ -20,6 +21,24 @@ sample indices and depth order at projected segment intersections.
 Use a tolerance that reflects depth uncertainty. A crossing can change with
 the camera. Check a second view, finite thickness and the settled state
 after release before drawing a conclusion about a knot.
+
+For a 3D check, give [lace_threading](aperture.py) the centreline of a
+folded loop, the **entire** other strand ending at the tip, and several
+inclusive material spans around the loop. Use metres throughout. A straight
+chord closes each selected arc and an oriented triangle fan spans it. The
+query lists each intersection, its sign, fractional material index and
+remaining arc length to the tip. Reversing one strand reverses the signs.
+A return through the loop can cancel an earlier crossing in the signed sum.
+
+Run this check in both directions across the loaded and unloaded frames.
+Keep the original material spans for comparison. Also inspect the narrowest
+part of the moving loop and log its endpoints if you use a moving span.
+Truncating the other strand can lose a crossing when material slides
+through the loop. A narrow span can also miss a turn that remains visible
+in a wider one. Compare the chords, hits and tip distances before calling
+a change in count a slip. A boundary hit, tangent or ambiguous surface
+can return `unresolved`. Open curves have no unique closure. Verify the
+finite-width surfaces and the actual loads separately.
 
 During pickup, crossing, threading and pull-through, track a marked section
 against a finger anchor over each held interval. [grasp_drift](shoelace.py)

@@ -244,13 +244,15 @@
       "hypotheses": [
         "The ends exchanged sides during threading and the load now points inward",
         "A temporary grip remains active",
-        "Loop material migrates even while the knot centre stays near its initial location"
+        "Loop material migrates even while the knot centre stays near its initial location",
+        "The crossing moved beyond a clipped tail or a narrow span"
       ],
       "queries": [
         "lace_release",
+        "lace_threading",
         "lace_crossings"
       ],
-      "discriminating_check": "Replay the same released state with no load, each end alone, both ends together and staggered pulls. Compare grip counts, direction and material drift through the free interval.",
+      "discriminating_check": "Replay the same released state with no load, each end alone, both ends together and staggered pulls. Compare grip counts, direction and material drift through the free interval. Inspect the entire opposite strand against multiple loop spans.",
       "applicability": "Ordered material tracks, support normal and measured external forces in one consistent frame.",
       "counterexample": "A nonzero loop gap can persist after an end slips out. Inspect whether each material path still passes through the intended opening.",
       "source": "Reusable method only. Load task evidence explicitly."

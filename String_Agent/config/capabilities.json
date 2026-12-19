@@ -173,6 +173,14 @@
       "limits": "Projected crossing order only. Requires an explicit right-handed view."
     },
     {
+      "id": "lace_threading",
+      "class": "soft_body",
+      "implementation": "soft_body.aperture.lace_threading",
+      "interface": "harness.sh query lace_threading",
+      "status": "implemented",
+      "limits": "Signed crossings depend on the chosen material spans and their closure. A count alone cannot certify a knot or resistance to pulling."
+    },
+    {
       "id": "lace_release",
       "class": "soft_body",
       "implementation": "soft_body.release.lace_release",

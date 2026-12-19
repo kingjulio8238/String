@@ -10,6 +10,7 @@ See [contact loads and diagnostics](OFFLINE_BACKEND.md#contact-loads-and-diagnos
 | --- | --- | --- |
 | `contact_distribution` | Resultant, full first and second spatial moments, independent couples, normal load center, covariance and principal axes | Positions, forces, both entities and materials, common evaluation time. Summarizes discrete loads. |
 | `pressure` inside that query | Patch-averaged pressure and traction, area-weighted quantiles | Requires disjoint current surface quadrature areas from the model. |
+| `lace_threading` | Signed 3D passages, material coordinates and length to the tip | Ordered loop, full opposite strand and selected spans in consistent orientation. Counts depend on the virtual closure. |
 | `mesh_section` | Triangle–plane intersections with face and material IDs. Coplanar and degenerate cases reported separately. | Needs the actual finite-width mesh. Point ordering in a band and continuous collision detection are separate operations. |
 | `pad_coordinates` | Local pad coordinates and edge margin in an explicit rectangular chart | Requires the pad frame. Margins measure chart distances, which can differ from geodesic distances. |
 | `deformation_state` | F, Green–Lagrange strain, J, principal stretches and Cauchy stress if P is available | Needs a reference configuration and material mapping. Geometry alone cannot determine stress. |
@@ -21,7 +22,7 @@ See [contact loads and diagnostics](OFFLINE_BACKEND.md#contact-loads-and-diagnos
 | `isolated_body_response` | Five finite-horizon MuJoCo perturbations, step-scale comparison and contact signatures | A complete independent open-loop state with no custom callback or plugin. Gives a transient response. |
 | `compare_prefix` | Prefix comparison at matching times with declared fields, tolerances and model identity | Include controls and material state explicitly where needed. Unrecorded fields remain unchecked. |
 
-For garment edits, material tracking, crossing order and post-release loading, see the [soft-body guide](../soft_body/README.md). In particular, `lace_release` checks load direction and motion at supplied marks. Verify the actual threading separately. Native constitutive telemetry still needs backend hooks. The field contract below describes the intended integration.
+For garment edits, material tracking, crossing order and post-release loading, see the [soft-body guide](../soft_body/README.md). In particular, `lace_release` checks load direction and motion at supplied marks. Compare the geometry of both strands with `lace_threading` and inspect changes across several spans. Native constitutive telemetry still needs backend hooks. The field contract below describes the intended integration.
 
 ## Query envelope
 

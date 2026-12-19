@@ -1,0 +1,124 @@
+"""Measure signed passages through a chosen loop in an ordered 3D polyline."""
+import numpy as np
+
+from .shoelace import _strand
+
+
+def _dot(a, b):
+    return np.einsum("...i,...i->...", a, b)
+
+
+def _fan(loop, path, distances, origin, eps):
+    # Close the selected arc by a straight chord. Each oriented face runs
+    # from the fan centre to consecutive samples in increasing material order.
+    a, b = loop - origin, np.roll(loop, -1, axis=0) - origin
+    n = np.cross(a, b)
+    lens = np.linalg.norm(n, axis=1)
+    if np.any(lens <= eps * np.linalg.norm(b - a, axis=1)):
+        return None, "degenerate fan"
+    lo = np.minimum(np.minimum(a, b), 0.) - eps
+    hi = np.maximum(np.maximum(a, b), 0.) + eps
+    x = path - origin
+    # The opposite strand can have many more points than the aperture.
+    # Cull segments outside its box, then evaluate a bounded batch at a time.
+    xlo, xhi = np.minimum(x[:-1], x[1:]), np.maximum(x[:-1], x[1:])
+    nearby = np.flatnonzero(np.all((xhi >= lo.min(0)) & (xlo <= hi.max(0)), axis=1))
+    hits = []
+    batch = max(1, 65536 // len(loop))
+    for offset in range(0, len(nearby), batch):
+        ids = nearby[offset:offset + batch]
+        i, j = np.nonzero(np.all((xhi[ids, None] >= lo) & (xlo[ids, None] <= hi), axis=2))
+        if not len(i):
+            continue
+        i = ids[i]
+        h = _dot(x[i], n[j]) / lens[j]
+        g = _dot(x[i + 1], n[j]) / lens[j]
+        if np.any((abs(h) <= eps) & (abs(g) <= eps)):
+            return None, "coplanar segment near a face"
+        h[abs(h) <= eps] = 0.
+        g[abs(g) <= eps] = 0.
+        # Handle a strand vertex at a face once, at its outgoing segment.
+        mask = (h * g < 0.) | (h == 0.) | ((g == 0.) & (i == len(path) - 2))
+        if not mask.any():
+            continue
+        i, j, h, g = i[mask], j[mask], h[mask], g[mask]
+        t = h / (h - g)
+        p = x[i] + (x[i + 1] - x[i]) * t[:, None]
+        # Signed distances to all three edges in the plane of the face.
+        unit = n[j] / lens[j, None]
+        def side(u, v):
+            return _dot(np.cross(u, v), unit) / np.linalg.norm(u, axis=1)
+        u = side(a[j], p)
+        v = side(-b[j], p - b[j])
+        w = side(b[j] - a[j], p - a[j])
+        inside = np.minimum(np.minimum(u, v), w) >= -eps
+        if np.any(inside & (w <= eps)):
+            return None, "contact with the loop or its closing chord"
+        if np.any(inside & (np.minimum(u, v) <= eps)):
+            return None, "intersection on an internal fan edge"
+        for k in np.flatnonzero(inside):
+            m = i[k]
+            if (h[k] == 0. and m == 0) or g[k] == 0.:
+                return None, "strand endpoint on the surface"
+            if h[k] == 0.:
+                previous = x[m - 1] @ unit[k]
+                if abs(previous) <= eps or previous * g[k] > 0.:
+                    return None, "tangent or coplanar strand vertex"
+            s = distances[m] + t[k] * (distances[m + 1] - distances[m])
+            hits.append(dict(material_index=float(m + t[k]),
+                             distance_to_tip_m=float(distances[-1] - s),
+                             sign=1 if g[k] > h[k] else -1))
+    return sorted(hits, key=lambda hit: hit["material_index"]), None
+
+
+def lace_threading(loop_m, through_m, spans, *, tolerance_m=0.):
+    """Compare 3D passages across inclusive spans of a bight, in metres.
+
+    Supply the entire other strand in material order, ending at the free tip.
+    Each span defines an oriented surface. The two ends of the span are
+    joined by a straight virtual chord. This diagnostic is closure-dependent.
+    """
+    strand, _, _ = _strand(loop_m)
+    through, _, sizes = _strand(through_m)
+    bounds = np.asarray(spans)
+    if (bounds.ndim != 2 or bounds.shape[1] != 2 or len(bounds) == 0
+            or bounds.dtype.kind not in "iu"):
+        raise ValueError("Each span needs two integer indices")
+    if (np.any(bounds >= len(strand)) or np.any(bounds < 0)
+            or np.any(bounds[:, 1] < bounds[:, 0] + 2)):
+        raise ValueError("Use increasing indices enclosing at least three samples")
+    if (not np.isscalar(tolerance_m) or not np.isfinite(tolerance_m) or tolerance_m < 0):
+        raise ValueError("Expected a finite nonnegative length tolerance")
+    if len({tuple(row) for row in bounds}) != len(bounds):
+        raise ValueError("Use distinct material spans")
+    arc = np.r_[0., sizes.cumsum()]
+    scale = max(np.abs(strand).max(), np.abs(through).max())
+    eps = max(float(tolerance_m), 64 * np.finfo(float).eps * scale)
+    rows = []
+    for first, last in bounds.tolist():
+        ring = strand[first:last + 1]
+        gap = float(np.linalg.norm(ring[-1] - ring[0]))
+        if gap == 0.:
+            ring = ring[:-1]
+        if len(ring) < 3:
+            raise ValueError("A closed span needs at least three distinct vertices")
+        middle = ring.mean(0)
+        # A perfectly centred passage can touch several triangles sharing
+        # the same radial edge. Retry at an interior weighted average.
+        for k in range(3):
+            if k == 0:
+                center = middle
+            else:
+                center = .73 * middle + .19 * ring[0] + .08 * ring[k]
+            hits, reason = _fan(ring, through, arc, center, eps)
+            if hits is not None or reason not in ("degenerate fan", "intersection on an internal fan edge"):
+                break
+        net = None if hits is None else sum(hit["sign"] for hit in hits)
+        rows.append(dict(span=[first, last], closing_chord_m=gap, signed_passages=net,
+                         hits=hits, unresolved=reason, fan_center_m=center.tolist()))
+    nets = [row["signed_passages"] for row in rows]
+    resolved = None not in nets
+    return dict(status="measured" if resolved else "unresolved", cuts=rows,
+                agreement=(len(set(nets)) == 1 if resolved and len(rows) > 1 else None),
+                scope="Signed centreline crossings of selected surfaces. Open laces have no unique closure. "
+                      "These counts alone cannot certify a knot, friction, contact or load capacity.")
