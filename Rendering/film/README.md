@@ -63,9 +63,9 @@
 | 要回答的问题 | 做法 | 入口 |
 | --- | --- | --- |
 | 动作是否对齐 | 从同一状态读取根位姿、关节和物体变换。固定机位检查起始、接触、释放三帧，再绕物查看遮挡。 | [MuJoCo / Blender 回放](../replay/README.md) · [WebGL 2](../mesh_view.js) |
-| 夹爪在什么时候接触 | B00–B11 近景按全景、器材、接触、回景组织。B12 保留整机和局部两路机位，用帧号关联夹持力。 | [B12 离线查看器](../../tasks/B12/README.md) |
+| 夹爪在什么时候接触 | B00–B11 近景按全景、器材、接触、回景组织。Surgery 保留整机和局部两路机位，用帧号关联夹持力。 | [Surgery viewer](../../tasks/surgery/README.md) |
 | 穿衣时腋下是否起皱 | 正面检查袖口、肩线和图案，再从侧下方检查腋下夹层。关掉织物法线贴图，看折痕是否仍出现在轮廓上。 | [布料任务](../../tasks/cloth/README.md) · [跟踪衣料](#fabric-check) |
-| 透明仪器内的红液是否变色 | 固定透射材质、吸收参数和曝光。保留 Sharpa 手、台面和背景。速度伪彩单独出诊断版。 | [B13](../../tasks/B13/README.md) · [分开检查反光与透射](#glass-check) |
+| 透明仪器内的红液是否变色 | 固定透射材质、吸收参数和曝光。保留 Sharpa 手、台面和背景。速度伪彩单独出诊断版。 | [Cell culture](../../tasks/cell_culture/README.md) · [分开检查反光与透射](#glass-check) |
 | 运动中是否丢球或滑脚 | 全景跟踪身体、双脚和篮筐，侧机位查离手和入框。跨机位复用源帧与球轨迹。慢放时同时标注素材帧率和播放倍速。 | [basketball](../../tasks/basketball/README.md) · [宣传片片段](https://excitedbutter.github.io/STRING_web/?chapter=olympics) |
 | 手部接触或声音如何对应画面 | 触觉图用相同手指和时间戳映射到手部近景。声音先按源事件落在音频采样点，再和视频复用。保留环境拟音与求解器声学输出的区别。 | [触觉](../tactile/README.md) · [声音](../audio/Audio_for_Embodied_Manipulation.md) |
 | 多个方法怎样公平对比 | 固定每列含义、镜头和裁切。先列人类示范、仿真、实机，再标每项试验次数、成功率和耗时。动作阶段可以对齐，统计值必须来自独立记录。 | [Results](https://excitedbutter.github.io/STRING_web/?chapter=results) |

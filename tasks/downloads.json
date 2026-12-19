@@ -96,7 +96,7 @@
         }
       }
     },
-    "B13": {
+    "cell_culture": {
       "parts": [
         {
           "name": "pipette-replay.tar.part001",
@@ -104,11 +104,11 @@
           "sha256": "efb56fda22cb69d821677089d8af0cd883271b30be6c60519b420050a7ea61ef"
         }
       ],
-      "files_manifest": "B13/replay/files.json",
+      "files_manifest": "cell_culture/replay/files.json",
       "files_manifest_sha256": "5ed2f1609e6b9b370af6e4d028ed88da9cacb1e2aaf8315444093c8b697a2e83",
       "files": 1598,
       "bytes": 325053056,
-      "install_path": "B13/replay",
+      "install_path": "cell_culture/replay",
       "display_frames": 900,
       "fps": 30,
       "repository_overrides": {

@@ -38,6 +38,7 @@ class RepositoryLayoutTests(unittest.TestCase):
             self.assertTrue((ROOT / name).is_dir(), name)
         for folder in (ROOT / 'tasks').iterdir():
             if folder.is_dir() and not folder.name.startswith(('.', '__')):
+                self.assertNotRegex(folder.name, r'^[Bb]\d+$')
                 self.assertTrue((folder / 'README.md').is_file(), folder)
         for name in ['Objects', 'audio_signal', 'Bimanual_Tasks', 'tactile', 'tactile_mujoco']:
             self.assertFalse((ROOT / name).exists(), name)
@@ -45,7 +46,8 @@ class RepositoryLayoutTests(unittest.TestCase):
                      'audio_signal', 'bimanual', 'tactile', 'payload_manifests']:
             self.assertFalse((ROOT / 'tasks' / name).exists(), name)
         for name in ['basketball/drills', 'basketball/shot', 'basketball/olympics', 'basketball/audio',
-                     'B13/transfer', 'B13/pour', 'B13/tactile', 'shoelace/tactile']:
+                     'surgery/replay', 'surgery/friction_study',
+                     'cell_culture/transfer', 'cell_culture/pour', 'cell_culture/tactile', 'shoelace/tactile']:
             self.assertTrue((ROOT / 'tasks' / name).is_dir(), name)
 
     def test_task_directory_and_replay_links(self):
@@ -58,10 +60,13 @@ class RepositoryLayoutTests(unittest.TestCase):
             if '://' not in link:
                 self.assertTrue((tasks / link).is_file(), link)
         metadata = json.loads((tasks / 'downloads.json').read_text())
-        self.assertEqual(set(metadata['cases']), {'B13', 'box', 'bread', 'cloth', 'rope', 'shoelace', 'shuffle'})
+        self.assertEqual(set(metadata['cases']), {'cell_culture', 'box', 'bread', 'cloth', 'rope', 'shoelace', 'shuffle'})
+        transfer = tasks / 'cell_culture/transfer/config.json'
+        self.assertEqual(json.loads(transfer.read_text())['task_id'], 'cell_culture')
         for name, case in metadata['cases'].items():
             folder = tasks / name
             asset = json.loads((folder / 'asset.json').read_text())
+            self.assertEqual(asset['id'], name)
             self.assertEqual((folder / asset['asset_payloads']).resolve(), tasks / 'downloads.json')
             self.assertEqual(case['install_path'], name + '/replay')
             manifest = tasks / case['files_manifest']

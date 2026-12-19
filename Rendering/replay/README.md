@@ -27,7 +27,7 @@ portable renderers.
 ```sh
 python -m pip install -r Rendering/replay/requirements.txt
 python Rendering/replay/replay.py rope --output /tmp/rope.mp4
-python Rendering/replay/replay.py B13 --camera custom --azimuth 12 --output /tmp/pipette-new-view.mp4
+python Rendering/replay/replay.py cell_culture --camera custom --azimuth 12 --output /tmp/pipette-new-view.mp4
 ```
 
 On headless Linux use `MUJOCO_GL=egl PYOPENGL_PLATFORM=egl` with a permitted GPU,
@@ -39,8 +39,8 @@ refraction, procedural materials or all shadow details.
 
 ```sh
 python -m pip install -r Rendering/replay/requirements-blender.txt
-python Rendering/replay/blender_replay.py B13 --output /tmp/pipette-lab --frames 0,450,899 --width 1920 --samples 96
-python Rendering/replay/blender_replay.py B13 --output /tmp/pipette-new-view --frames all --camera custom --azimuth 12 --width 1920 --samples 96
+python Rendering/replay/blender_replay.py cell_culture --output /tmp/pipette-lab --frames 0,450,899 --width 1920 --samples 96
+python Rendering/replay/blender_replay.py cell_culture --output /tmp/pipette-new-view --frames all --camera custom --azimuth 12 --width 1920 --samples 96
 ffmpeg -framerate 30 -i /tmp/pipette-new-view/%04d.png -c:v libx264 -crf 18 -pix_fmt yuv420p /tmp/pipette-new-view.mp4
 ```
 

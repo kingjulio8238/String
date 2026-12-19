@@ -57,7 +57,7 @@ class Replay(unittest.TestCase):
             with self.assertRaises(ValueError):
                 points_at(self.meta, self.data, f)
         with self.assertRaises(ValueError):
-            output_folder(ROOT / "tasks" / "B12" / "results")
+            output_folder(ROOT / "tasks" / "surgery" / "results")
 
 
 if __name__ == "__main__":

@@ -104,11 +104,11 @@
     },
     {
       "from": "Objects/tactile/mujoco/out/pipette_second_stop",
-      "to": "tasks/B13/tactile/out/pipette_second_stop"
+      "to": "tasks/cell_culture/tactile/out/pipette_second_stop"
     },
     {
       "from": "Objects/tactile/mujoco/out/pipette_first_stop",
-      "to": "tasks/B13/tactile/out/pipette_first_stop"
+      "to": "tasks/cell_culture/tactile/out/pipette_first_stop"
     },
     {
       "from": "Objects/tactile/mujoco/out/push_t_off_centre",

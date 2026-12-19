@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # pipette_pour: re-simulate the pour and mesh its water at the replay's own timing (README.md).
 #
-#   bash tasks/B13/pour/run.sh simulate mesh   # about 40 min (simulate) + 1 min (mesh) on an RTX 5090
-#   RUN=/path/to/run bash tasks/B13/pour/run.sh mesh   # mesh another run
+#   bash tasks/cell_culture/pour/run.sh simulate mesh   # about 40 min (simulate) + 1 min (mesh) on an RTX 5090
+#   RUN=/path/to/run bash tasks/cell_culture/pour/run.sh mesh   # mesh another run
 #
 # The settings are those of configs/pour.json. Outputs go under POUR_OUT
-# (default $SW_OUT/B13/pour). Overrides: RUN (the run to mesh), ROOT (the
+# (default $SW_OUT/cell_culture/pour). Overrides: RUN (the run to mesh), ROOT (the
 # replay folder with the rebuilt water), JOBS.
 set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)/String_World/extensions_env.sh"
-HERE="$SW_REPO/tasks/B13/pour"
-OUT="${POUR_OUT:-$SW_OUT/B13/pour}"
+HERE="$SW_REPO/tasks/cell_culture/pour"
+OUT="${POUR_OUT:-$SW_OUT/cell_culture/pour}"
 RUN="${RUN:-$OUT/run}"
 ROOT="${ROOT:-$OUT/root}"
 JOBS="${JOBS:-12}"

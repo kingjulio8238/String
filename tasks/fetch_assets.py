@@ -134,7 +134,7 @@ def install(case,row,args,assets,token):
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('cases',nargs='*');p.add_argument('--all',action='store_true');p.add_argument('--verify',action='store_true');p.add_argument('--from-dir',type=Path);p.add_argument('--keep-downloads',action='store_true');a=p.parse_args()
  meta=json.loads((ROOT/'downloads.json').read_text());selected=[c for c,r in meta['cases'].items()if r.get('in_all',True)]if a.all else a.cases
- selected=['B13' if c=='pipette' else c for c in selected]
+ selected=['cell_culture' if c=='pipette' else c for c in selected]
  if not selected:p.error('Select one or more tasks, or --all')
  if any(c not in meta['cases']for c in selected):p.error('Unknown replay task')
  token=os.environ.get('GH_TOKEN')or os.environ.get('GITHUB_TOKEN');catalogs={}

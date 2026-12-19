@@ -1,4 +1,4 @@
-"""Audit B12 branch states and derive display curves. One step is a recorded
+"""Audit surgery branch states and derive display curves. One step is a recorded
 nominal sample. No averaging over internal solver substeps is inferred."""
 from pathlib import Path
 import csv,io,json,hashlib
@@ -248,5 +248,5 @@ def compare(root):
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("root", type=Path, help="External B12 directory with full runs")
+    parser.add_argument("root", type=Path, help="External surgery directory with full runs")
     compare(parser.parse_args().root)

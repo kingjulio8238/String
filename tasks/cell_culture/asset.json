@@ -1,5 +1,6 @@
 {
-  "id": "pipette",
+  "id": "cell_culture",
+  "recorded_case": "pipette",
   "format_version": 1,
   "replay": "replay/manifest.json",
   "experience": "experience/schemas",
@@ -8,7 +9,7 @@
   "source": "Accepted final Lab version20261115",
   "calibration": "Estimated from recorded robot Head1 imagery; not measured hand-eye calibration",
   "rendering": "replay/rendering",
-  "replay_bundle_layout": "tasks/B13",
+  "replay_bundle_layout": "tasks/cell_culture",
   "bundle_status": "final_co_located_asset_package",
   "quality": "Original Lab Blender shader/light rig included; MuJoCo raster is quick-preview only",
   "experience_view": "experience/index.html",

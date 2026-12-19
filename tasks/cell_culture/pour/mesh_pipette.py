@@ -2,13 +2,13 @@
 """Water surfaces of a run_pipette.py run, in place of the saved ones, for the
 Lab renderer (Rendering/replay/blender_replay.py).
 
-    python tasks/B13/pour/mesh_pipette.py $SW_OUT/B13/pour/run --root $SW_OUT/B13/pour/root
+    python tasks/cell_culture/pour/mesh_pipette.py $SW_OUT/cell_culture/pour/run --root $SW_OUT/cell_culture/pour/root
     blender -b --factory-startup -P Rendering/replay/blender_replay.py -- \\
-        B13 --root $SW_OUT/B13/pour/root --frames 678,726,780,846 --device GPU \\
-        --width 1920 --samples 96 --output $SW_OUT/B13/pour/lab_frames
+        cell_culture --root $SW_OUT/cell_culture/pour/root --frames 678,726,780,846 --device GPU \\
+        --width 1920 --samples 96 --output $SW_OUT/cell_culture/pour/lab_frames
 
-`--root` becomes a folder holding `B13/replay/`: every file
-of tasks/B13/replay linked as it is, except the water surface
+`--root` becomes a folder holding `cell_culture/replay/`: every file
+of tasks/cell_culture/replay linked as it is, except the water surface
 (`animation/o0024/`, "Saved MPM water surface"), which is rebuilt here from the
 run's particles. The display keeps the original 900-frame sequence, its timing
 and every body's motion: each water file the sequence names is the surface at
@@ -34,7 +34,7 @@ import numpy as np
 from scipy.ndimage import gaussian_filter
 from skimage.measure import marching_cubes
 
-REPLAY = Path(__file__).resolve().parents[1] / "replay"      # tasks/B13/replay
+REPLAY = Path(__file__).resolve().parents[1] / "replay"      # tasks/cell_culture/replay
 WATER_KEY = "Saved MPM water surface::0"
 WATER_DIR = "animation/o0024"
 
@@ -146,12 +146,12 @@ def main():
     run = Path(a.run)
     info = json.loads((run / "run.json").read_text())
     vp = info["spacing"] ** 3
-    dst = Path(a.root) / "B13" / "replay"
+    dst = Path(a.root) / "cell_culture" / "replay"
     link_tree(REPLAY, dst, skip={"animation"})
     link_tree(REPLAY / "animation", dst / "animation", skip={"o0024"})
     (dst / WATER_DIR).mkdir(parents=True, exist_ok=True)
-    (Path(a.root) / "B13" / "asset.json").write_text(json.dumps(
-        dict(id="B13", water="run_pipette.py MPM (String_World/MPM and MPM/extensions), meshed by mesh_pipette.py",
+    (Path(a.root) / "cell_culture" / "asset.json").write_text(json.dumps(
+        dict(id="cell_culture", water="run_pipette.py MPM (String_World/MPM and MPM/extensions), meshed by mesh_pipette.py",
              run=str(run.resolve()), replay="replay/manifest.json"), indent=1))
 
     frames = json.loads((REPLAY / "frames.json").read_text())

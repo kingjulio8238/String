@@ -1,4 +1,4 @@
-"""MuJoCo fingertip contact scene for B13."""
+"""MuJoCo fingertip contact scene for cell_culture."""
 import mujoco
 from String_World.Tactile.mujoco import tm
 from tasks.tactile import CAM_NEAR, OPEN, TABLE, apply, finish, jdof, jq, press_pose, press_targets, start

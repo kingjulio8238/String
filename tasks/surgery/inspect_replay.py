@@ -131,7 +131,7 @@ def write_viewer(out, meta, payload):
                              gzip.compress(payload, compresslevel=4, mtime=0)).decode("ascii")))):
         check(html.count(marker) == 1, f"Missing template marker {marker}")
         html = html.replace(marker, body)
-    path = out / "B12.html"
+    path = out / "surgery.html"
     path.write_text(html, encoding="utf8")
     return path
 
@@ -148,7 +148,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--viewer", action="store_true", help="write a self-contained WebGL 2 viewer")
     parser.add_argument("--frame", type=int, help="export a zero-based frame to millimetre CSV")
-    default = Path(os.environ["SW_OUT"]) / "B12" if os.environ.get("SW_OUT") else None
+    default = Path(os.environ["SW_OUT"]) / "surgery" if os.environ.get("SW_OUT") else None
     parser.add_argument("--out", type=Path, default=default)
     args = parser.parse_args()
     if args.frame is not None and not 0 <= args.frame < FRAMES:

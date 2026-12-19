@@ -5,7 +5,7 @@
 [MPM extensions](../../../String_World/MPM/extensions/README.md) (surface tension,
 cup and cone colliders) · **Renderer:** [Rendering/pipette_pour](../../../Rendering/pipette_pour/README.md)
 
-The pipette object (`tasks/B13`, asset `bomex250_guided_release_v6`) is a
+The pipette object (`tasks/cell_culture`, asset `bomex250_guided_release_v6`) is a
 recorded 96.8 s robot run. Around 70 to 77 s the left hand tilts a 50 mL tube to
 105 degrees over a BOMEX 250 mL beaker and pours about 39 mL of water. The tube then
 knocks the beaker, which rocks by up to 16 degrees, and the hand withdraws. This task
@@ -19,7 +19,7 @@ as they are.
 | Path | Role |
 | --- | --- |
 | `run_pipette.py` | Scene: the water in the tube, the three colliders (tube and beaker as cups, the tip as a cone) driven by the recorded poses, the aspiration sink, and the saving of particles and collider poses. |
-| `mesh_pipette.py` | Water surfaces (splat, Gaussian, marching cubes at the volume-matched level) for the display frames the run covers, in a replay folder (`--root`) that links everything else to `tasks/B13/replay`. |
+| `mesh_pipette.py` | Water surfaces (splat, Gaussian, marching cubes at the volume-matched level) for the display frames the run covers, in a replay folder (`--root`) that links everything else to `tasks/cell_culture/replay`. |
 | `run.sh` | The stages `simulate` and `mesh` with the published settings. |
 | `configs/pour.json` | The exact arguments of each stage and the recorded summary values. |
 | `render_presets/closeup_16x9.json` | Camera, exposure, water colour, backdrop and frames of the close-up. |
@@ -27,7 +27,7 @@ as they are.
 
 ## Inputs and frames
 
-- `tasks/B13/replay` from the object payload (`python tasks/fetch_assets.py B13`):
+- `tasks/cell_culture/replay` from the object payload (`python tasks/fetch_assets.py cell_culture`):
   `native_sources/scene.npz` and `scene.json` (body poses at 30 Hz of the native clock,
   collision geometry), `frames.json` (the 900-frame display and its source frames),
   `objects.json`, `materials.json`, `rendering/rig-*.blend` (Lab materials).
@@ -54,21 +54,21 @@ scikit-image) and, for rendering, Blender 4.5:
 
 ```sh
 source String_World/extensions_env.sh
-python tasks/fetch_assets.py B13              # the object's replay payload
+python tasks/fetch_assets.py cell_culture              # the object's replay payload
 
 # simulate (about 40 min on an RTX 5090), then mesh (under a minute with 12 jobs)
-bash tasks/B13/pour/run.sh simulate mesh
+bash tasks/cell_culture/pour/run.sh simulate mesh
 
 # render the close-up of the pour (display frames 726 to 840, about 13 s per frame)
 blender -b --factory-startup -P Rendering/pipette_pour/render_pipette_closeup.py -- \
-    --root $SW_OUT/B13/pour/root --frames 726:840 --width 1920 --height 1080 \
+    --root $SW_OUT/cell_culture/pour/root --frames 726:840 --width 1920 --height 1080 \
     --samples 256 --device GPU --water dyed --water-color 0.10,0.55,0.90 --exposure -2 \
     --backdrop 0.26,0.215,0.17 --camera=-0.09,-0.257,0.328 --target=-0.09,0.77,0.11 \
-    --round-heel 1.2 --ground-drop 0.1 --output $SW_OUT/B13/pour/closeup
+    --round-heel 1.2 --ground-drop 0.1 --output $SW_OUT/cell_culture/pour/closeup
 ```
 
-Outputs go to `$SW_OUT/B13/pour/` (`run/`, `root/`, `closeup/`). The root also
-works with `Rendering/replay/blender_replay.py B13 --root $SW_OUT/B13/pour/root`
+Outputs go to `$SW_OUT/cell_culture/pour/` (`run/`, `root/`, `closeup/`). The root also
+works with `Rendering/replay/blender_replay.py cell_culture --root $SW_OUT/cell_culture/pour/root`
 for the Lab view; render only display frames 678 to 846, the ones with rebuilt water.
 
 The only inputs are the scene assets: the pipette replay payload and the aspiration

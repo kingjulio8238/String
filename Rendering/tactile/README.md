@@ -102,14 +102,14 @@ Inspect the force increase at the stop. The finger follows a position target.
 ### pipette_first_stop
 
 Run `"$PY" -B tasks/tactile.py pipette_first_stop`.
-The [plunger model](../../tasks/B13/tactile/scene.py) stops at 9.8 mm.
+The [plunger model](../../tasks/cell_culture/tactile/scene.py) stops at 9.8 mm.
 Compare thumb force with compression of the 110 N/m spring. Only the dry
 mechanics of the hand and plunger are simulated here.
 
 ### pipette_second_stop
 
 Run `"$PY" -B tasks/tactile.py pipette_second_stop`.
-The [second trace](../../tasks/B13/tactile/scene.py) reaches 12.8 mm.
+The [second trace](../../tasks/cell_culture/tactile/scene.py) reaches 12.8 mm.
 Compare it with the first trace where the second spring engages at 10 mm.
 
 ### button_click

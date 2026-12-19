@@ -5,8 +5,8 @@ __pycache__/
 /Rendering/outputs/
 /Rendering/frames/
 /tasks/.downloads/
-/tasks/B12/local/
-/tasks/B13/local/
+/tasks/surgery/local/
+/tasks/cell_culture/local/
 .ruff_cache/
 /tasks/*/.replay-install-*/
 /tasks/*/replay/animation/

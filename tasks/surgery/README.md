@@ -1,8 +1,8 @@
-# B12 · Three grippers and a flexible strand
+# Surgery · three-arm suturing simulation
 
-[Watch the two-camera film](https://excitedbutter.github.io/STRING_web/real-world.html?lang=en&group=science#reel-b12) · [任务影片](https://excitedbutter.github.io/STRING_web/real-world.html?lang=zh&group=science#reel-b12)
+[Watch the two-camera film](https://excitedbutter.github.io/STRING_web/real-world.html?lang=en&group=science#reel-b12)
 
-The three arms manipulate a passive strand and a curved piece over a dry,
+In the `surgery` task, three arms manipulate a passive strand and a curved piece over a dry,
 flexible insert. Inspect the captured motion, then restart the solver at the
 last exposure to measure how the gap changes when the grippers open. Both
 parts use the same three-arm scene. Run the commands from the repository root.
@@ -15,14 +15,14 @@ DecompressionStream support.
 
 ```sh
 export SW_OUT="$HOME/string-results"
-python3.11 -m venv "$SW_OUT/env-b12"
-. "$SW_OUT/env-b12/bin/activate"
-python -m pip install -r tasks/B12/requirements.txt
-python -B tasks/B12/inspect_replay.py --viewer --frame 12839
-python -B tasks/B12/test_replay.py
+python3.11 -m venv "$SW_OUT/env-surgery"
+. "$SW_OUT/env-surgery/bin/activate"
+python -m pip install -r tasks/surgery/requirements.txt
+python -B tasks/surgery/inspect_replay.py --viewer --frame 12839
+python -B tasks/surgery/test_replay.py
 ```
 
-Open `$SW_OUT/B12/B12.html`. The initial frame shows a handoff. Pick a
+Open `$SW_OUT/surgery/surgery.html`. The initial frame shows a handoff. Pick a
 chapter, click the tension plot, use the arrow keys or append `#f=15283`
 to the file URL. Close-up and Workcell follow the two recorded cameras.
 Drag to orbit. The plot and table show recorded loads in mN. Each pixel
@@ -77,22 +77,22 @@ pybind11 3.1.0. Use the environment above and leave Python assertions enabled.
 ```sh
 export PYTHON_EXE="$(command -v python)"
 # Four common frames and one frame after the branch point
-bash tasks/B12/replay.sh both 3 5 "$SW_OUT/b12-smoke"
+bash tasks/surgery/replay.sh both 3 5 "$SW_OUT/surgery-smoke"
 
 # The full 5.5 seconds, including the three-second observation window
-bash tasks/B12/replay.sh both 3 132
-python -B tasks/B12/friction_study/analyse.py "$SW_OUT/B12"
+bash tasks/surgery/replay.sh both 3 132
+python -B tasks/surgery/friction_study/analyse.py "$SW_OUT/surgery"
 ```
 
 Each run reconstructs and checks 23 arrays from `input/`, builds the extension,
-runs 26 contact and guide tests, and saves `$SW_OUT/B12/runs/<case>.npz`.
+runs 26 contact and guide tests, and saves `$SW_OUT/surgery/runs/<case>.npz`.
 Choose a fresh output directory for a repeat. The optional fourth argument
 sets that directory directly. Full runs are checked against [expected.json](expected.json)
 when a matching case and depth exist. The baseline runs 63,360 solver steps
 and ends at 0.950221 mm. The comparison command writes `comparison.csv` and
 `curves.csv` for full runs, including the common starting exposure.
 
-To test sensitivity, run `bash tasks/B12/replay.sh insert 3 132` in the same
+To test sensitivity, run `bash tasks/surgery/replay.sh insert 3 132` in the same
 output directory and repeat the comparison. The first argument selects the
 strand and insert friction coefficients in [CASES](friction_study/solve.py).
 `both` uses (0.69, 0.244), `insert` uses (0, 0.244), `cord` uses (0.69, 0)

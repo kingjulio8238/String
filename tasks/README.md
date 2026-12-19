@@ -8,8 +8,6 @@ Run commands from the repository root. Set `SW_OUT` outside the checkout for new
 | Task | What you can do |
 | --- | --- |
 | [basketball](basketball/README.md) | Replay the G1 and W02 clips, run ball handling and set shots, or localize a dribble by sound. |
-| [B12](B12/README.md) | Inspect the three-arm recording frame by frame and restart the dry strand release experiment. |
-| [B13](B13/README.md) | Inspect the pipette transfer, pour, tactile stops and replay evidence. |
 | [battery](battery/README.md) | Seat a battery in a hand-held box using touch. |
 | [box](box/README.md) | Fold a paper box. |
 | [bread](bread/README.md) | Cut and serve bread. |
@@ -18,6 +16,7 @@ Run commands from the repository root. Set `SW_OUT` outside the checkout for new
 | [button_press](button_press/README.md) | Press a switch through its click point with a fingertip. |
 | [cardtable](cardtable/README.md) | Balance two cards in an A-frame. |
 | [cats_cradle](cats_cradle/README.md) | Form a cat’s cradle with an elastic band. |
+| [cell_culture](cell_culture/README.md) | Inspect the pipette transfer, pour, tactile stops and replay evidence. |
 | [childcap](childcap/README.md) | Open a child-resistant cap with two hands. |
 | [cloth](cloth/README.md) | Fold a T-shirt. |
 | [clutter](clutter/README.md) | Identify which occluded object fell last. |
@@ -40,6 +39,7 @@ Run commands from the repository root. Set `SW_OUT` outside the checkout for new
 | [shakebox](shakebox/README.md) | Tell a loose object from a fixed one by shaking the box. |
 | [shoelace](shoelace/README.md) | Tie a shoelace or inspect fingertip contact during a pull. |
 | [shuffle](shuffle/README.md) | Shuffle cards. |
+| [surgery](surgery/README.md) | Inspect the three-arm recording frame by frame and restart the dry strand release experiment. |
 | [tabledrop](tabledrop/README.md) | Localize a ball after it rolls off the far edge of a table. |
 
 [Two-arm setup](BIMANUAL.md) · [Audio](AUDIO.md) · [Touch](TACTILE.md) · [Basketball controls](basketball/CONTROLS.md) · [Repository guide](../GUIDE.md)
@@ -59,7 +59,7 @@ Each of these seven tasks owns its replay manifest and `experience/` records. Ge
 | cloth | 12 | 4 | [Records](cloth/experience/README.md) · [Coverage](cloth/experience/HISTORY.md) |
 | shuffle | 7 | 3 | [Records](shuffle/experience/README.md) · [Coverage](shuffle/experience/HISTORY.md) |
 | bread | 9 | 5 | [Records](bread/experience/README.md) · [Coverage](bread/experience/HISTORY.md) |
-| B13 (pipette) | 18 | 9 | [Records](B13/experience/README.md) · [Coverage](B13/experience/HISTORY.md) |
+| [Cell culture](cell_culture/README.md) (pipette) | 18 | 9 | [Records](cell_culture/experience/README.md) · [Coverage](cell_culture/experience/HISTORY.md) |
 | shoelace | 16 | 5 | [Records](shoelace/experience/README.md) · [Coverage](shoelace/experience/HISTORY.md) |
 | box | 16 | 9 | [Records](box/experience/README.md) |
 

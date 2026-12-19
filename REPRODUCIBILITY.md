@@ -24,7 +24,7 @@ The [paper](https://arxiv.org/abs/2611.39251) reports 20 real-robot trials per t
 | Shuffle cards | 80% | [Shuffle records](tasks/shuffle/experience/README.md) and `shuffle` replay |
 | Fold a paper plane | 30% | [Shell model and plastic bending](String_World/FEM/README.md) · no separate folding replay |
 | Fold a paper box | 40% | [Box records](tasks/box/experience/README.md) and `box` replay |
-| Use a pipette | 40% | [Pipette records](tasks/B13/experience/README.md) and `B13` replay |
+| Use a pipette | 40% | [Pipette records](tasks/cell_culture/experience/README.md) and `cell_culture` replay |
 | Cut and serve bread | 65% | [Bread records](tasks/bread/experience/README.md) and `bread` replay |
 | Make a snowball | 65% | [MPM example](String_World/MPM/run_snowball.py) and [checks](String_World/MPM/check_snow.py) |
 | Fly a paper plane with a hair dryer | 30% | [Shell–air solver and launch scene](String_World/AERO/README.md) |
@@ -51,7 +51,7 @@ Use a clean checkout with the corresponding [manifest](tasks/downloads.json). Th
 | --- | ---: | ---: |
 | `box` | 59 MB | 1 |
 | `rope` | 119 MB | 1 |
-| `B13` (pipette) | 328 MB | 1 |
+| `cell_culture` (pipette) | 328 MB | 1 |
 | `shoelace` | 519 MB | 1 |
 | `shuffle` | 689 MB | 1 |
 | `cloth` | 1.14 GB | 2 |

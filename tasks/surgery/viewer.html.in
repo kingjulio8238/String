@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>B12 · String World</title>
+<title>Surgery · String World</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f8f6;color:#15292b;font:15px/1.45 system-ui,sans-serif}
 main{width:min(1380px,96%);margin:18px auto 24px}header,nav,.row,.playback,.numbers{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -39,7 +39,7 @@ footer{border-top:1px solid #dae2dd;padding-top:12px;color:#4e6763;font-size:13p
 </style>
 <main>
 <header>
-  <div><div class="brand"><b>B12</b> String World &nbsp; / &nbsp; Recorded motion</div>
+  <div><div class="brand"><b>Surgery</b> String World &nbsp; / &nbsp; Recorded motion</div>
   <h1>Three grippers and a flexible strand</h1></div>
   <nav aria-label="Camera"><button id="detail" aria-pressed="true">Close-up</button><button id="stage" aria-pressed="false">Workcell</button><button id="orbit" aria-pressed="false">Orbit</button><button id="reset">Reset view</button></nav>
 </header>

@@ -1,15 +1,15 @@
 #!/usr/bin/env python
-"""The water of the pipette sequence (tasks/B13) on the MPM solver.
+"""The water of the pipette sequence (tasks/cell_culture) on the MPM solver.
 
-    python tasks/B13/pour/run_pipette.py --t-start 61 --t-end 83 --volume 3.901e-5 \
+    python tasks/cell_culture/pour/run_pipette.py --t-start 61 --t-end 83 --volume 3.901e-5 \
         --save all --surface-tension 0.072 --contact-angle 50 --tube-contact-angle 90   # the pour
-    python tasks/B13/pour/run_pipette.py --t-end 2 --out /tmp/pipette_test         # a short check
+    python tasks/cell_culture/pour/run_pipette.py --t-end 2 --out /tmp/pipette_test         # a short check
 
 The pour (task pipette_pour, README.md here) is the first command: the 22 s
 around the pour, every source frame saved, surface tension on. Without
 --t-start it runs the whole 96.8 s from the water at rest.
 
-The saved sequence (bomex250_guided_release_v6, tasks/B13/replay) is a
+The saved sequence (bomex250_guided_release_v6, tasks/cell_culture/replay) is a
 96.8 s robot run: the right hand mounts a tip on a pipette, dips it into a
 large tube holding 40 mL of water and draws about 1 mL (24.5-27.5 s), the
 left hand then lifts the tube, tilts it to 105 degrees over a BOMEX 250 mL
@@ -54,7 +54,7 @@ redoes the spatial part with our solver, the same split as the original:
   the tube's swept volume, the beaker and the table under them; the table
   is a friction plane at z = 0.
 
-Output (--out, default $SW_OUT/B13/pour/run): particles/NNNN.npy, the live particles' positions in the
+Output (--out, default $SW_OUT/cell_culture/pour/run): particles/NNNN.npy, the live particles' positions in the
 native world frame (float32) at source frame NNNN of the replay's clock (the
 frames the 900-frame display uses, or all with --save all); shells.npz (the
 colliders' dims and their poses at those frames); log.csv, one row per

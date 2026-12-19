@@ -47,7 +47,7 @@ def main():
  for line in (ROOT/'Rendering/SOURCE_SHA256SUMS').read_text().splitlines():
   digest,name=line.split('  ',1);assert hashlib.sha256((ROOT/'Rendering'/name).read_bytes()).hexdigest()==digest,name;checks+=1
  counts={};events=schemas=0
- for case in ['box','bread','cloth','B13','rope','shoelace','shuffle']:
+ for case in ['box','bread','cloth','cell_culture','rope','shoelace','shuffle']:
   p=ROOT/'tasks'/case;es=json.loads((p/'experience/event-index.json').read_text());ss=load_schema_collection(p/'experience/schemas')['schemas']
   assert not (p/'experience/schemas.json').exists()
   assert len(list((p/'experience/schemas').glob('*.json')))==len(ss)

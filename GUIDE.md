@@ -36,7 +36,8 @@ The [interactive robot arm design bench](tasks/robot_arm_lab/README.md) runs MuJ
 ```text
 tasks/
   basketball/           # G1 and W02 drills, shot, Olympics, playback and audio
-  B13/                  # transfer, replay, MPM pour and tactile stops
+  surgery/              # three-arm dry suturing simulation
+  cell_culture/         # transfer, replay, MPM pour and tactile stops
   box/ bread/ cloth/ rope/ shoelace/ shuffle/  # six other replays with Events and Schemas
   harp/                 # plucks, tactile sensing, probes and console
   robot_arm_lab/        # browser arm design bench and numerical checks
@@ -108,7 +109,7 @@ cover bread fracture, elastoplastic snow and weakly compressible water. See the
 [MPM README](String_World/MPM/README.md) for assumptions and checks.
 [MPM/extensions/](String_World/MPM/extensions/README.md) adds surface tension
 with wall adhesion and cup/cone shell colliders beside the pinned files; the
-[pipette pour](tasks/B13/pour/README.md) uses them.
+[pipette pour](tasks/cell_culture/pour/README.md) uses them.
 
 **AERO — coupled deformable shells and incompressible air.** `AERO/src/air/` wraps
 the air library, `src/cirrus/` contains the retained adaptive flow implementation,

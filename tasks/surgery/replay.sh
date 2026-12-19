@@ -10,7 +10,7 @@ py="${PYTHON_EXE:-python3}"
 case_id="${1:-both}"
 depth="${2:-3}"
 count="${3:-132}"
-out="${4:-${SW_OUT:?Set SW_OUT outside the checkout}/B12}"
+out="${4:-${SW_OUT:?Set SW_OUT outside the checkout}/surgery}"
 "$py" -B - "$root" "$out" "$case_id" "$depth" "$count" <<'PY'
 from pathlib import Path
 import sys
@@ -19,13 +19,13 @@ if not __debug__:
 root, out, name, depth, count = sys.argv[1:]
 if Path(out).resolve().is_relative_to(Path(root).resolve()):
     raise SystemExit("Choose an external work directory")
-sys.path.insert(0, str(Path(root) / "tasks/B12/friction_study"))
+sys.path.insert(0, str(Path(root) / "tasks/surgery/friction_study"))
 import numpy, scipy
 from solve import CASES
 if name not in CASES or depth not in {"2", "3", "4", "5", "6"} or not 5 <= int(count) <= 132:
     raise SystemExit("Choose a supported case, depth 2 to 6 and 5 to 132 frames")
 if (numpy.__version__, scipy.__version__) != ("1.26.4", "1.15.3"):
-    raise SystemExit("Install tasks/B12/requirements.txt for the reference hashes")
+    raise SystemExit("Install tasks/surgery/requirements.txt for the reference hashes")
 PY
 mkdir -p "$out"
 out="$(cd "$out" && pwd -P)"
