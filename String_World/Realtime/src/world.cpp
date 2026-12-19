@@ -2,24 +2,28 @@
 #include <string>
 #include "liquid.hpp"
 #include "soft.hpp"
+#include "audio.hpp"
 
 namespace rt {
 struct World {
     Config c;
     Ball ball;
     Water water;
-    Soft soft;
+    Soft soft,solid;
+    ImpactAudio audio;
     Air air;
     int tick=0;
+    double block_strain=0, block_min=1;
     V offset{};
     double max_strain=0,min_volume=1,max_div=0;
-    explicit World(const Config& param):c(param),ball(c),water(c),soft(c),air(c.grid) {}
+    explicit World(const Config& param):c(param),ball(c),water(c),soft(c),solid(c,true),audio(c),air(c.grid) {}
     bool on(int m) const { return (c.mask&m)!=0; }
     void step(const Controls& controls) {
-        const int sub=std::max({c.air_hz,c.rigid_hz,c.soft_hz,c.water_hz});
+        const int sub=std::max({c.air_hz,c.rigid_hz,c.soft_hz,c.solid_hz,c.water_hz});
         Ball* b=on(RIGID)? &ball : nullptr;
         const Air* a=on(GAS)? &air : nullptr;
         for(int s=0;s<sub/c.hz;s++) {
+            ball.impact=0;
             auto due=[&](int rate){return s%(sub/rate)==0;};
             if(a && due(c.air_hz)) {
                 air.step(1./c.air_hz,controls.wind,c.poisson);
@@ -36,11 +40,19 @@ struct World {
                 min_volume=min(min_volume,soft.min_ratio());
                 if(min_volume<=0) throw std::runtime_error("inverted tetrahedron, retune soft body");
             }
+            if(on(SOLID) && due(c.solid_hz)) {
+                solid.step(1./c.solid_hz,a,b,V{},c.solid_iterations);
+                block_strain=max(block_strain,solid.strain());
+                block_min=min(block_min,solid.min_ratio());
+                if(block_min<=0) throw std::runtime_error("inverted block, retune solid");
+            }
             if(on(LIQUID) && due(c.water_hz))
                 water.step(1./c.water_hz,controls.tank_accel,b);
+            if(on(AUDIO)) audio.excite(s,sub/c.hz,ball.impact);
             if(b && (!valid(b->p)||!valid(b->v)||!valid(b->spin)))
                 throw std::runtime_error("non-finite rigid state");
         }
+        if(on(AUDIO)) audio.render();
         tick++;
     }
     void report(double* dst) const {
@@ -56,6 +68,8 @@ struct World {
         vec(mean(soft.x));put(soft.strain());put(max_strain);put(min_volume);
         put(soft.pin_error(offset));put(soft.contacts);
         vec(offset);
+        vec(mean(solid.x));put(block_strain);put(block_min);put(solid.pin_error({}));put(solid.contacts);
+        put(double(audio.count));put(audio.rms);put(audio.peak);
     }
     vector<V> data(int field) const {
         if(field==0 && on(GAS)) { vector<V> out;air.dump(out);return out; }
@@ -63,6 +77,8 @@ struct World {
         if(field==2 && on(LIQUID)) return water.v;
         if(field==3 && on(SOFT)) return soft.x;
         if(field==4 && on(SOFT)) return soft.v;
+        if(field==5 && on(SOLID)) return solid.x;
+        if(field==6 && on(SOLID)) return solid.v;
         return {};
     }
 };
@@ -84,9 +100,14 @@ int rt_step(rt::World* w,const double* u){
     catch(const std::exception& e){message=e.what();return 0;}
 }
 int rt_report(rt::World* w,double* out,int count) {
-    if(count!=37) return 0;
+    if(count!=47) return 0;
     w->report(out);
     return 1;
+}
+int rt_audio(rt::World* w,float* dst,int count){
+    if(!w->on(rt::AUDIO) || count!=int(w->audio.samples.size())) return 0;
+    std::copy(w->audio.samples.begin(),w->audio.samples.end(),dst);
+    return count;
 }
 int rt_field(rt::World* w,int field,double* out,int count) {
     try {

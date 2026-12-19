@@ -136,7 +136,7 @@ from the centre in this preview, versus 9.5 mm in the original. A nominal
 crossing checks only the aperture. The walking dribble diverged substantially
 even when every update met its deadline. Keep the original settings for
 scoring, interaction evidence and contact-sensitive motion. The independent
-[four-mode example](../../String_World/Realtime/README.md) uses a single sphere.
+[reduced CPU example](../../String_World/Realtime/README.md) uses a single sphere.
 
 ## Run a control trial
 

@@ -1,10 +1,18 @@
 #include "../src/liquid.hpp"
 #include "../src/soft.hpp"
+#include "../src/audio.hpp"
 #include <cassert>
 using namespace rt;
 
 int main(){
-    Config c{15,60,60,480,480,1920,12,12,2,13,10,2,18,24,.00002,.04,.9,.085,.42,.52};
+    Config c{15,60,60,480,480,1920,12,12,2,13,10,2,480,6,8,48000,8,18,24,.00002,.04,.9,.085,.42,.52,185,.12};
+    ImpactAudio audio(c);
+    audio.excite(0,32,1.);
+    audio.render();
+    double level=audio.rms;
+    assert(level>0 && audio.peak<1);
+    for(int j=0;j<100;j++) audio.render();
+    assert(audio.rms<level*1e-4);
     Water water(c);
     water.x[10].x+=.015;
     water.v[5].x=2;

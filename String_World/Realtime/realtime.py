@@ -14,24 +14,27 @@ from functools import lru_cache
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-MODES = ("gas", "liquid", "rigid", "soft")
+MECHANICS = ("gas", "liquid", "rigid", "soft")
+MODES = (*MECHANICS, "solid", "audio")
 GEOMETRIES = ("cloth", "rope", "solid")
-FIELDS = ("gas_velocity", "water_position", "water_velocity", "soft_position", "soft_velocity")
+FIELDS = ("gas_velocity", "water_position", "water_velocity", "soft_position", "soft_velocity",
+          "solid_position", "solid_velocity")
 REPORT = (
     "time_s gas_max_m_s div_before_s_inv div_after_s_inv div_peak_s_inv "
     "ball_x ball_y ball_z ball_vx ball_vy ball_vz ball_wx ball_wy ball_wz "
     "qw qx qy qz wall_contacts "
     "water_x water_y water_z water_mass_kg peak_compression peak_cfl water_contacts "
     "soft_x soft_y soft_z strain peak_strain min_volume_ratio pin_error_m soft_contacts "
-    "pin_x pin_y pin_z"
+    "pin_x pin_y pin_z solid_x solid_y solid_z solid_peak_strain solid_min_volume_ratio "
+    "solid_pin_error_m solid_contacts audio_samples audio_rms audio_peak"
 ).split()
 
 
 class _Config(ct.Structure):
     _fields_ = [(k, ct.c_int) for k in (
         "mask hz air_hz soft_hz rigid_hz water_hz grid poisson water_scale "
-        "sheet_n iterations geometry").split()] + [(k, ct.c_double) for k in (
-        "sound viscosity compliance bend damping radius mass restitution").split()]
+        "sheet_n iterations geometry solid_hz solid_n solid_iterations sample_rate audio_modes").split()] + [(k, ct.c_double) for k in (
+        "sound viscosity compliance bend damping radius mass restitution fundamental decay").split()]
 
 
 def outside(path):
@@ -54,8 +57,10 @@ def preset(name="balanced"):
 def checked(cfg, modes):
     """Check the Python data before building any native allocations."""
     template = preset()
+    if isinstance(cfg, dict) and set(cfg) == {"hz", *MECHANICS}:
+        cfg = {**template, **cfg}
     if not isinstance(cfg, dict) or set(cfg) != set(template):
-        raise ValueError("Expected hz, gas, liquid, rigid and soft")
+        raise ValueError("Expected hz, gas, liquid, rigid, soft, solid and audio")
     for key in MODES:
         if not isinstance(cfg[key], dict) or set(cfg[key]) != set(template[key]):
             raise ValueError(f"Bad keys under {key}. Expected {sorted(template[key])}")
@@ -69,9 +74,14 @@ def checked(cfg, modes):
         return x
 
     hz = number(cfg["hz"], 1, 240, int)
-    gas, water, ball, soft = (cfg[k] for k in MODES)
+    if "audio" in modes and "rigid" not in modes:
+        raise ValueError("Impact audio needs a rigid source")
+    gas, water, ball, soft, solid, audio = (cfg[k] for k in MODES)
+    sample_rate = number(audio["sample_rate_hz"], 24000, 96000, int)
+    if sample_rate % hz:
+        raise ValueError("Use an integral number of samples per control interval")
     rates = [number(cfg[k]["hz"], low, 7680, int)
-             for k, low in zip(MODES, (30, 120, 120, 120))]
+             for k, low in zip(MODES[:5], (30, 120, 120, 120, 120))]
     if any(rate % hz or max(rates) % rate for rate in rates):
         raise ValueError("Each rate must be a multiple of hz and divide the fastest rate")
     args = _Config(
@@ -79,12 +89,15 @@ def checked(cfg, modes):
         number(gas["grid"], 6, 64, int), number(gas["pressure_iterations"], 1, 128, int),
         number(water["scale"], 1, 8, int), number(soft["nodes"], 5, 48, int),
         number(soft["iterations"], 1, 64, int), GEOMETRIES.index(soft["geometry"]),
+        rates[4], number(solid["nodes"], 4, 20, int), number(solid["iterations"], 1, 64, int),
+        sample_rate, number(audio["modes"], 1, 8, int),
         number(water["sound_speed_m_s"], 2, 30),
         number(water["velocity_diffusion_s_inv"], 0, 100),
         number(soft["stretch_compliance_m_N"], 0, .01),
         number(soft["bend_compliance_m_N"], 0, .5),
         number(soft["damping_s_inv"], 0, 50), number(ball["radius_m"], .045, .125),
-        number(ball["mass_kg"], .1, 5), number(ball["restitution"], 0, 1))
+        number(ball["mass_kg"], .1, 5), number(ball["restitution"], 0, 1),
+        number(audio["fundamental_hz"], 20, 1000), number(audio["decay_s"], .005, 2))
     number(gas["inlet_m_s"], -6, 6)
     if "liquid" in modes and args.sound / (.09 / args.water_scale * args.water_hz) > .30:
         raise ValueError("Raise liquid.hz or lower scale. Initial acoustic CFL must be <= 0.30")
@@ -122,6 +135,7 @@ def native():
         (lib.rt_new, [ct.POINTER(_Config)], ptr), (lib.rt_free, [ptr], None),
         (lib.rt_step, [ptr, doubles], ct.c_int),
         (lib.rt_report, [ptr, doubles, ct.c_int], ct.c_int),
+        (lib.rt_audio, [ptr, ct.POINTER(ct.c_float), ct.c_int], ct.c_int),
         (lib.rt_field, [ptr, ct.c_int, doubles, ct.c_int], ct.c_int),
     ]:
         func.argtypes, func.restype = types, result
@@ -139,6 +153,8 @@ class World:
         opt = checked(cfg, self.modes)
         self.hz = opt.hz
         self.wind = cfg["gas"]["inlet_m_s"]
+        self.sample_rate = opt.sample_rate
+        self._block = (ct.c_float * (self.sample_rate // self.hz))()
         self.lib = native()
         self.handle = self.lib.rt_new(ct.byref(opt))
         if not self.handle:
@@ -177,7 +193,16 @@ class World:
         if not self.lib.rt_step(self.handle, inputs):
             self._invalid = True
             raise RuntimeError(self.lib.rt_error().decode())
+        if "audio" in self.modes and self.lib.rt_audio(self.handle, self._block, len(self._block)) != len(self._block):
+            raise RuntimeError("Audio ABI mismatch")
         return self.state()
+
+    def audio(self):
+        """Most recent mono block as a float32 memoryview. Copy to retain it."""
+        self._require()
+        if "audio" not in self.modes:
+            raise ValueError("Enable rigid and audio")
+        return memoryview(self._block).cast("B").cast("f").toreadonly()
 
     def state(self):
         self._require()
@@ -187,7 +212,7 @@ class World:
         if not all(math.isfinite(v) for v in state.values()):
             self._invalid = True
             raise RuntimeError("Non-finite state")
-        for name, start, stop in zip(MODES, (1, 19, 5, 26), (5, 26, 19, 37)):
+        for name, start, stop in zip(MODES, (1, 19, 5, 26, 37, 44), (5, 26, 19, 37, 44, 47)):
             if name not in self.modes:
                 for field in REPORT[start:stop]:
                     del state[field]

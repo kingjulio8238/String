@@ -99,7 +99,7 @@ the old directories.
 ## How the simulator is organized
 
 **[Realtime](String_World/Realtime/README.md)** advances air, liquid, a
-rigid sphere and a deformable object in one small CPU scene. Run
+rigid sphere, cloth, an elastic solid and impact audio in one small CPU scene. Run
 `python3 -B String_World/Realtime/benchmark.py --tune` to find a profile
 with spare time on the current machine. The profiles apply to this example.
 Use the task-specific solvers for full-resolution reproduction.

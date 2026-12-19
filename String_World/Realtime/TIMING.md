@@ -1,54 +1,58 @@
 # Timing and physical checks
 
-These are measurements of the shipped fixture, not promises for other
-machines. Linux x86-64, one Intel Xeon Platinum 8480+ CPU thread, GCC 13.3.0
-with `-O3`, Python 3.11.14, no GPU and no rendering. The native source digest
-printed by the benchmark was
-`035c86bbe69ec559fbd7ef53332ef5baabb72f54c95c8efcd243084d2d741ca1`.
+Tested on Linux x86-64 with one Intel Xeon Platinum 8480+ CPU thread,
+GCC 13.3.0 with `-O3`, Python 3.11.14, no GPU and no rendering.
+The native source digest printed by the benchmark was
+`cffb66940ecad19cd1e3d52e256da1a1015ea5b1832fe18eefe243e9a6bfd3cf`.
 
 ## Balanced, no pacing
 
 Each row covers three fresh 10-second simulations at 60 Hz. RTF is simulated
 seconds divided by elapsed wall seconds, reported as the median of three runs.
 The p99 column takes the largest per-run 99th percentile. Timing includes
-Python calls, every integrator step, constraints, validity checks and small
-state readback. It excludes compilation, world construction, warmup in a
-separate world, bulk field copies, report I/O and any external agent.
+Python calls, integration, constraints, validity checks, state readback and,
+where enabled, audio synthesis and sample readback. It excludes compilation,
+initialization, separate warmup, bulk field copies, report I/O, device playback
+and external agents.
 
 | Enabled | RTF | Worst p99, ms | Maximum, ms | Over 16.67 ms |
 | --- | ---: | ---: | ---: | ---: |
-| Air | 86.07× | 0.201 | 0.231 | 0 / 1,800 |
-| Liquid | 13.35× | 1.565 | 1.669 | 0 / 1,800 |
-| One rigid sphere | 1,347.06× | 0.016 | 0.018 | 0 / 1,800 |
-| Cloth | 12.56× | 1.339 | 1.358 | 0 / 1,800 |
-| All four with cloth | 5.83× | 3.166 | 3.282 | 0 / 1,800 |
-| All four with filament | 9.89× | 2.002 | 2.221 | 0 / 1,800 |
-| All four with tetrahedral block | 4.27× | 4.222 | 4.337 | 0 / 1,800 |
+| Air | 85.28× | 0.203 | 0.226 | 0 / 1,800 |
+| Liquid | 13.67× | 1.554 | 4.219 | 0 / 1,800 |
+| One rigid sphere | 1,176.99× | 0.017 | 0.023 | 0 / 1,800 |
+| Soft body (cloth) | 12.51× | 1.344 | 1.459 | 0 / 1,800 |
+| Elastic solid | 12.42× | 1.355 | 1.395 | 0 / 1,800 |
+| Impact audio with its rigid source | 576.06× | 0.035 | 0.047 | 0 / 1,800 |
+| Air, liquid, sphere and cloth | 5.88× | 3.183 | 3.263 | 0 / 1,800 |
+| **All six** | **3.89×** | **4.633** | **4.769** | **0 / 1,800** |
+| All six with rope in place of cloth | 5.37× | 3.473 | 3.596 | 0 / 1,800 |
 
-During a separate **30-second paced run**, all 1,800 scheduled cloth-scene
-updates completed before their deadlines. The p99 including wakeup was
-6.736 ms and the maximum was 8.949 ms. Elapsed RTF with pacing was 1.00×.
-Compute alone was 4.59×. The operating system may still preempt the process.
+During a separate **30-second paced run** of all six components, every one
+of 1,800 scheduled updates completed before its deadline. The p99 including
+wakeup was 8.217 ms and the maximum was 11.114 ms. Elapsed RTF with pacing
+was 1.00×. Compute alone was 3.23×. Operating system scheduling, CPU load
+and changes to the scene can all affect deadlines.
 
 ## Resolution sweep
 
-Three six-second trials per preset with all four modes and cloth gave the
-following results. The density metric is the largest positive SPH density
-error relative to the initial rest-lattice normalization.
+Three six-second trials per preset with all six components gave the following
+results. The density metric is the largest positive SPH density error relative
+to the initial rest-lattice normalization. Run `--tune --seconds 6 --repeat 3`
+to repeat the sweep.
 
-| Preset | Median RTF | Worst p99, ms | Peak density error | Peak edge strain | Peak CFL |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Fast | 12.95× | 1.478 | 16.25% | 3.17% | 0.272 |
-| Balanced | 5.13× | 3.559 | 8.67% | 3.78% | 0.234 |
-| Fine | 1.61× | 10.890 | 22.87% | 4.19% | 0.350 |
+| Preset | Median RTF | Worst p99, ms | Peak density error | Peak cloth strain | Minimum block volume ratio | Peak CFL |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fast | 11.55× | 1.714 | 16.25% | 3.17% | 0.99959 | 0.272 |
+| Balanced | 3.91× | 4.735 | 8.67% | 3.77% | 0.99983 | 0.234 |
+| Fine | 1.41× | 12.765 | 22.87% | 4.19% | 0.99978 | 0.350 |
 
-Fine has the densest spatial sampling. Balanced had the smallest peak
-compression and more time for other work. For the balanced solid, the
-smallest signed tetrahedron volume ratio was 0.976. The liquid mass was
-17.496 kg throughout. Contact events occurred with both the soft body and
-the liquid. [Tests](tests/test_realtime.py) separately check momentum
-exchange, hydrostatic settling, free flight, bounce, air divergence, fixed
-supports and control response.
+Fine has the densest spatial sampling. Balanced had the lowest peak
+compression. Its liquid mass stayed at 17.496 kg. In ten seconds the sphere
+contacted cloth and liquid, and the synthesizer emitted 480,000 samples
+with a peak magnitude of 0.772. The suspended block moved under gravity
+and drag without touching the sphere. [Tests](tests/test_realtime.py)
+also cover impulse response, decay, volume preservation, momentum exchange,
+settling, free flight, bounce, air divergence, fixed supports and controls.
 
 ## Comparing other scenes
 

@@ -6,6 +6,7 @@ struct Ball {
     V p{.25,.50,.76}, v{1.90,0,0}, spin{0,3,0};
     std::array<double,4> q{1,0,0,0};
     int contacts=0;
+    double impact=0;
     explicit Ball(const Config& c):radius(c.radius),mass(c.mass),
         inv_inertia(2.5/(c.mass*c.radius*c.radius)),restitution(c.restitution){}
     void impulse(V j, V r={}) {
@@ -21,6 +22,7 @@ struct Ball {
             if(vn>=0) continue;
             contacts++;
             const double jn=-mass*(1+(vn<-.15 ? restitution:0))*vn;
+            if(vn<-.15) impact+=jn;
             const V r=n*(-radius);
             const V slip=v+cross(spin,r)-n*vn;
             const double jt=min(1./(1./mass+radius*radius*inv_inertia),.32*jn/max(1e-12,len(slip)));
@@ -54,6 +56,7 @@ struct Ball {
         if(approach<0) {
             V j=n*(-approach/(1./mass+1./point_mass));
             vel+=j/point_mass;
+            if(approach<-.15) impact+=len(j);
             impulse(j*(-1));
         }
         return true;

@@ -44,18 +44,11 @@ python3 -B -m unittest discover -s tasks
 
 The checks cover the source layout, the original solver snapshot and the evidence behind **105 Events and 41 candidate Schemas** in seven object libraries. Open [the bread records](tasks/bread/experience/README.md) to follow the evidence without installing a simulator.
 
-### Run four physics models at 60 Hz
+### Real-time physics and audio
 
-Use the [headless CPU example](String_World/Realtime/README.md) with a C++17
-compiler. One clock drives air, liquid, a rigid sphere and a deformable
-object. Measure the [timing and accuracy tradeoffs](String_World/Realtime/TIMING.md)
-on your machine before using a preset. The high-resolution research demos
-keep their original solvers and time steps.
-
-```sh
-export SW_OUT="$HOME/string-runs"
-python3 -B String_World/Realtime/benchmark.py --seconds 10 --mode matrix
-```
+On one CPU thread, our benchmark simulates gases, liquids, rigid bodies, elastic solids and soft bodies together in real time at 60 Hz, with 48 kHz impact audio.
+The [real-time presets and benchmarks](String_World/Realtime/) detail the trade-offs in resolution, contact accuracy and sound quality.
+The reference demos use more complex simulations and offline rendering, so they do not run in real time.
 
 ### Replay a paper box
 

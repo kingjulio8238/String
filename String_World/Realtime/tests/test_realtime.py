@@ -109,17 +109,50 @@ class Integration(unittest.TestCase):
         self.assertLessEqual(row["p99_ms"], row["max_ms"])
         self.assertEqual(quantile(list(range(1, 101)), .99), 99)
 
+    def test_impact_audio(self):
+        with World(modes=("rigid", "audio")) as w:
+            self.assertEqual(set(w.state()).intersection({"solid_x", "soft_x"}), set())
+            first = None
+            for i in range(w.hz):
+                state = w.step()
+                block = w.audio()
+                self.assertTrue(block.readonly)
+                self.assertEqual(len(block), 800)
+                self.assertEqual(state["audio_samples"], (i+1)*800)
+                if first is None and state["audio_rms"] > 1e-6:
+                    first = i
+                    self.assertGreater(state["wall_contacts"], 0)
+                self.assertAlmostEqual(sum(x*x for x in block)/len(block), state["audio_rms"]**2)
+            self.assertTrue(18 <= first <= 26)
+            self.assertEqual(state["audio_samples"], 48000)
+            self.assertTrue(0 < state["audio_peak"] <= 1)
+        with World(modes=("rigid",)) as w, self.assertRaises(ValueError):
+            w.audio()
+
+    def test_separate_elastic_solid(self):
+        with World(modes=("soft", "solid")) as w:
+            rest = w.field("solid_position")
+            self.assertEqual(len(rest), 108)
+            self.assertEqual(len(w.field("soft_position")), 169)
+            for _ in range(30):
+                state = w.step()
+            self.assertNotEqual(rest, w.field("solid_position"))
+            self.assertTrue(.9 < state["solid_min_volume_ratio"] <= 1.)
+            self.assertLess(state["solid_pin_error_m"], 1e-12)
+            self.assertGreater(state["solid_peak_strain"], 0.)
+
     def test_reject_invalid_inputs(self):
         for section, field, bad in [
             ("liquid", "scale", 8), ("liquid", "hz", 60), ("soft", "nodes", 0),
             ("soft", "geometry", "surface"), ("gas", "grid", 3.2),
-            ("gas", "hz", 59), ("rigid", "mass_kg", math.nan)
+            ("gas", "hz", 59), ("solid", "nodes", 2), ("audio", "modes", 9),
+            ("audio", "sample_rate_hz", 48001), ("rigid", "mass_kg", math.nan)
         ]:
             cfg = preset()
             cfg[section][field] = bad
             with self.assertRaises(ValueError):
                 checked(cfg, MODES)
-        for modes in ((), ("wrong",), ("gas", "gas")):
+        for modes in ((), ("wrong",), ("audio",), ("gas", "gas")):
             with self.assertRaises(ValueError):
                 checked(preset(), modes)
         with self.assertRaises(ValueError):

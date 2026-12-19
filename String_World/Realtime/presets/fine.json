@@ -26,5 +26,16 @@
     "stretch_compliance_m_N": 2e-05,
     "bend_compliance_m_N": 0.04,
     "damping_s_inv": 0.9
+  },
+  "solid": {
+    "hz": 480,
+    "nodes": 7,
+    "iterations": 8
+  },
+  "audio": {
+    "sample_rate_hz": 48000,
+    "modes": 8,
+    "fundamental_hz": 185.0,
+    "decay_s": 0.12
   }
 }

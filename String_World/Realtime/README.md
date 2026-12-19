@@ -1,13 +1,16 @@
-# Headless real-time physics
+# Real-time physics and audio
 
-Use [balanced.json](presets/balanced.json) for a 60 Hz controller. One CPU
-thread advances a 3D air field, free-surface liquid, a spinning rigid sphere
-and a deformable object in one clocked scene. Each call advances 1/60 s.
-The inputs can change after every call. The solver reads no motion files.
+Start with [balanced.json](presets/balanced.json). On one CPU thread the
+[benchmark](TIMING.md) sustained 60 Hz for 30 seconds with **0 of 1,800
+deadlines missed**. Each step advances a 3D air field, a free-surface
+liquid, a spinning rigid sphere, cloth and a separate elastic solid. Contact
+impulses drive 800 samples of mono sound per step at 48 kHz. Inputs can
+change after every step. No motion files, audio recordings or rendered
+frames enter the calculation.
 
-This is an opt-in reduced model. The [historical solvers](../ARCHITECTURE.md)
-keep their own discretizations and parameters. A successful timing run here
-says nothing about the speed of a full-resolution production scene.
+These reduced models trade detail for speed. They do not model phase changes.
+The [research demos](../ARCHITECTURE.md) use their own solvers, resolutions
+and rendering pipelines. Benchmark the intended scene before deploying it.
 
 ## Run from the repository root
 
@@ -25,8 +28,11 @@ python3 -B String_World/Realtime/benchmark.py --tune --out "$SW_OUT/Realtime/tun
 python3 -B -m unittest discover -s String_World/Realtime/tests -v
 ```
 
-- `--mode all` is the default. `matrix` measures each subsystem alone and then
-  all four together. `--geometry rope` and `--geometry solid` replace the cloth.
+- `--mode all` runs all six components by default. `matrix` also times the
+  individual components (audio includes its rigid source) and `four`, the
+  original air, liquid, sphere and cloth combination.
+- `--geometry rope` or `--geometry solid` replaces the cloth. The independent
+  elastic block remains active in `all` in either case.
 - `--pace` schedules each control tick against a monotonic clock. The reported
   latency includes wakeup delay. Every tick still runs. No catch-up by skipping
   steps, resampling or replay is allowed.
@@ -56,10 +62,16 @@ python3 -B -m unittest discover -s String_World/Realtime/tests -v
 | Deformable rate, Hz / XPBD iterations | 480 / 6 | 480 / 10 | 480 / 10 |
 | Cloth nodes | 9 × 9 | 13 × 13 | 15 × 15 |
 | Filament nodes | 36 | 52 | 60 |
-| Tetrahedral block nodes | 3 × 5 × 5 | 3 × 7 × 7 | 3 × 8 × 8 |
+| Optional block replacing cloth, nodes | 3 × 5 × 5 | 3 × 7 × 7 | 3 × 8 × 8 |
+| Independent elastic block, nodes | 3 × 5 × 5 | 3 × 6 × 6 | 3 × 7 × 7 |
+| Elastic block rate, Hz / XPBD iterations | 240 / 6 | 480 / 8 | 480 / 8 |
+| Mono sample rate, Hz / resonators | 48,000 / 8 | 48,000 / 8 | 48,000 / 8 |
+| First mode, Hz / decay time, s | 185 / 0.12 | 185 / 0.12 | 185 / 0.12 |
 
 For the balanced scene the 16.67 ms control interval contains one air update,
-32 liquid updates, eight rigid updates and eight soft updates. The fastest rate
+32 liquid updates, eight steps each for the sphere, cloth and block, and
+one audio block. The sample rate must divide into whole control blocks.
+The fastest physics rate
 must be divisible by all the others. Each rate must be divisible by the
 control rate. To get 30 Hz feedback with the same integrators change only the
 top-level `hz` to 30. This doubles work per call and leaves the work per
@@ -105,8 +117,24 @@ The returned dictionary gives centre positions, ball velocity, angular
 velocity, orientation, contact counts and stability checks. Contact counts
 are solver samples, not unique impacts. `field` copies selected arrays on
 demand. Available names are `gas_velocity` (cell centres, X fastest),
-`water_position`, `water_velocity`, `soft_position` and `soft_velocity`.
+`water_position`, `water_velocity`, `soft_position`, `soft_velocity`,
+`solid_position` and `solid_velocity`.
 Use `World(cfg, modes=("gas", "soft"))` to enable only those two modes.
+
+To keep the audio, copy the read-only float32 view before the next step.
+The following example captures the first second from the default scene.
+Use `World(modes=("rigid", "audio"))` to hear the sphere in isolation.
+
+```python
+from String_World.Realtime import World
+
+with World() as world:
+    blocks = []
+    for _ in range(world.hz):
+        world.step()
+        blocks.append(world.audio().tolist())
+    assert sum(map(len, blocks)) == world.sample_rate
+```
 
 ## What is coupled
 
@@ -116,6 +144,8 @@ Use `World(cfg, modes=("gas", "soft"))` to enable only those two modes.
 | [Liquid](src/liquid.hpp) | 3D weakly compressible SPH, symmetric pressure and velocity diffusion, confining walls | A finite column spreads under gravity. Sphere contact exchanges impulses in both directions. No surface tension, wetting or measured viscosity. |
 | [Rigid](src/rigid.hpp) | Translation, spin, quaternion integration, wall restitution and Coulomb friction | One sphere. There is no articulated robot in this fixture. |
 | [Soft](src/soft.hpp) | XPBD stretch, shear and distance-based bending, optional signed tetrahedron volumes | Sphere contact acts both ways. There is no self-collision, knot locking or material calibration. |
+| [Elastic solid](src/soft.hpp) | Independently integrated tetrahedra with signed volume constraints, gravity and air drag | Shares compliance and damping settings with the cloth. The block has its own support, mesh and solver budget. |
+| [Audio](src/audio.hpp) | Rigid impact impulses excite damped resonators whose state persists across ticks | Mono synthesis. No room reflections, measured timbre, wave propagation or device playback. |
 
 The cloth and liquid exchange no direct forces. The common sphere links their
 responses. Tank walls apply only to liquid. Gas and liquid have separate

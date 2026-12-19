@@ -13,9 +13,9 @@ import subprocess
 import time
 
 if __package__:
-    from .realtime import GEOMETRIES, MODES, World, outside, preset, source_id
+    from .realtime import GEOMETRIES, MECHANICS, MODES, World, outside, preset, source_id
 else:
-    from realtime import GEOMETRIES, MODES, World, outside, preset, source_id
+    from realtime import GEOMETRIES, MECHANICS, MODES, World, outside, preset, source_id
 
 
 def quantile(times, fraction):
@@ -48,11 +48,14 @@ def time_run(config, modes, seconds, paced=False):
         wall = time.perf_counter()-start
         if abs(final["time_s"]-ticks*budget) > 1e-8:
             raise RuntimeError("Broken simulation clock")
-        if final.get("min_volume_ratio", 1) <= 0:
+        if "audio" in modes and final["audio_samples"] != ticks * (world.sample_rate // hz):
+            raise RuntimeError("Dropped audio samples")
+        if min(final.get("min_volume_ratio", 1), final.get("solid_min_volume_ratio", 1)) <= 0:
             raise RuntimeError("Inverted element. Increase soft iterations or frequency")
-        if final.get("pin_error_m", 0) > 1e-10:
+        if max(final.get("pin_error_m", 0), final.get("solid_pin_error_m", 0)) > 1e-10:
             raise RuntimeError("Pin moved away from its constraint")
-        if final.get("peak_strain", 0) > .25 or final.get("peak_compression", 0) > .35:
+        if (max(final.get("peak_strain", 0), final.get("solid_peak_strain", 0)) > .25
+                or final.get("peak_compression", 0) > .35):
             raise RuntimeError("Large strain or compression in this test case. Retune")
     rtf = final["time_s"]/wall
     compute_rtf = final["time_s"]/sum(latencies)
@@ -85,8 +88,8 @@ def describe_host():
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--preset", default="balanced", help="fast, balanced, fine or a JSON path")
-    p.add_argument("--mode", choices=("all", "matrix", *MODES), default="all",
-                   help="matrix measures each mode and then all four together")
+    p.add_argument("--mode", choices=("all", "four", "matrix", *MODES), default="all",
+                   help="matrix measures each mode, the four original modes and the full six-mode scene")
     p.add_argument("--geometry", choices=GEOMETRIES, help="override the soft geometry")
     p.add_argument("--seconds", default=10., type=float, help="simulated duration per run")
     p.add_argument("--repeat", default=3, type=int)
@@ -101,7 +104,7 @@ def main(argv=None):
     if args.tune and (args.preset != "balanced" or args.mode != "all" or args.seconds < 2):
         p.error("Use --tune with all modes, stock presets and at least 2 seconds")
     opts = ("fine", "balanced", "fast") if args.tune else (args.preset,)
-    modes = (*MODES, "all") if args.mode == "matrix" else (args.mode,)
+    modes = (*MODES, "four", "all") if args.mode == "matrix" else (args.mode,)
     result = dict(host=describe_host(), paced=args.pace, measurements=[])
     failed = False
     print("preset      modes     median RTF   compute RTF   worst p99 ms    max ms    over budget")
@@ -110,7 +113,7 @@ def main(argv=None):
         if args.geometry:
             cfg["soft"]["geometry"] = args.geometry
         for label in modes:
-            enabled = MODES if label == "all" else (label,)
+            enabled = {"all": MODES, "four": MECHANICS, "audio": ("rigid", "audio")}.get(label, (label,))
             runs = [time_run(cfg, enabled, args.seconds, args.pace) for _ in range(args.repeat)]
             rtf = statistics.median(row["rtf"] for row in runs)
             speed = statistics.median(row["compute_rtf"] for row in runs)

@@ -29,11 +29,12 @@ inline double norm2(V a) { return dot(a,a); }
 inline double len(V a) { return std::sqrt(norm2(a)); }
 inline bool valid(V a) { return std::isfinite(norm2(a)); }
 constexpr V gravity{0,0,-9.81};
-enum Mode { GAS=1, LIQUID=2, RIGID=4, SOFT=8 };
+enum Mode { GAS=1, LIQUID=2, RIGID=4, SOFT=8, SOLID=16, AUDIO=32 };
 struct Config {
     int mask, hz, air_hz, soft_hz, rigid_hz, water_hz;
     int grid, poisson, water_scale, sheet_n, iterations, geometry;
-    double sound, viscosity, compliance, bend, damping, radius, mass, restitution;
+    int solid_hz, solid_n, solid_iterations, sample_rate, audio_modes;
+    double sound, viscosity, compliance, bend, damping, radius, mass, restitution, fundamental, decay;
 };
 struct Controls {
     double wind, tank_accel;

@@ -49,17 +49,19 @@ public:
     vector<V> x,v;
     double mass;
     int contacts=0;
-    explicit Soft(const Config& c):compliance(c.compliance),bend(c.bend),damping(c.damping) {
+    explicit Soft(const Config& c,bool block=false):compliance(c.compliance),bend(c.bend),damping(c.damping) {
         // 0 cloth, 1 filament, 2 tetrahedral solid.
-        const int n=c.geometry==2 ? (c.sheet_n+1)/2 : c.sheet_n;
-        nx=c.geometry==2 ? max(3,n/3) : 1;
-        ny=c.geometry==1 ? 1 : n;
-        nz=c.geometry==1 ? 4*n : n;
-        mass=(c.geometry==2?.65:c.geometry==1?.024:.105)/(nx*ny*nz);
-        area=(c.geometry==1?.006:.24)/(nx*ny*nz);
+        const int geometry=block ? 2 : c.geometry;
+        const int n=block ? c.solid_n : geometry==2 ? (c.sheet_n+1)/2 : c.sheet_n;
+        nx=geometry==2 ? max(3,n/3) : 1;
+        ny=geometry==1 ? 1 : n;
+        nz=geometry==1 ? 4*n : n;
+        mass=(geometry==2?.65:geometry==1?.024:.105)/(nx*ny*nz);
+        area=(geometry==1?.006:.24)/(nx*ny*nz);
         for(int k=0;k<nz;k++) for(int j=0;j<ny;j++) for(int i=0;i<nx;i++) {
             x.push_back({.674+.12*(double(i)/max(1,nx-1)-(nx>1?.5:0)),
                          ny>1?.26+.48*j/(ny-1):.5,.92-.51*k/(nz-1)});
+            if(block) x.back()={.26+.12*i/(nx-1),.71+.21*j/(ny-1),.84-.24*k/(nz-1)};
             inv.push_back(k==0?0:1./mass);
         }
         home=old=x;
@@ -116,7 +118,10 @@ public:
             }
             project(dt);
         }
-        if(ball) ball->v+=reaction/dt;
+        if(ball) {
+            ball->v+=reaction/dt;
+            ball->impact+=ball->mass*len(reaction)/dt;
+        }
         for(int i=0;i<int(x.size());i++) {
             v[i]=(x[i]-old[i])/dt;
             if(!inv[i]) continue;
