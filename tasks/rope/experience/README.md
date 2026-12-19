@@ -1,8 +1,6 @@
-# rope: Events and physical experience
+# Rope manipulation and physical interaction records
 
-27 selected Events; 6 candidate Schemas. Counts follow distinct evidence and practical use, not a quota.
-
-Open [the interactive view](index.html) locally for all channel plots. JSON is the unchanged machine-readable record. Historical observations and unverified transfer limits remain explicit.
+The [interactive view](index.html) presents 27 selected Events and six candidate Schemas. Open the page locally to inspect the channels. English descriptions summarize the observations and their limits. The linked JSON files preserve the original language, values and identifiers.
 
 ## Candidate experience
 
@@ -29,182 +27,182 @@ Evidence:
   - [right_robot__force_z_N](events/event_31afb33aeb57318b1e12d3a205612c568a3733f16cd1070861b001a4c25fef16.json): samples 0–19, last = 1.5155382867380807.
   - [max_centerline_speed_m_s](events/event_31afb33aeb57318b1e12d3a205612c568a3733f16cd1070861b001a4c25fef16.json): samples 1–19, max = 0.06918757354435526.
 
-### 总接触恢复不等于原材料区域恢复夹持
+### Check which material region the hand holds after contact returns
 
 `schema_contact_identity` · candidate experience
 
 [This Schema JSON](schemas/schema_contact_identity.json)
 
-手的总接触数或总载荷持续存在、甚至在中断后恢复时，原先接触的材料区域仍可能已经失去接触；恢复的是其他绳段接触，不能据此宣告原抓持恢复。
+A hand can sustain or regain aggregate contact or load while losing the original patch. Contact with another rope segment can account for the apparent recovery.
 
-**Use:** 当任务要求保持或重新取得指定材料区域时，先核对该区域与承载手部位，再判断抓持是否保留；总接触恢复仅触发进一步核验。若任务允许材料穿过手或有意换抓，区域更替不自动算失败。
+**Use:** When a task needs a specific region, check that region and the supporting part of the hand before treating the grasp as retained. A recovery in aggregate contact warrants inspection. Allow a change of region when the task calls for feeding the rope or deliberately changing grips.
 
-**Limits:** 材料区域接触不能单独证明防滑夹持、穿环成功或结拓扑；这些判断还需要相对几何与任务指标。
+**Limits:** Contact at a material region alone cannot establish a slip-free grip, successful threading or knot topology. Inspect relative geometry and task measures too.
 
-**Observed scope:** 同一Rope的第二次斜向推进0—55和少旋转送绳0—127样本；只验证聚合接触与材料区域接触可以给出不同结论。
+**Observed scope:** The second oblique advance, samples 0–55, and the low-rotation feed, samples 0–127, on the same rope show that aggregate and regional contact can disagree.
 
 Evidence:
 
-- support: 第二次斜向推进中，右手总接触在样本24归零、34恢复为8；末样本总接触为3，但原区域001接触为0，新区域044接触为1。该运行存在关节限位超出，限制其动作效果解释。
+- support: In the second oblique advance, right-hand contacts fall to zero at sample 24 and recover to eight at 34. At the end the total is three. Original region 001 has zero contacts and new region 044 has one. A joint-limit violation restricts interpretation of this movement.
   - [right_robot__count](events/event_766859f991c019ce989a8605881bd38e43cb424adb3655ff929bbf1c8a30f5d1.json): samples 24–24, first = 0.
   - [right_robot__count](events/event_766859f991c019ce989a8605881bd38e43cb424adb3655ff929bbf1c8a30f5d1.json): samples 34–34, first = 8.
   - [right_robot__count](events/event_766859f991c019ce989a8605881bd38e43cb424adb3655ff929bbf1c8a30f5d1.json): samples 0–55, last = 3.
   - [right_robot__on__rope_geom_001__count](events/event_766859f991c019ce989a8605881bd38e43cb424adb3655ff929bbf1c8a30f5d1.json): samples 0–55, last = 0.
   - [right_robot__on__rope_geom_044__count](events/event_766859f991c019ce989a8605881bd38e43cb424adb3655ff929bbf1c8a30f5d1.json): samples 0–55, last = 1.
-- support: 少旋转送绳分支中，左手总接触全窗至少10，末端总法向载荷仍较大，但区域012末端接触归零，区域011末端有2个接触。此处不把材料区域更替解释为已测得的表面滑移。
+- support: In the low-rotation feed, the left hand keeps at least ten contacts and ends with substantial total normal load. Region 012 ends with zero contacts while region 011 has two. This change of material identity does not measure surface slip.
   - [left_robot__count](events/event_c02824277e946b0d4f9e04f46c3cadf48b9bd91c536e7894974855fb05dc15d7.json): samples 0–127, min = 10.
   - [left_robot__normal_N](events/event_c02824277e946b0d4f9e04f46c3cadf48b9bd91c536e7894974855fb05dc15d7.json): samples 0–127, last = 31.305223867970334.
   - [left_robot__on__rope_geom_012__count](events/event_c02824277e946b0d4f9e04f46c3cadf48b9bd91c536e7894974855fb05dc15d7.json): samples 0–127, last = 0.
   - [left_robot__on__rope_geom_011__count](events/event_c02824277e946b0d4f9e04f46c3cadf48b9bd91c536e7894974855fb05dc15d7.json): samples 0–127, last = 2.
 
-### 先完成支撑转移，再撤去操作手
+### Transfer support before withdrawing the manipulating hand
 
 `schema_environment_support_handoff` · candidate experience
 
 [This Schema JSON](schemas/schema_environment_support_handoff.json)
 
-桌面已有接触仍可能在配合下降中丢失手部抓持；本例改用更充分的放置并消除非抓握手指干涉，随后实现逐步撤手、最终双手零接触的支撑交接。证据支持这个可行组合过程，不隔离下降距离的单独效果，也不证明该顺序是必要条件。
+The hand can lose its grip during descent even after the rope touches the table. A fuller placement and removal of interference from a free finger allowed staged withdrawal ending with neither hand in contact. This combination worked here. The trials do not isolate descent distance or establish that this sequence is necessary.
 
-**Use:** 放置/释放受阻时，先考虑调整物体落到支撑面的方式，核对载荷确实转移及空闲手指有退出空间，再分步释放并检查释放后的状态。
+**Use:** When placement or release stalls, adjust how the object meets its support. Check the load transfer and the exit path for free fingers, then release in steps and inspect the resulting state.
 
-**Limits:** 桌面接触数、某一帧的向上力或手部失触都不足以证明任务完成；仍需核对形状、位置及释放后的持续性。
+**Limits:** Table contact counts, a single upward force sample or loss of hand contact cannot establish completion. Check shape, position and persistence after release.
 
-**Observed scope:** 同一Rope、同一起点的三种3s下降方案，及碰撞修正支之后的已保存解钩、右手退出、左手释放和最终退出链。没有把失败分支末态接到成功分支。
+**Observed scope:** Three 3 s descents from the same rope state, followed on the collision-corrected branch by the saved unhook, right withdrawal, left release and final retreat. Failed endpoints remain on their own branches.
 
 Evidence:
 
-- support: 较浅左手下降/跟随俯仰方案在样本81左手失触；此时并非完全没有桌面接触。
+- support: With shallower left descent and pitch following, the left hand loses contact at sample 81 while some table contact remains.
   - [left_robot__count](events/event_a16bd5f2691a946612b5cc81eb86aa461864a665f4b9b80f23a0f376f99d08e5.json): samples 81–81, first = 0.
   - [table__count](events/event_a16bd5f2691a946612b5cc81eb86aa461864a665f4b9b80f23a0f376f99d08e5.json): samples 0–119, min = 3.
-- boundary: 更深的配合下降保持双手接触、桌面末值向上力约10.85N，但小指擦桌73个积分步，不能称全约束成功。
+- boundary: The deeper coordinated descent preserves both hand contacts and ends at about 10.85 N upward table force. The little finger brushes the table for 73 integration steps, violating the collision criterion.
   - [left_robot__count](events/event_d589ce939e062bcf52ea19156cb05a0f7a1e70b7c148322fa9c90765cc0467ca.json): samples 0–119, min = 2.
   - [table__force_z_N](events/event_d589ce939e062bcf52ea19156cb05a0f7a1e70b7c148322fa9c90765cc0467ca.json): samples 0–119, last = 10.853637449821978.
-- support: 仅针对非抓握小指作控制修正后，双手接触持续且禁止碰撞计数为0；桌面向上力增大、右手垂直承托减小。
+- support: After correcting only the free little finger, both hands stay in contact and the prohibited collision count is zero. Upward table force increases as right-hand vertical support decreases.
   - [left_robot__count](events/event_09ef767b75792227a0a97849d9b2e5dc3ed91dfbbf362cd35928e56d2101244f.json): samples 0–119, min = 2.
   - [table__force_z_N](events/event_09ef767b75792227a0a97849d9b2e5dc3ed91dfbbf362cd35928e56d2101244f.json): samples 0–119, first = 5.296810991372054.
   - [table__force_z_N](events/event_09ef767b75792227a0a97849d9b2e5dc3ed91dfbbf362cd35928e56d2101244f.json): samples 0–119, last = 10.851496679527813.
   - [right_robot__force_z_N](events/event_09ef767b75792227a0a97849d9b2e5dc3ed91dfbbf362cd35928e56d2101244f.json): samples 0–119, first = 4.234146940283234.
   - [right_robot__force_z_N](events/event_09ef767b75792227a0a97849d9b2e5dc3ed91dfbbf362cd35928e56d2101244f.json): samples 0–119, last = 1.1313938984071616.
-- support: 经后续解钩段再退出，右手在样本40首次零接触，之后于样本56–57及65短暂重接触；样本66–105均为零接触。左手仍接触但垂直作用向下，桌面向上力持续。
+- support: During withdrawal after unhooking, the right hand first reaches zero contacts at sample 40, briefly reconnects at 56–57 and 65, then stays clear over 66–105. The left hand still touches but acts downward. The table continues to exert upward force.
   - [right_robot__count](events/event_78c829f4d75e3d533ff45f5eff2960140cc0bfea60b08fcdf2c8df51f6e36c8c.json): samples 40–40, first = 0.
   - [right_robot__count](events/event_78c829f4d75e3d533ff45f5eff2960140cc0bfea60b08fcdf2c8df51f6e36c8c.json): samples 40–105, max = 2.
   - [right_robot__count](events/event_78c829f4d75e3d533ff45f5eff2960140cc0bfea60b08fcdf2c8df51f6e36c8c.json): samples 66–105, max = 0.
   - [left_robot__count](events/event_78c829f4d75e3d533ff45f5eff2960140cc0bfea60b08fcdf2c8df51f6e36c8c.json): samples 0–105, min = 2.
   - [left_robot__force_z_N](events/event_78c829f4d75e3d533ff45f5eff2960140cc0bfea60b08fcdf2c8df51f6e36c8c.json): samples 0–105, max = -1.58210838937705.
   - [table__force_z_N](events/event_78c829f4d75e3d533ff45f5eff2960140cc0bfea60b08fcdf2c8df51f6e36c8c.json): samples 0–105, min = 9.07782016297287.
-- boundary: 后续左手释放之后，4.7s退出窗的全部保存点中双手都无接触，桌面仍有向上力；不证明拉紧绳结的承载能力。
+- boundary: After left release, neither hand touches the rope at any saved sample of the 4.7 s retreat. Upward table force persists. A tightened knot’s load capacity remains untested.
   - [left_robot__count](events/event_69d33d5640ce116345052c5710b3237fbd75ac8de3f29f17f01cd0649623be3b.json): samples 0–187, max = 0.
   - [right_robot__count](events/event_69d33d5640ce116345052c5710b3237fbd75ac8de3f29f17f01cd0649623be3b.json): samples 0–187, max = 0.
   - [table__force_z_N](events/event_69d33d5640ce116345052c5710b3237fbd75ac8de3f29f17f01cd0649623be3b.json): samples 0–187, min = 10.353091299387055.
 
-### 搬运方向和行程须在当前接触状态下验证
+### Check direction and travel against the current contact state
 
 `schema_feed_strategy_boundary` · candidate experience
 
 [This Schema JSON](schemas/schema_feed_strategy_boundary.json)
 
-同一初态的不同搬运或送绳方案可得到接触中断与保持两种结果；小幅方案保留接触，也不能推出沿同方向走得更远仍会保留。应比较完整动作方案，不把一次通过的方向、角度或行程当成通用处方。
+Different transport or feeding plans from one start can preserve contact or interrupt it. A short successful motion does not establish retention farther along the same route. A tested direction, angle or distance applies to its own conditions.
 
-**Use:** 遇到搬运失持，优先从同一状态对比方向、姿态变化方式或准备接触的方案；找到可行小段后，再检查增加行程及后续保持，不直接放大原动作。
+**Use:** After grip loss, compare directions, orientation changes or contact preparation from the same state. Once a small move works, test longer travel and a subsequent hold before scaling it up.
 
-**Limits:** 现有对照有时长、姿态、手指限位控制等混杂；计划称“轴向”不等于实测全程沿局部切线，不能给出通用方向或最大行程。
+**Limits:** Duration, pose and finger-limit controls vary together. A nominal axial command need not follow the measured local tangent throughout. These runs provide no general direction or maximum distance.
 
-**Observed scope:** 同一Rope的两组检查点内分支比较：under75原推进与少旋转方案、斜向原推进与预加载方案。引用各自完整保存窗口，未计算未提供的共同子窗口统计；不同计划、时长及环境响应仍构成混杂。 新增同起点尾端重分配的静止、5cm轴向目标、5cm横移、转腕横移及15cm轴向目标。这里只支持各自保存窗的方案对比。
+**Observed scope:** Two within-checkpoint comparisons on the same rope cover the original under75 advance versus low rotation, and the original oblique advance versus preload. Each uses its full saved window. No common subwindow statistics were available. Plan, duration and environmental response vary. Additional tail redistribution trials from a shared start cover rest, a 5 cm axial target, 5 cm lateral travel, lateral travel with wrist rotation and a 15 cm axial target. The comparisons apply to their own saved windows.
 
 Evidence:
 
-- support: under75原推进分支中，右手样本62仍有5个接触，样本63归零，绳体速度在样本66出现峰值；仅记录样本顺序，不推断失去接触造成速度峰值。
+- support: In the original under75 advance, the right hand has five contacts at sample 62 and none at 63. Rope speed peaks at sample 66. Temporal order alone cannot identify the cause of the peak.
   - [right_robot__count](events/event_b138fc1663a5ee341a58cdadb03991d3b33312c124258b95bdf657b87267cbc0.json): samples 62–62, first = 5.
   - [right_robot__count](events/event_b138fc1663a5ee341a58cdadb03991d3b33312c124258b95bdf657b87267cbc0.json): samples 63–63, first = 0.
   - [max_centerline_speed_m_s](events/event_b138fc1663a5ee341a58cdadb03991d3b33312c124258b95bdf657b87267cbc0.json): samples 66–66, first = 1.0633911110864083.
-- support: 同检查点的少旋转方案在更长窗口内右手接触数至少6，绳体有效速度样本峰值较低；时长和计划均改变，不能隔离旋转因素。
+- support: The low-rotation variant from the same checkpoint keeps at least six right-hand contacts through a longer window and has a lower peak among valid rope speeds. Changes in duration and plan prevent isolation of rotation.
   - [right_robot__count](events/event_c02824277e946b0d4f9e04f46c3cadf48b9bd91c536e7894974855fb05dc15d7.json): samples 0–127, min = 6.
   - [max_centerline_speed_m_s](events/event_c02824277e946b0d4f9e04f46c3cadf48b9bd91c536e7894974855fb05dc15d7.json): samples 57–57, first = 0.11689462054882632.
-- support: 斜向原推进分支右手出现接触中断和再接触，末样本接触为零；匹配保持分支未出现同样中断，见 schema_hold_requires_state_validation 的 hold_oblique。
+- support: In the original oblique advance, the right hand loses contact, reconnects and ends with zero contacts. The matched hold lacks that interruption. See hold_oblique in schema_hold_requires_state_validation.
   - [right_robot__count](events/event_85725d60ed0e62282e6e30f6502699c68a3f81dba123c72b5259cc72c4a450be.json): samples 15–15, first = 0.
   - [right_robot__count](events/event_85725d60ed0e62282e6e30f6502699c68a3f81dba123c72b5259cc72c4a450be.json): samples 16–16, first = 1.
   - [right_robot__count](events/event_85725d60ed0e62282e6e30f6502699c68a3f81dba123c72b5259cc72c4a450be.json): samples 0–55, last = 0.
-- support: 同检查点的预加载送绳方案右手接触数全窗至少2，末端法向载荷增大；其计划和窗口长度不同，尚不能认定预加载是差异的唯一原因。
+- support: The preloaded feed from the same checkpoint keeps at least two right-hand contacts throughout and ends with higher normal load. Changes to the plan and duration leave the effect of preload uncertain.
   - [right_robot__count](events/event_7bd3c7a29ed835115690cb9240622518a1e04d4e8524b9563e0014babc327d11.json): samples 0–75, min = 2.
   - [right_robot__normal_N](events/event_7bd3c7a29ed835115690cb9240622518a1e04d4e8524b9563e0014babc327d11.json): samples 0–75, delta = 8.157956575987146.
-- support: 同起点静止1.6s，左手接触全窗保持。
+- support: At rest for 1.6 s from the same start, the left hand remains in contact.
   - [left_robot__count](events/event_f70c654ee52313f9f40bae5b4b3e406dbab465fc0eb9a4b76c1d52000c7b4445.json): samples 0–63, min = 8.
-- support: 名义5cm轴向目标与横移使用相同起点和时长；本支左右手接触全窗保持。
+- support: The nominal 5 cm axial target shares the start and duration of the lateral move. Both hands remain in contact throughout this branch.
   - [left_robot__count](events/event_789c3e0670b2d29122422f4cdc4bf7ee8dc998729e2a10e94847b42dcd9c9dfe.json): samples 0–63, min = 6.
-- support: 名义5cm世界-X横移在样本33左手失触；右手存在0.001864rad关节超限，限制单因素解释。
+- support: Moving 5 cm along world X loses left-hand contact at sample 33. A 0.001864 rad right-hand joint-limit violation complicates the comparison.
   - [left_robot__count](events/event_7237903a6128608f2754605b1346064fec525ae740f56212dd7982b627359dfd.json): samples 33–33, first = 0.
-- support: 增加转腕、右手限位裕度并改变时长后，横移仍在样本53失去左手接触；本支无记录的关节超限。
+- support: With wrist rotation, greater right-hand limit margin and a different duration, the lateral move still loses left-hand contact at sample 53. This run records no joint-limit violation.
   - [left_robot__count](events/event_ee2465a8e3d6296bf5000074f2adb57b1472d0986b883699b66cdf3bb3d5f40b.json): samples 53–53, first = 0.
-- boundary: 名义15cm轴向目标在样本116失去左手接触；比小幅方案更长，时序和右手限位控制也不同，不能据此拟合安全距离。
+- boundary: The nominal 15 cm axial target loses left-hand contact at sample 116. The longer travel, timing and right-hand limit control differ from the short move. These trials cannot establish a safe distance.
   - [left_robot__count](events/event_40312027b2e27acd096f229262c805320fac3acd94d994f3476406768ae41c56.json): samples 116–116, first = 0.
 
-### 保持指令不能替代承托稳定性验证
+### Verify support during a commanded hold
 
 `schema_hold_requires_state_validation` · candidate experience
 
 [This Schema JSON](schemas/schema_hold_requires_state_validation.json)
 
-保持控制目标期间，已有承托接触仍可能衰减或消失，并伴随绳体明显运动；另一些初始接触状态在保持窗口内维持接触且运动较小。因此，保持指令本身不能作为承托稳定的判据。
+With targets fixed, supporting contacts can weaken or disappear as the rope moves considerably. Other initial contacts persist with little motion during the hold. The command alone cannot establish stable support.
 
-**Use:** 在开始交接或继续送绳前，增加保持观察段，以材料区域接触是否持续及绳体运动是否收敛决定是否继续，而不是仅检查控制目标保持不变。
+**Use:** Before a handoff or further feeding, add a hold interval. Check that the intended material region stays in contact and rope motion settles before continuing.
 
-**Limits:** 短窗口只能排查已出现的失稳；不能证明长期稳定，也不能由这些分支差异确定某个手指调整的独立效果。
+**Limits:** A short window can reveal instability that has already appeared. It cannot establish long-term stability or isolate the contribution of a single finger adjustment.
 
-**Observed scope:** 同一Rope的四个保持分支，分别覆盖各Event的完整所给窗口；初始状态和接触布局不同，控制器也并非全部相同，没有独立物体重复。
+**Observed scope:** Four hold branches on the same rope use the full available window of each Event. Initial states, contact layouts and some controllers differ. There are no independent object replicates.
 
 Evidence:
 
-- support: 参考抬升后的保持分支中，左手对材料区域051的接触在样本74归零，窗口末左手仍有其他接触；绳体有限差分速度出现较大峰值。
+- support: In the hold after the reference lift, left-hand contact with material region 051 falls to zero at sample 74. Other left-hand contacts remain at the end. Rope speed estimated by finite differences has a large peak.
   - [left_robot__on__rope_geom_051__count](events/event_3bb918c851a8440003a09d80388952f0c92e4e8247378fbb046737a2594cded9.json): samples 74–74, first = 0.
   - [left_robot__count](events/event_3bb918c851a8440003a09d80388952f0c92e4e8247378fbb046737a2594cded9.json): samples 0–91, last = 5.
   - [max_centerline_speed_m_s](events/event_3bb918c851a8440003a09d80388952f0c92e4e8247378fbb046737a2594cded9.json): samples 81–81, first = 1.9934667891562856.
-- boundary: 重新居中并抬升后的保持分支，左手接触数全窗至少10，垂直力首末差较小，绳体速度峰值较低；此分支与失稳分支的起始检查点不同，不能隔离重新居中的效果。
+- boundary: After recentering and lifting, the left hand keeps at least ten contacts, the initial and final vertical forces differ little and peak rope speed is lower. This hold starts at a different checkpoint from the unstable one, leaving the effect of recentering uncertain.
   - [left_robot__count](events/event_e81403d85d04e167b04a78e2cdce541ed514a0c461c9f7b0bfaafae7a9191853.json): samples 0–91, min = 10.
   - [left_robot__force_z_N](events/event_e81403d85d04e167b04a78e2cdce541ed514a0c461c9f7b0bfaafae7a9191853.json): samples 0–91, delta = -0.03712102325576083.
   - [max_centerline_speed_m_s](events/event_e81403d85d04e167b04a78e2cdce541ed514a0c461c9f7b0bfaafae7a9191853.json): samples 1–1, first = 0.02694956577774793.
-- support: 另一个保持分支中，右手初始法向载荷较大，但样本10接触归零，随后存在短暂再接触，窗口末再次为零。
+- support: In another hold the right hand starts with a large normal load, drops to zero contacts at sample 10, briefly reconnects and ends with none.
   - [right_robot__normal_N](events/event_a2e2c82f401fbff1d5e0304734293f5834da9e2d781781692d985d285acd5048.json): samples 0–67, first = 15.46592790470558.
   - [right_robot__count](events/event_a2e2c82f401fbff1d5e0304734293f5834da9e2d781781692d985d285acd5048.json): samples 10–10, first = 0.
   - [right_robot__count](events/event_a2e2c82f401fbff1d5e0304734293f5834da9e2d781781692d985d285acd5048.json): samples 36–36, first = 2.
   - [right_robot__count](events/event_a2e2c82f401fbff1d5e0304734293f5834da9e2d781781692d985d285acd5048.json): samples 0–67, last = 0.
-- boundary: 斜向状态的保持分支中，右手接触数全窗保持2，说明保持期间失去接触并非所有已观察状态的必然结果。
+- boundary: In the oblique hold, the right hand keeps two contacts throughout. The observed hold states therefore include examples with sustained contact.
   - [right_robot__count](events/event_6f249f3bac702b79ea47e14a3d3471b20ef6fd506902ce3764cba7e9de080d9a.json): samples 0–55, min = 2.
   - [right_robot__count](events/event_6f249f3bac702b79ea47e14a3d3471b20ef6fd506902ce3764cba7e9de080d9a.json): samples 0–55, max = 2.
 
-### 承托要看方向与接触布局，不只看挤压力
+### Check support direction and contact layout alongside compression
 
 `schema_vertical_support` · candidate experience
 
 [This Schema JSON](schemas/schema_vertical_support.json)
 
-挤压力大不等于有效向上承托；在已有承托随运动丢失的一个对照中，先调整下方接触布局的组合方案保留了原运动中的目标绳段接触。布局、载荷与准备时间的贡献尚未分离。
+A large compressive load can provide little upward support. In one comparison where support was lost during motion, rearranging the lower contacts before the same motion preserved contact with the target rope segment. Layout, load and preparation time changed together.
 
-**Use:** 需要判断某只手能否承担垂直支撑时，使用施加在绳体上的有符号垂直力，并结合其他手、桌面及绳体运动，避免因挤压载荷较大而提前撤去其他支撑。
+**Use:** To assess vertical support from a hand, check signed vertical force on the rope alongside the other hand, table and rope motion. Verify the transfer before removing other support.
 
-**Limits:** 单个垂直分量不足以判断完整力平衡、防滑能力或可承受的后续扰动。
+**Limits:** A single vertical component cannot establish full force balance, resistance to slip or the size of a disturbance the grasp can withstand.
 
-**Use:** 若目标材料区域在小幅搬运中失持，可考虑先重布置承托接触再重复原运动，同时检查各区域的有符号支撑分力与接触持续性。
+**Use:** If the target region loses contact during a small move, consider rearranging supporting contacts before repeating the motion. Check signed support and contact duration in each region.
 
-**Limits:** 不能只凭“更朝上”选姿态；本例同时改变预紧与准备时长，未确定通用接触角或力阈值。
+**Limits:** Orientation alone is insufficient to select a pose. Preload and preparation time also changed here, leaving the general contact angle and force thresholds undetermined.
 
-**Observed scope:** 同一Rope的预加载下降及最终左手释放窗口；两者接触布局和初始状态不同，不用于比较释放动作的独立效果。 新增同一检查点的原平移1.8s与重布置后平移/保持4.4s对照；控制器身份相同，均无记录的禁止碰撞或关节超限。
+**Observed scope:** The preloaded descent and final left release use the same rope with different initial states and contact layouts, which prevents isolation of release effects. An additional comparison from one checkpoint covers a 1.8 s translation and a 4.4 s rearrangement, translation and hold. Both use the same controller and record no forbidden collisions or joint-limit violations.
 
 Evidence:
 
-- support: 下降分支末样本，左手仍有8个接触及20.291094058575567 N法向载荷，但向上垂直力仅0.06853836445942951 N；全窗垂直力最小值为负。
+- support: The last descent sample has eight left-hand contacts and 20.291094058575567 N normal load but only 0.06853836445942951 N upward force. The minimum vertical force in this window is negative.
   - [left_robot__count](events/event_540722c6ff37c5c1f53fa265b0a269bef78669189e20b2a253fc7d09dfcbfcc8.json): samples 0–79, last = 8.
   - [left_robot__normal_N](events/event_540722c6ff37c5c1f53fa265b0a269bef78669189e20b2a253fc7d09dfcbfcc8.json): samples 0–79, last = 20.291094058575567.
   - [left_robot__force_z_N](events/event_540722c6ff37c5c1f53fa265b0a269bef78669189e20b2a253fc7d09dfcbfcc8.json): samples 0–79, last = 0.06853836445942951.
   - [left_robot__force_z_N](events/event_540722c6ff37c5c1f53fa265b0a269bef78669189e20b2a253fc7d09dfcbfcc8.json): samples 0–79, min = -0.2840382254872271.
-- support: 最终左手释放窗口开始时，左手法向载荷为正，却对绳体施加向下垂直力，桌面施加向上垂直力。
+- support: At the start of final left release the left hand has positive normal load while pushing the rope downward. The table pushes upward.
   - [left_robot__normal_N](events/event_b34f13ca1834998cac8e2c4105563a6119438871f9ff6223f18de3c4f7b24898.json): samples 0–55, first = 8.241411233504873.
   - [left_robot__force_z_N](events/event_b34f13ca1834998cac8e2c4105563a6119438871f9ff6223f18de3c4f7b24898.json): samples 0–55, first = -2.3910789707840348.
   - [table__force_z_N](events/event_b34f13ca1834998cac8e2c4105563a6119438871f9ff6223f18de3c4f7b24898.json): samples 0–55, first = 12.788952268946492.
-- support: 同起点原4cm平移中，材料51/52在样本29同时失触，左手整体仍有接触。
+- support: During the original 4 cm translation, regions 51 and 52 both lose contact at sample 29 while the left hand retains other contacts.
   - [left_robot__on__rope_geom_051__count](events/event_987c8ea1face74c47bad84c2e206d8ea9ab39dacef202bcb19a0bdc91d0080a0.json): samples 29–29, first = 0.
   - [left_robot__on__rope_geom_052__count](events/event_987c8ea1face74c47bad84c2e206d8ea9ab39dacef202bcb19a0bdc91d0080a0.json): samples 29–29, first = 0.
   - [left_robot__count](events/event_987c8ea1face74c47bad84c2e206d8ea9ab39dacef202bcb19a0bdc91d0080a0.json): samples 0–71, min = 2.
-- support: 先重布置下方手指，再执行原平移并保持；材料51/52全窗接触持续，52所受垂直分力全窗向上。准备时间及法向载荷也改变，不能隔离方向的单独作用。
+- support: After a change to the lower fingers, the original translation and subsequent hold retain regions 51 and 52 throughout. The vertical force on 52 stays upward. Preparation time and normal load also change, preventing attribution to direction alone.
   - [left_robot__on__rope_geom_051__count](events/event_62110d7507d12d54d09f46802f93a97fd40af5531577ba85c08d50382aceab03.json): samples 0–175, min = 4.
   - [left_robot__on__rope_geom_052__count](events/event_62110d7507d12d54d09f46802f93a97fd40af5531577ba85c08d50382aceab03.json): samples 0–175, min = 3.
   - [left_robot__on__rope_geom_052__force_z_N](events/event_62110d7507d12d54d09f46802f93a97fd40af5531577ba85c08d50382aceab03.json): samples 0–175, min = 0.12504094223152817.
@@ -259,7 +257,7 @@ Limitations:
 - Derived geometry speed is interval finite difference, not instantaneous speed.
 - Engineering servo model; no hardware validation. A single matched pair is not a repeatability study.
 
-### 静止命令下一个材料分支卸载
+### One material branch unloads during a commanded hold
 
 [event_3bb918c851a8440003a09d80388952f0c92e4e8247378fbb046737a2594cded9](events/event_3bb918c851a8440003a09d80388952f0c92e4e8247378fbb046737a2594cded9.json)
 
@@ -269,11 +267,11 @@ force_time_s: 56.463500000183885–58.73850000019475 s.
 
 state_time_s: 56.463750000183886–58.73875000019475 s.
 
-**Observed:** 左手整体仍有接触，但材料51和52的接触与载荷归零；右手始终未接触绳索。
+**Observed:** The left hand retains overall contact, but contacts and loads at regions 51 and 52 fall to zero. The right hand never touches the rope.
 
-**Why retain:** 区分整体有接触与所需材料支路被支撑，并检验右手接触是否是失效的必要条件。
+**Why retain:** Distinguish overall contact from support of the required material branch and test whether the failure requires right-hand contact.
 
-**Window selection:** 保留这次短测试从起始基线、内部变化到末段响应的完整有效保存窗；不把同一次失触过程的载荷、接触与运动变化再拆成多条。
+**Window selection:** Keep the entire valid window of this short test from baseline through the change and final response. Group load, contact and motion changes from the same loss of contact in one Event.
 
 Channels: `left_robot__center_x_m`, `left_robot__center_y_m`, `left_robot__center_z_m`, `left_robot__count`, `left_robot__force_z_N`, `left_robot__left_hand_left_index_elastomer__normal_N`, `left_robot__left_hand_left_middle_DP__normal_N`, `left_robot__left_hand_left_middle_elastomer__normal_N`, `left_robot__left_hand_left_thumb_DP__normal_N`, `left_robot__left_hand_left_thumb_MC__normal_N`, `left_robot__left_hand_left_thumb_elastomer__normal_N`, `left_robot__normal_N`, `left_robot__on__rope_geom_010__count`, `left_robot__on__rope_geom_010__normal_N`, `left_robot__on__rope_geom_011__count`, `left_robot__on__rope_geom_011__normal_N`, `left_robot__on__rope_geom_012__count`, `left_robot__on__rope_geom_012__normal_N`, `left_robot__on__rope_geom_014__count`, `left_robot__on__rope_geom_014__normal_N`, `left_robot__on__rope_geom_015__count`, `left_robot__on__rope_geom_015__normal_N`, `left_robot__on__rope_geom_051__count`, `left_robot__on__rope_geom_051__normal_N`, `left_robot__on__rope_geom_052__count`, `left_robot__on__rope_geom_052__normal_N`, `max_centerline_speed_m_s`, `node0_x_m`, `node0_y_m`, `node0_z_m`, `nodeLast_x_m`, `nodeLast_y_m`, `nodeLast_z_m`, `right_robot__center_x_m`, `right_robot__center_y_m`, `right_robot__center_z_m`, `right_robot__count`, `right_robot__force_z_N`, `right_robot__normal_N`, `system_actuator_W`, `system_kinetic_J`, `system_potential_J`, `table__center_x_m`, `table__center_y_m`, `table__center_z_m`, `table__count`, `table__force_z_N`, `table__normal_N`
 
@@ -313,7 +311,7 @@ Limitations:
 - These runs are researcher-selected after a complete registry and saved-trace audit; selection is not independent scientific blinding.
 - Node endpoint world positions are material centerline points, not a finite end-cap surface or clearance from loop.
 
-### 预紧后沿轴下降期间保持双手接触
+### Both hands retain contact during axial descent after preload
 
 [event_540722c6ff37c5c1f53fa265b0a269bef78669189e20b2a253fc7d09dfcbfcc8](events/event_540722c6ff37c5c1f53fa265b0a269bef78669189e20b2a253fc7d09dfcbfcc8.json)
 
@@ -323,11 +321,11 @@ force_time_s: 34.800000000080445–36.775000000089875 s.
 
 state_time_s: 34.800250000080446–36.775250000089876 s.
 
-**Observed:** 下降窗内左右手接触持续存在，左端高度下降。
+**Observed:** Both hands stay in contact as the left end descends.
 
-**Why retain:** 记录不同前序准备及路径下的局部保持；不是单变量成功证明。
+**Why retain:** Record local retention under a different preparation and path. Several variables changed.
 
-**Window selection:** 保留这次短测试从起始基线、内部变化到末段响应的完整有效保存窗；不把同一次失触过程的载荷、接触与运动变化再拆成多条。
+**Window selection:** Keep the entire valid window of this short test from baseline through the change and final response. Group load, contact and motion changes from the same loss of contact in one Event.
 
 Channels: `left_robot__center_x_m`, `left_robot__center_y_m`, `left_robot__center_z_m`, `left_robot__count`, `left_robot__force_z_N`, `left_robot__left_hand_left_index_DP__normal_N`, `left_robot__left_hand_left_index_elastomer__normal_N`, `left_robot__left_hand_left_middle_DP__normal_N`, `left_robot__left_hand_left_middle_elastomer__normal_N`, `left_robot__left_hand_left_thumb_DP__normal_N`, `left_robot__left_hand_left_thumb_PP__normal_N`, `left_robot__left_hand_left_thumb_elastomer__normal_N`, `left_robot__normal_N`, `left_robot__on__rope_geom_000__count`, `left_robot__on__rope_geom_000__normal_N`, `left_robot__on__rope_geom_001__count`, `left_robot__on__rope_geom_001__normal_N`, `left_robot__on__rope_geom_002__count`, `left_robot__on__rope_geom_002__normal_N`, `left_robot__on__rope_geom_003__count`, `left_robot__on__rope_geom_003__normal_N`, `max_centerline_speed_m_s`, `node0_x_m`, `node0_y_m`, `node0_z_m`, `nodeLast_x_m`, `nodeLast_y_m`, `nodeLast_z_m`, `right_robot__center_x_m`, `right_robot__center_y_m`, `right_robot__center_z_m`, `right_robot__count`, `right_robot__force_z_N`, `right_robot__normal_N`, `right_robot__on__rope_geom_059__count`, `right_robot__on__rope_geom_059__normal_N`, `right_robot__on__rope_geom_060__count`, `right_robot__on__rope_geom_060__normal_N`, `right_robot__on__rope_geom_061__count`, `right_robot__on__rope_geom_061__normal_N`, `right_robot__on__rope_geom_062__count`, `right_robot__on__rope_geom_062__normal_N`, `right_robot__on__rope_geom_063__count`, `right_robot__on__rope_geom_063__normal_N`, `right_robot__right_hand_right_index_DP__normal_N`, `right_robot__right_hand_right_index_elastomer__normal_N`, `right_robot__right_hand_right_middle_DP__normal_N`, `right_robot__right_hand_right_middle_elastomer__normal_N`, `right_robot__right_hand_right_thumb_DP__normal_N`, `right_robot__right_hand_right_thumb_PP__normal_N`, `right_robot__right_hand_right_thumb_elastomer__normal_N`, `system_actuator_W`, `system_kinetic_J`, `system_potential_J`, `table__center_x_m`, `table__center_y_m`, `table__center_z_m`, `table__count`, `table__force_z_N`, `table__normal_N`
 
@@ -367,7 +365,7 @@ Limitations:
 - These runs are researcher-selected after a complete registry and saved-trace audit; selection is not independent scientific blinding.
 - Node endpoint world positions are material centerline points, not a finite end-cap surface or clearance from loop.
 
-### 双手退出期间桌面支撑持续
+### Table support persists as both hands withdraw
 
 [event_69d33d5640ce116345052c5710b3237fbd75ac8de3f29f17f01cd0649623be3b](events/event_69d33d5640ce116345052c5710b3237fbd75ac8de3f29f17f01cd0649623be3b.json)
 
@@ -377,11 +375,11 @@ force_time_s: 113.97774999903805–118.6527499989275 s.
 
 state_time_s: 113.97799999903805–118.6529999989275 s.
 
-**Observed:** 整个退出窗双手无绳接触，桌面对绳的向上力持续，中心线运动逐渐减小。
+**Observed:** Neither hand touches the rope during the retreat. Upward table force persists and centerline motion gradually subsides.
 
-**Why retain:** 检验松手不是只在一个末帧成立；不据此声称绳结承载能力已验证。
+**Why retain:** Verify that release lasts beyond the final frame check. The knot’s load capacity remains unverified.
 
-**Window selection:** 保留这次短测试从起始基线、内部变化到末段响应的完整有效保存窗；不把同一次失触过程的载荷、接触与运动变化再拆成多条。
+**Window selection:** Keep the entire valid window of this short test from baseline through the change and final response. Group load, contact and motion changes from the same loss of contact in one Event.
 
 Channels: `left_robot__center_x_m`, `left_robot__center_y_m`, `left_robot__center_z_m`, `left_robot__count`, `left_robot__force_z_N`, `left_robot__normal_N`, `max_centerline_speed_m_s`, `node0_x_m`, `node0_y_m`, `node0_z_m`, `nodeLast_x_m`, `nodeLast_y_m`, `nodeLast_z_m`, `right_robot__center_x_m`, `right_robot__center_y_m`, `right_robot__center_z_m`, `right_robot__count`, `right_robot__force_z_N`, `right_robot__normal_N`, `system_actuator_W`, `system_kinetic_J`, `system_potential_J`, `table__center_x_m`, `table__center_y_m`, `table__center_z_m`, `table__count`, `table__force_z_N`, `table__normal_N`
 
@@ -397,7 +395,7 @@ Limitations:
 - These runs are researcher-selected after a complete registry and saved-trace audit; selection is not independent scientific blinding.
 - Node endpoint world positions are material centerline points, not a finite end-cap surface or clearance from loop.
 
-### 同起点静止时接触持续
+### Contact persists at rest from the same start
 
 [event_6f249f3bac702b79ea47e14a3d3471b20ef6fd506902ce3764cba7e9de080d9a](events/event_6f249f3bac702b79ea47e14a3d3471b20ef6fd506902ce3764cba7e9de080d9a.json)
 
@@ -407,11 +405,11 @@ force_time_s: 61.99750000021031–63.372500000216874 s.
 
 state_time_s: 61.99775000021031–63.372750000216875 s.
 
-**Observed:** 同起点静止窗内右手保持两处接触，载荷约1.6N。
+**Observed:** During the stationary window from the same start, the right hand keeps two contacts and a load of about 1.6 N.
 
-**Why retain:** 作为移动失触的必要控制；静止对照有区分作用，不是普通重复平稳段。
+**Why retain:** The stationary control helps distinguish the loss of contact during motion from failure during a hold.
 
-**Window selection:** 保留这次短测试从起始基线、内部变化到末段响应的完整有效保存窗；不把同一次失触过程的载荷、接触与运动变化再拆成多条。
+**Window selection:** Keep the entire valid window of this short test from baseline through the change and final response. Group load, contact and motion changes from the same loss of contact in one Event.
 
 Channels: `left_robot__center_x_m`, `left_robot__center_y_m`, `left_robot__center_z_m`, `left_robot__count`, `left_robot__force_z_N`, `left_robot__left_hand_left_index_elastomer__normal_N`, `left_robot__left_hand_left_middle_DP__normal_N`, `left_robot__left_hand_left_middle_elastomer__normal_N`, `left_robot__left_hand_left_thumb_DP__normal_N`, `left_robot__left_hand_left_thumb_MC__normal_N`, `left_robot__left_hand_left_thumb_PP__normal_N`, `left_robot__left_hand_left_thumb_elastomer__normal_N`, `left_robot__normal_N`, `left_robot__on__rope_geom_010__count`, `left_robot__on__rope_geom_010__normal_N`, `left_robot__on__rope_geom_011__count`, `left_robot__on__rope_geom_011__normal_N`, `left_robot__on__rope_geom_012__count`, `left_robot__on__rope_geom_012__normal_N`, `left_robot__on__rope_geom_014__count`, `left_robot__on__rope_geom_014__normal_N`, `left_robot__on__rope_geom_015__count`, `left_robot__on__rope_geom_015__normal_N`, `left_robot__on__rope_geom_051__count`, `left_robot__on__rope_geom_051__normal_N`, `left_robot__on__rope_geom_052__count`, `left_robot__on__rope_geom_052__normal_N`, `max_centerline_speed_m_s`, `node0_x_m`, `node0_y_m`, `node0_z_m`, `nodeLast_x_m`, `nodeLast_y_m`, `nodeLast_z_m`, `right_robot__center_x_m`, `right_robot__center_y_m`, `right_robot__center_z_m`, `right_robot__count`, `right_robot__force_z_N`, `right_robot__normal_N`, `right_robot__on__rope_geom_001__count`, `right_robot__on__rope_geom_001__normal_N`, `right_robot__right_hand_right_middle_DP__normal_N`, `right_robot__right_hand_right_thumb_elastomer__normal_N`, `system_actuator_W`, `system_kinetic_J`, `system_potential_J`, `table__center_x_m`, `table__center_y_m`, `table__center_z_m`, `table__count`, `table__force_z_N`, `table__normal_N`
 
@@ -451,7 +449,7 @@ Limitations:
 - These runs are researcher-selected after a complete registry and saved-trace audit; selection is not independent scientific blinding.
 - Node endpoint world positions are material centerline points, not a finite end-cap surface or clearance from loop.
 
-### 继续移动时再次失触并改变接触对象
+### Further motion interrupts contact again and changes the region held
 
 [event_766859f991c019ce989a8605881bd38e43cb424adb3655ff929bbf1c8a30f5d1](events/event_766859f991c019ce989a8605881bd38e43cb424adb3655ff929bbf1c8a30f5d1.json)
 
@@ -461,11 +459,11 @@ force_time_s: 63.89750000021938–65.27250000018978 s.
 
 state_time_s: 63.89775000021938–65.27275000018977 s.
 
-**Observed:** 后续窗右手接触数归零后恢复，左手也发生短暂整体失触；原材料接触并不一定恢复。
+**Observed:** In the next window, right-hand contacts drop to zero and recover. The left hand also briefly loses all contact. The original material contacts may remain absent.
 
-**Why retain:** 限制前一段局部保持的外推；保留关节超限作为可行性边界。
+**Why retain:** Limit extrapolation from the preceding interval of retention. Keep the joint-limit violation visible as a feasibility constraint.
 
-**Window selection:** 保留这次短测试从起始基线、内部变化到末段响应的完整有效保存窗；不把同一次失触过程的载荷、接触与运动变化再拆成多条。
+**Window selection:** Keep the entire valid window of this short test from baseline through the change and final response. Group load, contact and motion changes from the same loss of contact in one Event.
 
 Channels: `left_robot__center_x_m`, `left_robot__center_y_m`, `left_robot__center_z_m`, `left_robot__count`, `left_robot__force_z_N`, `left_robot__left_hand_left_hand_C_MC__normal_N`, `left_robot__left_hand_left_index_elastomer__normal_N`, `left_robot__left_hand_left_middle_DP__normal_N`, `left_robot__left_hand_left_middle_elastomer__normal_N`, `left_robot__left_hand_left_thumb_DP__normal_N`, `left_robot__left_hand_left_thumb_MC__normal_N`, `left_robot__left_hand_left_thumb_PP__normal_N`, `left_robot__left_hand_left_thumb_elastomer__normal_N`, `left_robot__normal_N`, `left_robot__on__rope_geom_007__count`, `left_robot__on__rope_geom_007__normal_N`, `left_robot__on__rope_geom_008__count`, `left_robot__on__rope_geom_008__normal_N`, `left_robot__on__rope_geom_009__count`, `left_robot__on__rope_geom_009__normal_N`, `left_robot__on__rope_geom_010__count`, `left_robot__on__rope_geom_010__normal_N`, `left_robot__on__rope_geom_051__count`, `left_robot__on__rope_geom_051__normal_N`, `left_robot__on__rope_geom_052__count`, `left_robot__on__rope_geom_052__normal_N`, `max_centerline_speed_m_s`, `node0_x_m`, `node0_y_m`, `node0_z_m`, `nodeLast_x_m`, `nodeLast_y_m`, `nodeLast_z_m`, `right_robot__center_x_m`, `right_robot__center_y_m`, `right_robot__center_z_m`, `right_robot__count`, `right_robot__force_z_N`, `right_robot__normal_N`, `right_robot__on__rope_geom_000__count`, `right_robot__on__rope_geom_000__normal_N`, `right_robot__on__rope_geom_001__count`, `right_robot__on__rope_geom_001__normal_N`, `right_robot__on__rope_geom_002__count`, `right_robot__on__rope_geom_002__normal_N`, `right_robot__on__rope_geom_044__count`, `right_robot__on__rope_geom_044__normal_N`, `right_robot__on__rope_geom_045__count`, `right_robot__on__rope_geom_045__normal_N`, `right_robot__on__rope_geom_046__count`, `right_robot__on__rope_geom_046__normal_N`, `right_robot__on__rope_geom_051__count`, `right_robot__on__rope_geom_051__normal_N`, `right_robot__on__rope_geom_052__count`, `right_robot__on__rope_geom_052__normal_N`, `right_robot__on__rope_geom_053__count`, `right_robot__on__rope_geom_053__normal_N`, `right_robot__right_hand_right_hand_C_MC__normal_N`, `right_robot__right_hand_right_middle_DP__normal_N`, `right_robot__right_hand_right_pinky_DP__normal_N`, `right_robot__right_hand_right_pinky_MC__normal_N`, `right_robot__right_hand_right_pinky_MP__normal_N`, `right_robot__right_hand_right_pinky_elastomer__normal_N`, `right_robot__right_hand_right_thumb_elastomer__normal_N`, `system_actuator_W`, `system_kinetic_J`, `system_potential_J`, `table__center_x_m`, `table__center_y_m`, `table__center_z_m`, `table__count`, `table__force_z_N`, `table__normal_N`
 
@@ -552,7 +550,7 @@ Limitations:
 - These runs are researcher-selected after a complete registry and saved-trace audit; selection is not independent scientific blinding.
 - Node endpoint world positions are material centerline points, not a finite end-cap surface or clearance from loop.
 
-### 附加闭合后移动窗保持右手接触
+### Right-hand contact persists during motion after additional closure
 
 [event_7bd3c7a29ed835115690cb9240622518a1e04d4e8524b9563e0014babc327d11](events/event_7bd3c7a29ed835115690cb9240622518a1e04d4e8524b9563e0014babc327d11.json)
 
@@ -562,11 +560,11 @@ force_time_s: 61.99750000021031–63.87250000021926 s.
 
 state_time_s: 61.99775000021031–63.87275000021926 s.
 
-**Observed:** 右手接触数始终非零，法向载荷增大并保持；材料接触分布随过程改变。
+**Observed:** The right hand retains contact as normal load increases and stays elevated. The distribution across material regions changes.
 
-**Why retain:** 对比原移动分支；附加闭合也增加准备时间，保留这个混杂。
+**Why retain:** Compare against the original movement branch. Additional closure also takes extra preparation time.
 
-**Window selection:** 保留这次短测试从起始基线、内部变化到末段响应的完整有效保存窗；不把同一次失触过程的载荷、接触与运动变化再拆成多条。
+**Window selection:** Keep the entire valid window of this short test from baseline through the change and final response. Group load, contact and motion changes from the same loss of contact in one Event.
 
 Channels: `left_robot__center_x_m`, `left_robot__center_y_m`, `left_robot__center_z_m`, `left_robot__count`, `left_robot__force_z_N`, `left_robot__left_hand_left_index_elastomer__normal_N`, `left_robot__left_hand_left_middle_DP__normal_N`, `left_robot__left_hand_left_middle_elastomer__normal_N`, `left_robot__left_hand_left_thumb_DP__normal_N`, `left_robot__left_hand_left_thumb_MC__normal_N`, `left_robot__left_hand_left_thumb_PP__normal_N`, `left_robot__left_hand_left_thumb_elastomer__normal_N`, `left_robot__normal_N`, `left_robot__on__rope_geom_009__count`, `left_robot__on__rope_geom_009__normal_N`, `left_robot__on__rope_geom_010__count`, `left_robot__on__rope_geom_010__normal_N`, `left_robot__on__rope_geom_011__count`, `left_robot__on__rope_geom_011__normal_N`, `left_robot__on__rope_geom_012__count`, `left_robot__on__rope_geom_012__normal_N`, `left_robot__on__rope_geom_014__count`, `left_robot__on__rope_geom_014__normal_N`, `left_robot__on__rope_geom_015__count`, `left_robot__on__rope_geom_015__normal_N`, `left_robot__on__rope_geom_051__count`, `left_robot__on__rope_geom_051__normal_N`, `left_robot__on__rope_geom_052__count`, `left_robot__on__rope_geom_052__normal_N`, `max_centerline_speed_m_s`, `node0_x_m`, `node0_y_m`, `node0_z_m`, `nodeLast_x_m`, `nodeLast_y_m`, `nodeLast_z_m`, `right_robot__center_x_m`, `right_robot__center_y_m`, `right_robot__center_z_m`, `right_robot__count`, `right_robot__force_z_N`, `right_robot__normal_N`, `right_robot__on__rope_geom_000__count`, `right_robot__on__rope_geom_000__normal_N`, `right_robot__on__rope_geom_001__count`, `right_robot__on__rope_geom_001__normal_N`, `right_robot__on__rope_geom_002__count`, `right_robot__on__rope_geom_002__normal_N`, `right_robot__right_hand_right_middle_DP__normal_N`, `right_robot__right_hand_right_middle_elastomer__normal_N`, `right_robot__right_hand_right_thumb_DP__normal_N`, `right_robot__right_hand_right_thumb_elastomer__normal_N`, `system_actuator_W`, `system_kinetic_J`, `system_potential_J`, `table__center_x_m`, `table__center_y_m`, `table__center_z_m`, `table__count`, `table__force_z_N`, `table__normal_N`
 
@@ -582,7 +580,7 @@ Limitations:
 - These runs are researcher-selected after a complete registry and saved-trace audit; selection is not independent scientific blinding.
 - Node endpoint world positions are material centerline points, not a finite end-cap surface or clearance from loop.
 
-### 移动期间右手间歇失触并最终持续失触
+### Intermittent right-hand contact loss becomes sustained during motion
 
 [event_85725d60ed0e62282e6e30f6502699c68a3f81dba123c72b5259cc72c4a450be](events/event_85725d60ed0e62282e6e30f6502699c68a3f81dba123c72b5259cc72c4a450be.json)
 
@@ -592,11 +590,11 @@ force_time_s: 61.99750000021031–63.372500000216874 s.
 
 state_time_s: 61.99775000021031–63.372750000216875 s.
 
-**Observed:** 右手接触数多次归零与恢复，窗末持续为零；左手仍接触绳索。
+**Observed:** The right-hand contact count drops to zero and recovers several times before remaining at zero. The left hand still touches the rope.
 
-**Why retain:** 与同状态静止和预紧分支比较动态保持能力。
+**Why retain:** Compare retention during motion against stationary and preloaded branches from the same state.
 
-**Window selection:** 保留这次短测试从起始基线、内部变化到末段响应的完整有效保存窗；不把同一次失触过程的载荷、接触与运动变化再拆成多条。
+**Window selection:** Keep the entire valid window of this short test from baseline through the change and final response. Group load, contact and motion changes from the same loss of contact in one Event.
 
 Channels: `left_robot__center_x_m`, `left_robot__center_y_m`, `left_robot__center_z_m`, `left_robot__count`, `left_robot__force_z_N`, `left_robot__left_hand_left_index_elastomer__normal_N`, `left_robot__left_hand_left_middle_DP__normal_N`, `left_robot__left_hand_left_middle_elastomer__normal_N`, `left_robot__left_hand_left_thumb_DP__normal_N`, `left_robot__left_hand_left_thumb_MC__normal_N`, `left_robot__left_hand_left_thumb_PP__normal_N`, `left_robot__left_hand_left_thumb_elastomer__normal_N`, `left_robot__normal_N`, `left_robot__on__rope_geom_010__count`, `left_robot__on__rope_geom_010__normal_N`, `left_robot__on__rope_geom_011__count`, `left_robot__on__rope_geom_011__normal_N`, `left_robot__on__rope_geom_012__count`, `left_robot__on__rope_geom_012__normal_N`, `left_robot__on__rope_geom_014__count`, `left_robot__on__rope_geom_014__normal_N`, `left_robot__on__rope_geom_015__count`, `left_robot__on__rope_geom_015__normal_N`, `left_robot__on__rope_geom_051__count`, `left_robot__on__rope_geom_051__normal_N`, `left_robot__on__rope_geom_052__count`, `left_robot__on__rope_geom_052__normal_N`, `max_centerline_speed_m_s`, `node0_x_m`, `node0_y_m`, `node0_z_m`, `nodeLast_x_m`, `nodeLast_y_m`, `nodeLast_z_m`, `right_robot__center_x_m`, `right_robot__center_y_m`, `right_robot__center_z_m`, `right_robot__count`, `right_robot__force_z_N`, `right_robot__normal_N`, `right_robot__on__rope_geom_001__count`, `right_robot__on__rope_geom_001__normal_N`, `right_robot__on__rope_geom_002__count`, `right_robot__on__rope_geom_002__normal_N`, `right_robot__on__rope_geom_003__count`, `right_robot__on__rope_geom_003__normal_N`, `right_robot__right_hand_right_middle_DP__normal_N`, `right_robot__right_hand_right_thumb_DP__normal_N`, `right_robot__right_hand_right_thumb_elastomer__normal_N`, `system_actuator_W`, `system_kinetic_J`, `system_potential_J`, `table__center_x_m`, `table__center_y_m`, `table__center_z_m`, `table__count`, `table__force_z_N`, `table__normal_N`
 
@@ -660,7 +658,7 @@ Limitations:
 - These runs are researcher-selected after a complete registry and saved-trace audit; selection is not independent scientific blinding.
 - Node endpoint world positions are material centerline points, not a finite end-cap surface or clearance from loop.
 
-### 已有接触的末状态在静止窗迅速失触
+### An initially contacting endpoint quickly loses contact during a hold
 
 [event_a2e2c82f401fbff1d5e0304734293f5834da9e2d781781692d985d285acd5048](events/event_a2e2c82f401fbff1d5e0304734293f5834da9e2d781781692d985d285acd5048.json)
 
@@ -670,11 +668,11 @@ force_time_s: 73.01650000000666–74.69149999996705 s.
 
 state_time_s: 73.01675000000665–74.69174999996704 s.
 
-**Observed:** 右手从8处接触、约15.5N开始，0.25秒首次接触归零，之后短暂恢复又丢失。
+**Observed:** The right hand starts with eight contacts and about 15.5 N. Contact first drops to zero at 0.25 s, briefly returns and disappears again.
 
-**Why retain:** 说明末帧接触或较大法向载荷不能代替后续保持检查；这是另一个预紧分支的续跑，不是minrotation的后续。
+**Why retain:** A final contact or large normal load still needs a subsequent hold check. This run continues a different preload branch from minrotation.
 
-**Window selection:** 保留这次短测试从起始基线、内部变化到末段响应的完整有效保存窗；不把同一次失触过程的载荷、接触与运动变化再拆成多条。
+**Window selection:** Keep the entire valid window of this short test from baseline through the change and final response. Group load, contact and motion changes from the same loss of contact in one Event.
 
 Channels: `left_robot__center_x_m`, `left_robot__center_y_m`, `left_robot__center_z_m`, `left_robot__count`, `left_robot__force_z_N`, `left_robot__left_hand_left_index_DP__normal_N`, `left_robot__left_hand_left_index_elastomer__normal_N`, `left_robot__left_hand_left_middle_DP__normal_N`, `left_robot__left_hand_left_middle_elastomer__normal_N`, `left_robot__left_hand_left_thumb_DP__normal_N`, `left_robot__left_hand_left_thumb_MC__normal_N`, `left_robot__left_hand_left_thumb_elastomer__normal_N`, `left_robot__normal_N`, `left_robot__on__rope_geom_012__count`, `left_robot__on__rope_geom_012__normal_N`, `left_robot__on__rope_geom_013__count`, `left_robot__on__rope_geom_013__normal_N`, `left_robot__on__rope_geom_014__count`, `left_robot__on__rope_geom_014__normal_N`, `left_robot__on__rope_geom_051__count`, `left_robot__on__rope_geom_051__normal_N`, `left_robot__on__rope_geom_052__count`, `left_robot__on__rope_geom_052__normal_N`, `max_centerline_speed_m_s`, `node0_x_m`, `node0_y_m`, `node0_z_m`, `nodeLast_x_m`, `nodeLast_y_m`, `nodeLast_z_m`, `right_robot__center_x_m`, `right_robot__center_y_m`, `right_robot__center_z_m`, `right_robot__count`, `right_robot__force_z_N`, `right_robot__normal_N`, `right_robot__on__rope_geom_000__count`, `right_robot__on__rope_geom_000__normal_N`, `right_robot__on__rope_geom_001__count`, `right_robot__on__rope_geom_001__normal_N`, `right_robot__on__rope_geom_002__count`, `right_robot__on__rope_geom_002__normal_N`, `right_robot__on__rope_geom_003__count`, `right_robot__on__rope_geom_003__normal_N`, `right_robot__on__rope_geom_004__count`, `right_robot__on__rope_geom_004__normal_N`, `right_robot__on__rope_geom_006__count`, `right_robot__on__rope_geom_006__normal_N`, `right_robot__on__rope_geom_007__count`, `right_robot__on__rope_geom_007__normal_N`, `right_robot__right_hand_right_index_elastomer__normal_N`, `right_robot__right_hand_right_pinky_MC__normal_N`, `right_robot__right_hand_right_ring_PP__normal_N`, `right_robot__right_hand_right_thumb_DP__normal_N`, `right_robot__right_hand_right_thumb_elastomer__normal_N`, `system_actuator_W`, `system_kinetic_J`, `system_potential_J`, `table__center_x_m`, `table__center_y_m`, `table__center_z_m`, `table__count`, `table__force_z_N`, `table__normal_N`
 
@@ -690,7 +688,7 @@ Limitations:
 - These runs are researcher-selected after a complete registry and saved-trace audit; selection is not independent scientific blinding.
 - Node endpoint world positions are material centerline points, not a finite end-cap surface or clearance from loop.
 
-### 进一步进给末端右手失触
+### Right-hand contact ends after further feeding
 
 [event_b138fc1663a5ee341a58cdadb03991d3b33312c124258b95bdf657b87267cbc0](events/event_b138fc1663a5ee341a58cdadb03991d3b33312c124258b95bdf657b87267cbc0.json)
 
@@ -700,11 +698,11 @@ force_time_s: 70.41650000006814–72.09150000002853 s.
 
 state_time_s: 70.41675000006813–72.09175000002853 s.
 
-**Observed:** 右手在窗末从有接触变为无接触，左手仍承担接触。
+**Observed:** The right hand loses contact near the end of the window while the left stays in contact.
 
-**Why retain:** 与同检查点修改运动路径和时序的分支比较；不能只解释为一个姿态角因素。
+**Why retain:** Compare with a branch from the same checkpoint that changes path and timing. Several factors could explain the difference.
 
-**Window selection:** 保留这次短测试从起始基线、内部变化到末段响应的完整有效保存窗；不把同一次失触过程的载荷、接触与运动变化再拆成多条。
+**Window selection:** Keep the entire valid window of this short test from baseline through the change and final response. Group load, contact and motion changes from the same loss of contact in one Event.
 
 Channels: `left_robot__center_x_m`, `left_robot__center_y_m`, `left_robot__center_z_m`, `left_robot__count`, `left_robot__force_z_N`, `left_robot__left_hand_left_index_DP__normal_N`, `left_robot__left_hand_left_index_elastomer__normal_N`, `left_robot__left_hand_left_middle_DP__normal_N`, `left_robot__left_hand_left_middle_elastomer__normal_N`, `left_robot__left_hand_left_thumb_DP__normal_N`, `left_robot__left_hand_left_thumb_MC__normal_N`, `left_robot__left_hand_left_thumb_elastomer__normal_N`, `left_robot__normal_N`, `left_robot__on__rope_geom_012__count`, `left_robot__on__rope_geom_012__normal_N`, `left_robot__on__rope_geom_013__count`, `left_robot__on__rope_geom_013__normal_N`, `left_robot__on__rope_geom_051__count`, `left_robot__on__rope_geom_051__normal_N`, `left_robot__on__rope_geom_052__count`, `left_robot__on__rope_geom_052__normal_N`, `max_centerline_speed_m_s`, `node0_x_m`, `node0_y_m`, `node0_z_m`, `nodeLast_x_m`, `nodeLast_y_m`, `nodeLast_z_m`, `right_robot__center_x_m`, `right_robot__center_y_m`, `right_robot__center_z_m`, `right_robot__count`, `right_robot__force_z_N`, `right_robot__normal_N`, `right_robot__on__rope_geom_000__count`, `right_robot__on__rope_geom_000__normal_N`, `right_robot__on__rope_geom_001__count`, `right_robot__on__rope_geom_001__normal_N`, `right_robot__on__rope_geom_002__count`, `right_robot__on__rope_geom_002__normal_N`, `right_robot__on__rope_geom_004__count`, `right_robot__on__rope_geom_004__normal_N`, `right_robot__right_hand_right_index_elastomer__normal_N`, `right_robot__right_hand_right_ring_PP__normal_N`, `right_robot__right_hand_right_thumb_DP__normal_N`, `right_robot__right_hand_right_thumb_elastomer__normal_N`, `system_actuator_W`, `system_kinetic_J`, `system_potential_J`, `table__center_x_m`, `table__center_y_m`, `table__center_z_m`, `table__count`, `table__force_z_N`, `table__normal_N`
 
@@ -720,7 +718,7 @@ Limitations:
 - These runs are researcher-selected after a complete registry and saved-trace audit; selection is not independent scientific blinding.
 - Node endpoint world positions are material centerline points, not a finite end-cap surface or clearance from loop.
 
-### 右手接近期间左手同一材料支路卸载
+### The same left-hand material branch unloads during right-hand approach
 
 [event_b2f9d48719f1965e97204eaf157acb716eda3e4bc5fb368cbb0e6196ff275ad0](events/event_b2f9d48719f1965e97204eaf157acb716eda3e4bc5fb368cbb0e6196ff275ad0.json)
 
@@ -730,11 +728,11 @@ force_time_s: 56.463500000183885–61.03850000020573 s.
 
 state_time_s: 56.463750000183886–61.03875000020573 s.
 
-**Observed:** 材料51和52的左手支撑消失，左手仍接触另一材料区域；右手随后取得绳接触。
+**Observed:** Left-hand support of regions 51 and 52 disappears. The left hand still touches another region. The right hand subsequently contacts the rope.
 
-**Why retain:** 与同检查点静止控制的共同时间前缀比较，避免把同时发生当成原因。
+**Why retain:** Compare the shared initial interval against a stationary control from the same checkpoint before attributing cause to coincident events.
 
-**Window selection:** 保留这次短测试从起始基线、内部变化到末段响应的完整有效保存窗；不把同一次失触过程的载荷、接触与运动变化再拆成多条。
+**Window selection:** Keep the entire valid window of this short test from baseline through the change and final response. Group load, contact and motion changes from the same loss of contact in one Event.
 
 Channels: `left_robot__center_x_m`, `left_robot__center_y_m`, `left_robot__center_z_m`, `left_robot__count`, `left_robot__force_z_N`, `left_robot__left_hand_left_index_DP__normal_N`, `left_robot__left_hand_left_index_elastomer__normal_N`, `left_robot__left_hand_left_middle_DP__normal_N`, `left_robot__left_hand_left_middle_elastomer__normal_N`, `left_robot__left_hand_left_thumb_DP__normal_N`, `left_robot__left_hand_left_thumb_MC__normal_N`, `left_robot__left_hand_left_thumb_PP__normal_N`, `left_robot__left_hand_left_thumb_elastomer__normal_N`, `left_robot__normal_N`, `left_robot__on__rope_geom_010__count`, `left_robot__on__rope_geom_010__normal_N`, `left_robot__on__rope_geom_011__count`, `left_robot__on__rope_geom_011__normal_N`, `left_robot__on__rope_geom_012__count`, `left_robot__on__rope_geom_012__normal_N`, `left_robot__on__rope_geom_014__count`, `left_robot__on__rope_geom_014__normal_N`, `left_robot__on__rope_geom_015__count`, `left_robot__on__rope_geom_015__normal_N`, `left_robot__on__rope_geom_051__count`, `left_robot__on__rope_geom_051__normal_N`, `left_robot__on__rope_geom_052__count`, `left_robot__on__rope_geom_052__normal_N`, `max_centerline_speed_m_s`, `node0_x_m`, `node0_y_m`, `node0_z_m`, `nodeLast_x_m`, `nodeLast_y_m`, `nodeLast_z_m`, `right_robot__center_x_m`, `right_robot__center_y_m`, `right_robot__center_z_m`, `right_robot__count`, `right_robot__force_z_N`, `right_robot__normal_N`, `right_robot__on__rope_geom_005__count`, `right_robot__on__rope_geom_005__normal_N`, `right_robot__on__rope_geom_006__count`, `right_robot__on__rope_geom_006__normal_N`, `right_robot__on__rope_geom_007__count`, `right_robot__on__rope_geom_007__normal_N`, `right_robot__right_hand_right_middle_DP__normal_N`, `right_robot__right_hand_right_middle_elastomer__normal_N`, `right_robot__right_hand_right_thumb_DP__normal_N`, `right_robot__right_hand_right_thumb_elastomer__normal_N`, `system_actuator_W`, `system_kinetic_J`, `system_potential_J`, `table__center_x_m`, `table__center_y_m`, `table__center_z_m`, `table__count`, `table__force_z_N`, `table__normal_N`
 
@@ -750,7 +748,7 @@ Limitations:
 - These runs are researcher-selected after a complete registry and saved-trace audit; selection is not independent scientific blinding.
 - Node endpoint world positions are material centerline points, not a finite end-cap surface or clearance from loop.
 
-### 最后一只手松开并由桌面继续承载
+### The last hand releases and the table continues to carry the load
 
 [event_b34f13ca1834998cac8e2c4105563a6119438871f9ff6223f18de3c4f7b24898](events/event_b34f13ca1834998cac8e2c4105563a6119438871f9ff6223f18de3c4f7b24898.json)
 
@@ -760,11 +758,11 @@ force_time_s: 112.57774999907116–113.95274999903864 s.
 
 state_time_s: 112.57799999907115–113.95299999903864 s.
 
-**Observed:** 左手接触消失后双手都无绳接触，桌面对绳的向上合力仍存在。
+**Observed:** After left-hand contact ends, neither hand touches the rope and the table still exerts a net upward force.
 
-**Why retain:** 与非计划失持区分；从动作意图与后续支撑判断，不能把所有失触都叫失败。
+**Why retain:** Distinguish planned release from unintended loss of support using action intent and subsequent support.
 
-**Window selection:** 保留这次短测试从起始基线、内部变化到末段响应的完整有效保存窗；不把同一次失触过程的载荷、接触与运动变化再拆成多条。
+**Window selection:** Keep the entire valid window of this short test from baseline through the change and final response. Group load, contact and motion changes from the same loss of contact in one Event.
 
 Channels: `left_robot__center_x_m`, `left_robot__center_y_m`, `left_robot__center_z_m`, `left_robot__count`, `left_robot__force_z_N`, `left_robot__left_hand_left_index_elastomer__normal_N`, `left_robot__left_hand_left_thumb_elastomer__normal_N`, `left_robot__normal_N`, `left_robot__on__end_proxy_a__count`, `left_robot__on__end_proxy_a__normal_N`, `max_centerline_speed_m_s`, `node0_x_m`, `node0_y_m`, `node0_z_m`, `nodeLast_x_m`, `nodeLast_y_m`, `nodeLast_z_m`, `right_robot__center_x_m`, `right_robot__center_y_m`, `right_robot__center_z_m`, `right_robot__count`, `right_robot__force_z_N`, `right_robot__normal_N`, `system_actuator_W`, `system_kinetic_J`, `system_potential_J`, `table__center_x_m`, `table__center_y_m`, `table__center_z_m`, `table__count`, `table__force_z_N`, `table__normal_N`
 
@@ -780,7 +778,7 @@ Limitations:
 - These runs are researcher-selected after a complete registry and saved-trace audit; selection is not independent scientific blinding.
 - Node endpoint world positions are material centerline points, not a finite end-cap surface or clearance from loop.
 
-### 修改运动计划后的进给及保持
+### Feed and hold with a revised motion plan
 
 [event_c02824277e946b0d4f9e04f46c3cadf48b9bd91c536e7894974855fb05dc15d7](events/event_c02824277e946b0d4f9e04f46c3cadf48b9bd91c536e7894974855fb05dc15d7.json)
 
@@ -790,11 +788,11 @@ force_time_s: 70.41650000006814–73.59149999999306 s.
 
 state_time_s: 70.41675000006813–73.59174999999306 s.
 
-**Observed:** 右手接触在整个移动与随后保持窗持续存在，法向载荷保持非零。
+**Observed:** Right-hand contact persists throughout movement and the subsequent hold with nonzero normal load.
 
-**Why retain:** 记录修改计划后的局部保持；路径、时序与姿态共同改变。
+**Why retain:** Record local retention after changing path, timing and posture together.
 
-**Window selection:** 保留这次短测试从起始基线、内部变化到末段响应的完整有效保存窗；不把同一次失触过程的载荷、接触与运动变化再拆成多条。
+**Window selection:** Keep the entire valid window of this short test from baseline through the change and final response. Group load, contact and motion changes from the same loss of contact in one Event.
 
 Channels: `left_robot__center_x_m`, `left_robot__center_y_m`, `left_robot__center_z_m`, `left_robot__count`, `left_robot__force_z_N`, `left_robot__left_hand_left_hand_C_MC__normal_N`, `left_robot__left_hand_left_index_elastomer__normal_N`, `left_robot__left_hand_left_middle_DP__normal_N`, `left_robot__left_hand_left_middle_elastomer__normal_N`, `left_robot__left_hand_left_thumb_DP__normal_N`, `left_robot__left_hand_left_thumb_MC__normal_N`, `left_robot__left_hand_left_thumb_elastomer__normal_N`, `left_robot__normal_N`, `left_robot__on__rope_geom_010__count`, `left_robot__on__rope_geom_010__normal_N`, `left_robot__on__rope_geom_011__count`, `left_robot__on__rope_geom_011__normal_N`, `left_robot__on__rope_geom_012__count`, `left_robot__on__rope_geom_012__normal_N`, `left_robot__on__rope_geom_013__count`, `left_robot__on__rope_geom_013__normal_N`, `left_robot__on__rope_geom_051__count`, `left_robot__on__rope_geom_051__normal_N`, `left_robot__on__rope_geom_052__count`, `left_robot__on__rope_geom_052__normal_N`, `max_centerline_speed_m_s`, `node0_x_m`, `node0_y_m`, `node0_z_m`, `nodeLast_x_m`, `nodeLast_y_m`, `nodeLast_z_m`, `right_robot__center_x_m`, `right_robot__center_y_m`, `right_robot__center_z_m`, `right_robot__count`, `right_robot__force_z_N`, `right_robot__normal_N`, `right_robot__on__rope_geom_000__count`, `right_robot__on__rope_geom_000__normal_N`, `right_robot__on__rope_geom_001__count`, `right_robot__on__rope_geom_001__normal_N`, `right_robot__on__rope_geom_002__count`, `right_robot__on__rope_geom_002__normal_N`, `right_robot__on__rope_geom_003__count`, `right_robot__on__rope_geom_003__normal_N`, `right_robot__on__rope_geom_004__count`, `right_robot__on__rope_geom_004__normal_N`, `right_robot__right_hand_right_index_elastomer__normal_N`, `right_robot__right_hand_right_pinky_MP__normal_N`, `right_robot__right_hand_right_pinky_PP__normal_N`, `right_robot__right_hand_right_ring_PP__normal_N`, `right_robot__right_hand_right_thumb_DP__normal_N`, `right_robot__right_hand_right_thumb_elastomer__normal_N`, `system_actuator_W`, `system_kinetic_J`, `system_potential_J`, `table__center_x_m`, `table__center_y_m`, `table__center_z_m`, `table__count`, `table__force_z_N`, `table__normal_N`
 
@@ -834,7 +832,7 @@ Limitations:
 - These runs are researcher-selected after a complete registry and saved-trace audit; selection is not independent scientific blinding.
 - Node endpoint world positions are material centerline points, not a finite end-cap surface or clearance from loop.
 
-### 重定位并重新抬升后的静止保持
+### Stationary hold after repositioning and lifting again
 
 [event_e81403d85d04e167b04a78e2cdce541ed514a0c461c9f7b0bfaafae7a9191853](events/event_e81403d85d04e167b04a78e2cdce541ed514a0c461c9f7b0bfaafae7a9191853.json)
 
@@ -844,11 +842,11 @@ force_time_s: 57.06350000018675–59.33850000019761 s.
 
 state_time_s: 57.06375000018675–59.338750000197614 s.
 
-**Observed:** 左手在整个保持窗继续接触两组材料区域，材料51和52法向载荷持续非零。
+**Observed:** The left hand retains contact with two groups of material regions. Normal load on regions 51 and 52 remains nonzero throughout the hold.
 
-**Why retain:** 与早先静止失效比较；起点经过重定位与重走抬升，不能称相同起点单因素控制。
+**Why retain:** Compare with the earlier stationary failure. Repositioning and repeating the lift changed the starting state as well.
 
-**Window selection:** 保留这次短测试从起始基线、内部变化到末段响应的完整有效保存窗；不把同一次失触过程的载荷、接触与运动变化再拆成多条。
+**Window selection:** Keep the entire valid window of this short test from baseline through the change and final response. Group load, contact and motion changes from the same loss of contact in one Event.
 
 Channels: `left_robot__center_x_m`, `left_robot__center_y_m`, `left_robot__center_z_m`, `left_robot__count`, `left_robot__force_z_N`, `left_robot__left_hand_left_index_elastomer__normal_N`, `left_robot__left_hand_left_middle_DP__normal_N`, `left_robot__left_hand_left_middle_elastomer__normal_N`, `left_robot__left_hand_left_thumb_DP__normal_N`, `left_robot__left_hand_left_thumb_MC__normal_N`, `left_robot__left_hand_left_thumb_elastomer__normal_N`, `left_robot__normal_N`, `left_robot__on__rope_geom_010__count`, `left_robot__on__rope_geom_010__normal_N`, `left_robot__on__rope_geom_011__count`, `left_robot__on__rope_geom_011__normal_N`, `left_robot__on__rope_geom_012__count`, `left_robot__on__rope_geom_012__normal_N`, `left_robot__on__rope_geom_014__count`, `left_robot__on__rope_geom_014__normal_N`, `left_robot__on__rope_geom_015__count`, `left_robot__on__rope_geom_015__normal_N`, `left_robot__on__rope_geom_051__count`, `left_robot__on__rope_geom_051__normal_N`, `left_robot__on__rope_geom_052__count`, `left_robot__on__rope_geom_052__normal_N`, `max_centerline_speed_m_s`, `node0_x_m`, `node0_y_m`, `node0_z_m`, `nodeLast_x_m`, `nodeLast_y_m`, `nodeLast_z_m`, `right_robot__center_x_m`, `right_robot__center_y_m`, `right_robot__center_z_m`, `right_robot__count`, `right_robot__force_z_N`, `right_robot__normal_N`, `system_actuator_W`, `system_kinetic_J`, `system_potential_J`, `table__center_x_m`, `table__center_y_m`, `table__center_z_m`, `table__count`, `table__force_z_N`, `table__normal_N`
 
@@ -888,7 +886,7 @@ Limitations:
 - These runs are researcher-selected after a complete registry and saved-trace audit; selection is not independent scientific blinding.
 - Node endpoint world positions are material centerline points, not a finite end-cap surface or clearance from loop.
 
-### 交叉下降期间左手接触终止
+### Left-hand contact ends during the crossed descent
 
 [event_f5c4b8cf17e7e680ce06934f67af6c5b66bf3f0a8a7f0a2f9ef7734ba66c570a](events/event_f5c4b8cf17e7e680ce06934f67af6c5b66bf3f0a8a7f0a2f9ef7734ba66c570a.json)
 
@@ -898,11 +896,11 @@ force_time_s: 33.70000000007519–35.575000000084145 s.
 
 state_time_s: 33.700250000075194–35.57525000008415 s.
 
-**Observed:** 左手从8处绳接触变为0，另一手仍有接触；保留完整下降窗与失触后响应。
+**Observed:** Left-hand rope contacts fall from eight to zero while the other hand stays in contact. The full descent and response after contact loss are retained.
 
-**Why retain:** 与经预紧及路径调整后的下降窗比较；存在小幅关节超限，不能单独归因。
+**Why retain:** Compare with the descent after preload and path adjustments. A small joint-limit violation complicates attribution.
 
-**Window selection:** 保留这次短测试从起始基线、内部变化到末段响应的完整有效保存窗；不把同一次失触过程的载荷、接触与运动变化再拆成多条。
+**Window selection:** Keep the entire valid window of this short test from baseline through the change and final response. Group load, contact and motion changes from the same loss of contact in one Event.
 
 Channels: `left_robot__center_x_m`, `left_robot__center_y_m`, `left_robot__center_z_m`, `left_robot__count`, `left_robot__force_z_N`, `left_robot__left_hand_left_index_DP__normal_N`, `left_robot__left_hand_left_middle_DP__normal_N`, `left_robot__left_hand_left_middle_elastomer__normal_N`, `left_robot__left_hand_left_thumb_DP__normal_N`, `left_robot__left_hand_left_thumb_elastomer__normal_N`, `left_robot__normal_N`, `left_robot__on__rope_geom_000__count`, `left_robot__on__rope_geom_000__normal_N`, `left_robot__on__rope_geom_001__count`, `left_robot__on__rope_geom_001__normal_N`, `left_robot__on__rope_geom_002__count`, `left_robot__on__rope_geom_002__normal_N`, `max_centerline_speed_m_s`, `node0_x_m`, `node0_y_m`, `node0_z_m`, `nodeLast_x_m`, `nodeLast_y_m`, `nodeLast_z_m`, `right_robot__center_x_m`, `right_robot__center_y_m`, `right_robot__center_z_m`, `right_robot__count`, `right_robot__force_z_N`, `right_robot__normal_N`, `right_robot__on__end_proxy_b__count`, `right_robot__on__end_proxy_b__normal_N`, `right_robot__on__rope_geom_059__count`, `right_robot__on__rope_geom_059__normal_N`, `right_robot__on__rope_geom_060__count`, `right_robot__on__rope_geom_060__normal_N`, `right_robot__on__rope_geom_061__count`, `right_robot__on__rope_geom_061__normal_N`, `right_robot__on__rope_geom_062__count`, `right_robot__on__rope_geom_062__normal_N`, `right_robot__on__rope_geom_063__count`, `right_robot__on__rope_geom_063__normal_N`, `right_robot__right_hand_right_index_DP__normal_N`, `right_robot__right_hand_right_index_elastomer__normal_N`, `right_robot__right_hand_right_middle_DP__normal_N`, `right_robot__right_hand_right_middle_MP__normal_N`, `right_robot__right_hand_right_middle_elastomer__normal_N`, `right_robot__right_hand_right_thumb_DP__normal_N`, `right_robot__right_hand_right_thumb_MC__normal_N`, `right_robot__right_hand_right_thumb_PP__normal_N`, `right_robot__right_hand_right_thumb_elastomer__normal_N`, `system_actuator_W`, `system_kinetic_J`, `system_potential_J`, `table__center_x_m`, `table__center_y_m`, `table__center_z_m`, `table__count`, `table__force_z_N`, `table__normal_N`
 
