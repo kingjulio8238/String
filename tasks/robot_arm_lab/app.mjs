@@ -26,10 +26,10 @@ function defaults(key) {
 }
 function checkedParams(key,p) {
   const fields=catalog[key].parameters,result={};
-  if (!p || Object.keys(p).length!==Object.keys(fields).length) throw Error('模型参数数量不匹配');
+  if (!p || Object.keys(p).length!==Object.keys(fields).length) throw Error('Model parameter count mismatch');
   for (const [k,field] of Object.entries(fields)) {
     const val=p[k];
-    if (!Number.isFinite(val)||val<field.min||val>field.max) throw Error(field.label+' 超出设计范围');
+    if (!Number.isFinite(val)||val<field.min||val>field.max) throw Error(field.label+' is outside the design range');
     result[k]=val;
   }
   return result;
@@ -49,10 +49,10 @@ function makeExample(s) {
     s.step();frames.push(s.snapshot());
   }
   s.restore(frames[0]);
-  return [{name:'初始轨迹',frames}];
+  return [{name:'Original',frames}];
 }
 function pause() {
-  running=false;accumulator=0;$('play').textContent='播放';
+  running=false;accumulator=0;$('play').textContent='Play';
 }
 function seek(i) {
   cursor=i;session.restore(current().frames[cursor]);update();
@@ -70,18 +70,18 @@ function buildControls() {
     const val=document.createElement('span');val.id='actual-'+i;
     const input=document.createElement('input');input.type='range';input.id=lab.htmlFor;
     input.min=j.low*degrees;input.max=j.high*degrees;input.step='.1';
-    input.setAttribute('aria-label',j.name+' 目标角度');
+    input.setAttribute('aria-label',j.name+' target angle');
     input.oninput=()=>{
       if (busy) return;
       if (cursor<current().frames.length-1) {
         const frames=current().frames.slice(0,cursor+1);
-        branches.push({name:'分支 '+branches.length,frames});branchIndex=branches.length-1;
+        branches.push({name:'Branch '+branches.length,frames});branchIndex=branches.length-1;
         updateBranches();
       }
       const target=Array.from(session.data.ctrl);target[i]=Number(input.value)/degrees;
       session.target(target);
       current().frames[cursor]=session.snapshot();
-      update();message('已更新关节目标。播放或单步可查看响应。');
+      update();message('Joint target updated. Press Play or Step to see the response.');
     };
     row.append(lab,val);box.append(row,input);$('joints').append(box);
   });
@@ -93,7 +93,7 @@ function buildControls() {
     Object.assign(input,{min:f.min,max:f.max,step:f.step,value:parameters[name]});label.append(input);$('params').append(label);
   }
   $('apply').hidden=!fields.length;$('xmlout').hidden=!fields.length;
-  $('designnote').textContent=fields.length?'长度改变时会重新编译连杆几何与惯量。末端负载集中于工具球。':'当前使用上游参考模型。选择「自研六轴臂」可修改连杆长度与末端负载。';
+  $('designnote').textContent=fields.length?'Changing a length rebuilds the link geometry and inertia. Payload mass is concentrated at the tool sphere.':'This is a reference model. Select the custom arm to change link lengths and payload.';
 }
 function syncVideo() {
   const video=$('reference').querySelector('video');
@@ -113,7 +113,7 @@ function update() {
   $('xyz').textContent=Array.from(d.site_xpos.slice(3*session.tcp,3*session.tcp+3),x=>(1000*x).toFixed(1)).join('  /  ');
   $('dt').textContent=(1000*session.dt).toFixed(1)+' ms';$('contacts').textContent=d.ncon;
   $('cursor').max=current().frames.length-1;$('cursor').value=cursor;
-  $('mode').textContent=running?(cursor===current().frames.length-1?'实时仿真':'状态回放'):'已暂停';
+  $('mode').textContent=running?(cursor===current().frames.length-1?'Simulating':'Replay'):'Paused';
   $('mode').dataset.frame=String(cursor);$('mode').dataset.model=modelKey;
   syncVideo();
 }
@@ -121,7 +121,7 @@ function update() {
 async function activate(key,values) {
   if (busy) return false;
   if (key===modelKey && JSON.stringify(values)===JSON.stringify(parameters)) {pause();update();return true;}
-  busy=true;pause();$('model').disabled=true;message('正在编译机械臂模型…');
+  busy=true;pause();$('model').disabled=true;message('Compiling arm model…');
   let next;
   try {
     const p=checkedParams(key,values),fresh=await pack(key);
@@ -135,7 +135,7 @@ async function activate(key,values) {
     if (session) archives.set(signature,{branches,branchIndex,cursor});
     view.setModel(next);session?.dispose();session=next;next=null;
     signature=id;modelKey=key;parameters=p;branches=list;branchIndex=index;cursor=frame;
-    $('model').value=key;$('modelKind').textContent=catalog[key].kind+'  /  '+session.joints.length+' 自由度  /  MuJoCo '+mj.mj_versionString();
+    $('model').value=key;$('modelKind').textContent=catalog[key].kind+'  /  '+session.joints.length+' DOF  /  MuJoCo '+mj.mj_versionString();
     buildControls();updateBranches();update();message('');return true;
   } finally {
     next?.dispose();busy=false;$('model').disabled=false;if(modelKey)$('model').value=modelKey;
@@ -144,7 +144,7 @@ async function activate(key,values) {
 
 function advance() {
   if (cursor+1<current().frames.length) {seek(cursor+1);return;}
-  if (current().frames.length>=maxFrames) {pause();message('当前轨迹已满，可导出或从历史帧创建分支。');return;}
+  if (current().frames.length>=maxFrames) {pause();message('Trace limit reached. Save it or branch from an earlier frame.');return;}
   session.step();current().frames.push(session.snapshot());cursor++;update();
 }
 function animate(now) {
@@ -172,10 +172,10 @@ $('model').onchange=()=>activate($('model').value,defaults($('model').value)).ca
 $('apply').onclick=()=>{
   const fields=Object.keys(catalog[modelKey].parameters);
   const p=Object.fromEntries(fields.map(k=>[k,$('param-'+k).valueAsNumber]));
-  if (JSON.stringify(p)===JSON.stringify(parameters)) {message('当前已是这个设计。');return;}
+  if (JSON.stringify(p)===JSON.stringify(parameters)) {message('This design is already active.');return;}
   activate(modelKey,p).catch(report);
 };
-$('play').onclick=()=>{if(!session||busy)return;if(running)pause();else{running=true;last=performance.now();$('play').textContent='暂停';}update();};
+$('play').onclick=()=>{if(!session||busy)return;if(running)pause();else{running=true;last=performance.now();$('play').textContent='Pause';}update();};
 $('one').onclick=()=>{if(session&&!busy){pause();advance();}};
 $('cursor').oninput=()=>{if(session&&!busy){pause();seek(Number($('cursor').value));}};
 $('reset').onclick=()=>{if(session&&!busy){pause();seek(0);}};
@@ -183,9 +183,9 @@ $('branch').onchange=()=>{if(session&&!busy){pause();branchIndex=Number($('branc
 $('movie').onclick=async()=>{
   if (exporting) {cancelExport=true;return;}
   if (!session||busy) return;
-  if (!globalThis.VideoEncoder) {message('当前浏览器未提供 WebCodecs 视频编码，可导出轨迹。');return;}
+  if (!globalThis.VideoEncoder) {message('WebCodecs is unavailable in this browser. You can still save the trace.');return;}
   pause();busy=true;exporting=true;cancelExport=false;
-  $('movie').textContent='取消导出';
+  $('movie').textContent='Cancel export';
   const previous=cursor,frames=current().frames,interval=session.dt*session.substeps;
   const controls=[...document.querySelectorAll('main button,main select,main input')].filter(e=>e!==$('movie')&&!e.disabled);
   for (const control of controls) control.disabled=true;
@@ -195,7 +195,7 @@ $('movie').onclick=async()=>{
   let encoder,encodingError;
   try {
     const settings={codec:'vp09.00.10.08',width:off.width,height:off.height,framerate:1/interval,bitrate:4000000};
-    if (!(await VideoEncoder.isConfigSupported(settings)).supported) throw Error('当前浏览器无法编码 VP9，可导出轨迹。');
+    if (!(await VideoEncoder.isConfigSupported(settings)).supported) throw Error('This browser cannot encode VP9. You can still save the trace.');
     const mux=new Muxer({target:new ArrayBufferTarget(),video:{codec:'V_VP9',width:off.width,height:off.height,frameRate:1/interval}});
     encoder=new VideoEncoder({output:(chunk,meta)=>mux.addVideoChunk(chunk,meta),error:e=>{encodingError=e;}});
     encoder.configure(settings);
@@ -206,19 +206,19 @@ $('movie').onclick=async()=>{
       try{encoder.encode(frame,{keyFrame:i%60===0});}finally{frame.close();}
       if (i%8===0 || encoder.encodeQueueSize>8) {
         if(encodingError)throw encodingError;
-        await encoder.flush();update();$('mode').textContent='正在导出视频';
+        await encoder.flush();update();$('mode').textContent='Exporting video';
         await new Promise(resolve=>setTimeout(resolve,0));
       }
     }
     if(encodingError)throw encodingError;
     if (!cancelExport) {
       await encoder.flush();mux.finalize();
-      download(mux.target.buffer,modelKey+'-motion.webm','video/webm');message('已按仿真时间导出视频。');
-    } else message('已取消视频导出。');
+      download(mux.target.buffer,modelKey+'-motion.webm','video/webm');message('Video exported using simulation timestamps.');
+    } else message('Video export cancelled.');
   } catch(err) {report(err);}
   finally {
     if(encoder && encoder.state!=='closed')encoder.close();
-    busy=false;exporting=false;$('movie').textContent='导出视频';
+    busy=false;exporting=false;$('movie').textContent='Export video';
     for(const control of controls)control.disabled=false;
     seek(previous);
   }
@@ -238,23 +238,23 @@ $('load').onclick=()=>$('runfile').click();
 $('runfile').onchange=async e=>{
   const file=e.target.files[0];e.target.value='';if(!file||busy)return;
   try {
-    if (file.size>64*1024*1024) throw Error('轨迹文件超过 64 MiB');
+    if (file.size>64*1024*1024) throw Error('Trace exceeds 64 MiB');
     const r=JSON.parse(await file.text()),model=catalog[r.key];
     if (r.format!=='string-world-arm/1'||!model||r.engine!==mj.mj_versionString()||model.digest!==r.digest)
-      throw Error('轨迹版本、后端或模型指纹不匹配');
+      throw Error('Trace version, backend or model fingerprint mismatch');
     if (!Array.isArray(r.frames)||!r.frames.length||r.frames.length>maxFrames||!Number.isInteger(r.frame)||r.frame<0||r.frame>=r.frames.length)
-      throw Error('无效的轨迹帧范围');
+      throw Error('Invalid trace frame range');
     const p=checkedParams(r.key,r.parameters),rowLength=r.frames[0]?.length;
-    if (!Number.isInteger(rowLength)||r.frames.some(f=>!Array.isArray(f)||f.length!==rowLength||!f.every(Number.isFinite))) throw Error('轨迹包含无效状态');
+    if (!Number.isInteger(rowLength)||r.frames.some(f=>!Array.isArray(f)||f.length!==rowLength||!f.every(Number.isFinite))) throw Error('The trace contains an invalid state');
     const shadow=await pack(r.key);
     const test=compileScene(mj,shadow.xml.replace(/\{(upper|fore|payload)\}/g,(_,k)=>String(p[k])),shadow.files,model.tcp);
     try {
       if (rowLength!==test.buffer.GetElementCount()||r.substeps!==test.substeps||
-        r.frames.some((f,i)=>Math.abs(f[0]-i*test.dt*test.substeps)>1e-6)) throw Error('轨迹状态维度或时间基不匹配');
+        r.frames.some((f,i)=>Math.abs(f[0]-i*test.dt*test.substeps)>1e-6)) throw Error('Trace dimensions or time base mismatch');
     } finally {test.dispose();}
     if (!await activate(r.key,p)) return;
-    branches.push({name:'导入 '+branches.length,frames:r.frames.map(f=>Float64Array.from(f))});branchIndex=branches.length-1;
-    updateBranches();seek(r.frame);message('已恢复轨迹。');
+    branches.push({name:'Imported '+branches.length,frames:r.frames.map(f=>Float64Array.from(f))});branchIndex=branches.length-1;
+    updateBranches();seek(r.frame);message('Trace restored.');
   } catch(err){report(err);}
 };
 $('ref').onclick=()=>$('videofile').click();
@@ -276,5 +276,5 @@ try {
   await activate('custom',defaults('custom'));
   requestAnimationFrame(animate);
 } catch(error) {
-  $('mode').textContent='加载失败';report(error);
+  $('mode').textContent='Load failed';report(error);
 }

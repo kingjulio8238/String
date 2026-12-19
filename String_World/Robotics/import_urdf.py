@@ -112,7 +112,7 @@ def convert(urdf, config, packages, output):
         data=mujoco.MjData(checked)
         mujoco.mj_resetDataKeyframe(checked,data,checked.key("home").id)
         mujoco.mj_forward(checked,data)
-        manifest={"label":config["label"],"kind":"导入设计模型","tcp":"lab_tool_point","parameters":{},
+        manifest={"label":config["label"],"kind":"Imported robot","tcp":"lab_tool_point","parameters":{},
                   "xml":"scene.xml","assets":sorted(mesh_files),
                   "source_urdf_sha256":hashlib.sha256(urdf.read_bytes()).hexdigest(),
                   "drive_spec":config,"native_backend":mujoco.__version__,

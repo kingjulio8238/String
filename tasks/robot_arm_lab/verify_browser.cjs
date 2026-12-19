@@ -66,7 +66,7 @@ async function main(file,output) {
     const inputRecord=JSON.parse(fs.readFileSync(path.join(output,'branch.json')));
     inputRecord.digest='wrong-model';
     await page.locator('#runfile').setInputFiles({name:'different.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(inputRecord))});
-    await watch('#message','text','不匹配');
+    await watch('#message','text','mismatch');
     assert.deepEqual(errors,[]);
     console.log('Three offline models, saved states, branch, seek, reload, design recompilation, video encoding and reference synchronization passed.');
   } finally {await browser.close();}

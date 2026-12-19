@@ -88,7 +88,7 @@ def import_check(work):
     <inertia ixx=".006" ixy="0" ixz="0" iyy=".009" iyz="0" izz=".009"/></inertial>
     <collision><origin xyz=".1 0 0"/><geometry><box size=".2 .04 .04"/></geometry></collision>
     </link></robot>''')
-    spec={"label":"校核转台","flange":"arm","tcp_xyz_m":[.2,0,0],"tcp_wxyz":[1,0,0,0],
+    spec={"label":"Test turntable","flange":"arm","tcp_xyz_m":[.2,0,0],"tcp_wxyz":[1,0,0,0],
           "drives":{"axis":{"home_rad":0,"kp_Nm_per_rad":10,"kd_Nms_per_rad":1}}}
     convert(urdf,spec,{},work/"bundle")
     scene=work/"bundle/scene.xml"
