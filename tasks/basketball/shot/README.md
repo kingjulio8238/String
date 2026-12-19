@@ -1,23 +1,30 @@
-# O01.shot · 全身投篮与动作来源
+# O01.shot · Whole-body shooting
 
-任务由 String World 的 O01 篮球工作区维护。它和[走动、慢跑运球](../drills/README.md)共用 [Humanoid 入口](../../../String_Agent/docs/HUMANOID.md)、G1 与双 W02 关节定义、运动学和执行器检查。目标是从一个持球初态生成出手与收势动作，并区分设计姿态、下发角度、关节响应和篮球运动。
+This task starts with a held ball and generates the release and follow-through. It shares the [humanoid entry point](../../../String_Agent/docs/HUMANOID.md), G1 and dual W02 joint definitions, kinematics and actuator checks with the [walking and jogging drills](../drills/README.md). The records distinguish design poses, transmitted targets, joint response and ball motion.
 
-## 控制信号从哪里来
+## How the commands are generated
 
-1. [build.py](build.py) 接收 O01-B 静态模型和 [shot.json](shot.json) 里的已拟合参数。[set_shot.py](set_shot.py) 根据站姿、手掌方向、持球间隙、下蹲和伸展节奏，用双腿和手臂的逆运动学生成 169 个设计姿态，采样间隔 20 ms。
-2. [共享规划函数](../../../String_Agent/humanoid/planning.py) 求逆动力学、修正压力中心，在脚底分配支撑后，插值出 2 ms 间隔的关节位置目标。预览使用平地和固定朝向的参考骨盆。实际积分时骨盆自由运动。
-3. [corrections.py](corrections.py) 与任务控制器应用事先拟合的出手方案。方案有 44 个覆盖 29 个本体轴的插值节点、双手弯曲与预载参数，随后还有 44 组修正，包括 36 组样条、7 组限速平滑和 1 组逐点修正。第 37 组直接写入 470 个采样时刻、29 个关节上的 2,044 个目标值。写入前后都会校验整张目标表。拟合已经使用这一工况的仿真反馈，复现不需要重新搜索。控制器没有调用 SONIC、Metaphor 或其他学习模型。
-4. 每次下发 71 个以弧度为单位的角度，共 1,680 次。direct 使用双精度。scheduled 将本体与两只手的指令分成三路、转成 float32 并提前两拍排队。本例的模拟延迟为 0 至 2 拍，无丢包，每条指令都能按时执行。这两个模式只描述发送方式。
-5. [String World Robotics](../../../String_World/Robotics/session.mjs) 用 ArmSession 和 MuJoCo WebAssembly 3.7.0 以 4 kHz 积分。高层按时间表发送目标，没有在线视觉纠偏。底层在每次积分时用关节角度和速度反馈计算 `clip(Kp × (q_ref − q) − Kd × qdot, τmin, τmax)`。除初始化外，不写入骨盆位姿、球的轨迹或外力。被动篮网由 [basket.py](basket.py) 加入。
-6. 坐标采用右手系，X 指向篮筐、Y 朝机器人左侧、Z 向上。长度为 m，时间为 s，质量为 kg，关节角为 rad，力矩为 N·m。模型先列本体和手指关节，篮网和篮球的状态不属于 action。
+1. [build.py](build.py) reads the static O01-B model and fitted parameters in [shot.json](shot.json). [set_shot.py](set_shot.py) uses leg and arm inverse kinematics to produce 169 design poses at 20 ms intervals. The inputs describe stance, palm directions, ball clearance and the timing of the dip and extension.
+2. [Shared planning functions](../../../String_Agent/humanoid/planning.py) solve inverse dynamics, correct the center of pressure, distribute foot support and interpolate joint targets at 2 ms intervals. The preview assumes a level floor and a fixed reference pelvis orientation. The pelvis moves freely during integration.
+3. [corrections.py](corrections.py) and the task controller apply a fitted release. It uses 44 interpolation knots across 29 body axes, hand flexion and preload parameters, then 44 correction groups. These include 36 spline groups, seven rate-limited smoothing groups and one pointwise group. Group 37 writes 2,044 targets at 470 sample times across 29 joints. The full table is checked before and after the change. The fit already used simulation feedback for this condition. Reproduction requires no search or pretrained policy.
+4. The controller sends 1,680 commands of 71 joint angles in radians. `direct` uses double precision. `scheduled` splits the body and two hands into three float32 streams and queues commands two ticks ahead. This test simulates delays of zero to two ticks without packet loss. All commands meet their scheduled times. These modes specify delivery only.
+5. [String World Robotics](../../../String_World/Robotics/session.mjs) integrates at 4 kHz with `ArmSession` and MuJoCo WebAssembly 3.7.0. The upper layer follows the schedule without online vision corrections. Each integration step computes `clip(Kp × (q_ref − q) − Kd × qdot, τmin, τmax)` from joint position and velocity. After initialization the controller leaves the pelvis pose, ball trajectory and external forces to the simulation. [basket.py](basket.py) adds the passive net.
+6. In the right-handed frame, X points toward the basket, Y to the robot’s left and Z up. Units are m, s, kg, rad and N·m. The body and finger joints come first in the model. Only those joints receive commands. Ball and net state are separate.
 
-## 复现
+## Reproduce the shot
 
-从 String World 仓库根目录运行。用外部的 `SW_OUT` 保存生成文件。需要 Python 3.11、NumPy 2.4.6、SciPy 1.17.1、MuJoCo 3.7.0、PyYAML、Node.js 22 及相同版本的 `@mujoco/mujoco`。`MJ_WASM` 指向含 `mujoco.js` 与 `mujoco.wasm` 的目录。`O01_MODEL` 指向 O01-B.xml，SHA-256 为 `c53dc65e16f6013a1f25ec2039a496724e8e1da1fc542185c7cf7a1d2cbeaf5f`。源文件与项目自带模型的对应关系见 [model_inputs.json](model_inputs.json)。
+Run from the repository root with an external `SW_OUT`. The reference environment uses Python 3.11, NumPy 2.4.6, SciPy 1.17.1, MuJoCo 3.7.0, PyYAML, Node.js 22 and `@mujoco/mujoco` 3.7.0. Point `MJ_WASM` at the directory containing `mujoco.js` and `mujoco.wasm`. To override the default model for a manual build, set `O01_MODEL` to `O01-B.xml` with SHA-256 `c53dc65e16f6013a1f25ec2039a496724e8e1da1fc542185c7cf7a1d2cbeaf5f`. See [model_inputs.json](model_inputs.json) for the mapping to bundled assets.
 
 ```bash
-export H4D_PYTHON="$(command -v python)"
+export H4D_PYTHON="${H4D_PYTHON:-$(command -v python3)}"
 export SW_SOLVER="$PWD/String_World"
+if [[ -z "${O01_MODEL:-}" ]]; then
+  if [[ -f "$PWD/inputs/O01-B.xml" ]]; then
+    O01_MODEL="$PWD/inputs/O01-B.xml"
+  else
+    O01_MODEL="$("$H4D_PYTHON" -B tasks/basketball/court.py)"
+  fi
+fi
 module=tasks/basketball/shot
 h=String_Agent/harness.sh
 d="$SW_OUT/O01-shot/scheduled"
@@ -27,25 +34,25 @@ bash "$h" humanoid run "$d/task.json" "$d/run"
 bash "$h" humanoid verify "$d/run"
 ```
 
-也可以使用[篮球任务统一入口](../CONTROLS.md)。先运行 `bash tasks/basketball/basketball.sh shot`，即可在无需历史结果的情况下生成动作、仿真并用新状态评分。
+The [basketball launcher](../CONTROLS.md) also supports `bash tasks/basketball/basketball.sh shot`. It builds, simulates and scores new states without historical results.
 
-复现 direct 时用新的输出目录并指定 `--delivery direct`。如需生成其它短任务，使用 [Humanoid API](../../../String_Agent/humanoid/program.py) 绑定新的 rig、控制器、场景和具名位置目标。上述拟合参数只适用原模型，不能移用到其它身高、惯量或球位。
+Use a fresh output directory and `--delivery direct` to reproduce direct delivery. For other tasks the [humanoid API](../../../String_Agent/humanoid/program.py) binds a rig, controller, scene and named joint targets. These parameters were fitted for one model, height, inertia and ball position.
 
-`actions.npz` 只有三个字段。`joints` 是模型关节名，`targets_rad` 是形状为 1680 × 71 的实际发送目标，`dt_s` 为 0.002。`design.npz` 另存设计姿态和离线修正前后的角度。`generation.json` 列出 47 个处理阶段的变化量和内容摘要。`task.json` 绑定源码、静态输入、控制表和场景。`run/` 保存验证回执、状态、命令以及逐积分步的关节反馈。
+`actions.npz` contains three fields. `joints` holds joint names, `targets_rad` is the transmitted 1680 × 71 array and `dt_s` is 0.002. `design.npz` preserves design poses and angles before and after offline corrections. `generation.json` records changes and digests across 47 stages. `task.json` binds the source, static inputs, control table and scene. `run/` contains receipts, states, commands and joint feedback for each integration step.
 
-## 验收与限制
+## Acceptance and limits
 
-`humanoid verify` 校验执行时绑定的输入、输出完整性和数值复算。另设可选的历史一致性检查。只有这一步会读取以前的场景、状态和指令。`O01_REFERENCE` 对应 scheduled 的 `O01_command_timing/results/queued/shot/0` 或 direct 的 `drills/runs/rLpd0`。scheduled 可用 `O01_VIDEO` 指向同一次 168 帧、50 fps 的原有说明视频，需 ffprobe。direct 省略 `--video`。
+`humanoid verify` checks the bound inputs, output integrity and numerical replay. The optional historical comparison below is the only step that reads previous scenes, states and commands. Point `O01_REFERENCE` at `O01_command_timing/results/queued/shot/0` for scheduled delivery or `drills/runs/rLpd0` for direct. For the scheduled shot, `O01_VIDEO` can point to the corresponding 168-frame, 50 fps explanatory film. This check needs ffprobe. Omit `--video` for direct delivery.
 
 ```bash
 "$H4D_PYTHON" -B "$module/check.py" "$d/run" --reference "$O01_REFERENCE" \
   --out "$d/evidence" --video "$O01_VIDEO"
 ```
 
-[check.py](check.py) 要求场景、位置命令、状态二进制与同一工况的历史记录逐字节一致。用 13,440 步的实际角度与速度独立重算 954,240 个力矩，最大绝对误差须低于 10⁻⁷ N·m。可查 `evidence/check.json`、`servo.csv` 以及可选的 `O01_actions.html`。浏览器验收用 `node tasks/basketball/shot/browser.cjs "$d/evidence/O01_actions.html" "$d/browser"`，需 Playwright 和 Chromium。可通过 `CHROME` 和 `PLAYWRIGHT_MODULE` 指定安装位置。
+[check.py](check.py) requires a byte-for-byte match with the historical scene, position commands and binary states for the same condition. It independently recomputes 954,240 torques from measured positions and velocities over 13,440 steps. Maximum absolute error must be below 10⁻⁷ N·m. Inspect `evidence/check.json`, `servo.csv` and the optional `O01_actions.html`. For the browser check run `node tasks/basketball/shot/browser.cjs "$d/evidence/O01_actions.html" "$d/browser"` with Playwright and Chromium. Set `CHROME` and `PLAYWRIGHT_MODULE` to override their locations.
 
-这是在单一初态下的仿真复现。投篮结果由接触积分产生。复现旧结果无法说明在其它初态也会命中，也没有实机测试。`generate.py` 保留了面向旧 O01_command_timing/src 的输入适配器，便于独立核对。日常生成从 `build.py` 进入即可。
+Contact integration determines the shot outcome for a single initial state. This reproduction establishes neither generalization to other starts nor physical robot performance. `generate.py` retains an adapter for independent comparisons with the older `O01_command_timing/src` inputs. Use `build.py` for normal generation.
 
-## 来源
+## Sources
 
-任务特有计算与 [shot.json](shot.json) 取自 O01_command_timing 和 O01_basketball 的 rLpd0 试验。重用双臂手掌、脚部运动学以及 harness 的标准规划与验证模块。关节速度上限来自项目的 G1 URDF 和 W02 元数据。踝传动几何依照项目既有实现，保留了 [NOTICE](references/ankle/NOTICE)、[Apache 2.0 许可](references/ankle/LICENSE) 和 [Unitree 许可](references/ankle/LICENSE-UNITREE)。
+Task-specific computations and [shot.json](shot.json) come from the rLpd0 trials in O01_command_timing and O01_basketball. The task reuses palm and foot kinematics and the harness planning and verification modules. Joint speed limits come from the G1 URDF and W02 metadata. The ankle transmission follows the existing project implementation with its [notice](references/ankle/NOTICE), [Apache 2.0 license](references/ankle/LICENSE) and [Unitree license](references/ankle/LICENSE-UNITREE).

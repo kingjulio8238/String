@@ -1,22 +1,22 @@
 # O01 Basketball Olympics
 
-[人形任务目录](../CONTROLS.md) · [String World 的人形入口](../../../String_Agent/docs/HUMANOID.md) · [关节输入与模型](../drills/README.md)
+[Basketball controls](../CONTROLS.md) · [Humanoid interface](../../../String_Agent/docs/HUMANOID.md) · [Joint inputs and model](../drills/README.md)
 
-三项分解、一次连续进攻、一次一对一。体前换手和胯下换手放在同一个分解任务中，逐项打分。五项均由静态 G1 EDU 模型生成。只用代码和离线拟合参数生成关节动作，没有加载 SONIC、Metaphor 或学习策略。所有结果限于特定仿真工况。
+The suite has three individual drills, a continuous attack and a one-on-one sequence. One drill combines the crossover and between-the-legs change and scores them separately. Code and offline fits generate the motion from a static G1 EDU model without a pretrained policy. Results apply to the tested simulation conditions.
 
-| ID | 内容 | 时长 | 前进 | 迈步 | 完整回弹 |
+| ID | Action | Duration | Advance | Steps | Complete bounces |
 | --- | --- | ---: | ---: | ---: | ---: |
-| [O01.olympics.run](#run) | 小步慢跑运球 | 3.86 s | 1.705 m | 9 | 7 |
-| [O01.olympics.change](#change) | 行进中右到左体前、左到右胯下 | 3.28 s | 1.535 m | 7 | 6 |
-| [O01.olympics.pullup](#pullup) | 运球减速、收球、腾空跳投 | 5.56 s | 0.885 m | 6 | 4 |
-| [O01.olympics.chain](#chain) | 四个动作一气完成 | 9.52 s | 2.773 m | 14 | 12 |
-| [O01.olympics.duel](#duel) | 晃开原创 37 号后急停跳投 | 9.52 s | 2.773 m | 14 | 12 |
+| [O01.olympics.run](#run) | Jog and dribble | 3.86 s | 1.705 m | 9 | 7 |
+| [O01.olympics.change](#change) | Moving right-to-left crossover and left-to-right between the legs | 3.28 s | 1.535 m | 7 | 6 |
+| [O01.olympics.pullup](#pullup) | Slow down, gather and shoot in the air | 5.56 s | 0.885 m | 6 | 4 |
+| [O01.olympics.chain](#chain) | All four actions in sequence | 9.52 s | 2.773 m | 14 | 12 |
+| [O01.olympics.duel](#duel) | Get past defender 37 and take a pull-up | 9.52 s | 2.773 m | 14 | 12 |
 
-## 运行与复核
+## Run and verify
 
-从仓库或源码包根目录运行。环境使用 Python 3.11、NumPy 2.4.6、SciPy 1.17.1、PyYAML、MuJoCo 3.7.0、Node.js 18.19.1 和 `@mujoco/mujoco` 3.7.0。代码使用单线程 BLAS。求解器路径默认是本树的 `String_World`，可用 `SW_SOLVER` 指定。请用绝对路径设置 `H4D_PYTHON`、`MJ_WASM`、`SW_OUT` 和 `O01_MODEL`。分别对应 Python、JavaScript 包目录、仓库外的新结果目录和未添加初态的 O01-B.xml。源码包默认带 `inputs/O01-B.xml`，可省略 `O01_MODEL`。
+Use the checkout or source pack root. The reference environment uses Python 3.11, NumPy 2.4.6, SciPy 1.17.1, PyYAML, MuJoCo 3.7.0, Node.js 18.19.1, `@mujoco/mujoco` 3.7.0 and single-threaded BLAS. The solver defaults to `String_World` in this tree. Set `SW_SOLVER` to override it. Use absolute paths for `H4D_PYTHON` (interpreter), `MJ_WASM` (JavaScript package directory), `SW_OUT` (fresh external output directory) and optionally `O01_MODEL` (O01-B.xml before adding an initial state). The source pack supplies `inputs/O01-B.xml` by default. A checkout derives the same file from the bundled scene. Set `O01_MODEL` only to override this choice.
 
-模型 SHA-256 为 `c53dc65e16f6013a1f25ec2039a496724e8e1da1fc542185c7cf7a1d2cbeaf5f`。这个版本使用 B 型腕件和双 Sharpa W02。重新标定不同机器人时应同时复查执行器、关节顺序和接触参数。入口不会覆写已有目录。
+The model SHA-256 is `c53dc65e16f6013a1f25ec2039a496724e8e1da1fc542185c7cf7a1d2cbeaf5f`. This variant has B wrist adapters and two Sharpa W02 hands. Check actuators, joint order and contact parameters again when calibrating another robot. The launcher refuses to overwrite an existing run.
 
 ```bash
 bash tasks/basketball/olympics.sh all
@@ -28,50 +28,50 @@ bash String_Agent/harness.sh humanoid trace "$suite/duel/guard/trial" left_shoul
 "$H4D_PYTHON" -B tasks/basketball/olympics/test_olympics.py
 ```
 
-也可用 `bash tasks/basketball/basketball.sh olympics all`。单项运行时把 `all` 改为下文任一短名，结果写入 `$SW_OUT/O01/olympics/<短名>/<短名>`，用上一级目录复核。输入与路径由任务清单绑定。源码或本次执行目录移动后应从源码包重新生成。
+Alternatively, run `bash tasks/basketball/basketball.sh olympics all`. Replace `all` with any short name below for a single task. Results go to `$SW_OUT/O01/olympics/<name>/<name>`. Verify from the parent directory. The task manifest binds input identities and paths. Regenerate from source after moving the code or run directory.
 
-## 控制与数据
+## Controls and records
 
-[play.py](play.py) 从未加初态的模型启动，整合 [G1 行进与投篮编译器](../drills/drive.py)、[本组接触与动作计划](olympic_motion.py) 和 [运动参数](olympic_design.json)。每台机器人每 2 ms 发一组 71 维关节角指令，单位 rad。G1 的 12 个腿轴、3 个腰轴、14 个臂轴和每只手的 21 个指轴共用这一时钟。执行器每 0.25 ms 根据位置、速度误差更新限幅 PD 力矩，8 步换一条指令。
+[play.py](play.py) starts from the model without its initial state. It combines the [G1 drive and shot compiler](../drills/drive.py), [movement and contact plan](olympic_motion.py) and [fitted parameters](olympic_design.json). Each robot receives 71 joint angles in radians every 2 ms. The same clock drives 12 leg joints, three waist joints, 14 arm joints and 21 joints per hand. Actuators update limited PD torques from joint positions and velocities every 0.25 ms, eight steps per command.
 
-动作代码用脚步时序和足底受力中心预览生成骨盆、屈膝、转腰、肩肘和手掌参考。逆运动学求关节角，逆动力学估算力矩，接触仿真用于离线拟合局部修正，部分参数细到单次采样。生成的参考轨迹不直接控制物理状态。初态之后，球、骨盆和网绳由求解器推进。无逐帧改位、吸附、视频姿势驱动或对手实时决策。上一代 drive-coupled 有额外的球位反馈，这组五项仅在关节 PD 环内使用反馈。换手与投篮按预先生成的计划定时执行。
+Step timing and a center-of-pressure preview generate references for the pelvis, knees, waist, shoulders, elbows and palms. Inverse kinematics solves angles and inverse dynamics estimates torques. Contact simulation informs offline corrections, some as fine as one sample. After initialization the solver advances the ball, pelvis and net without per-frame pose edits, adhesion or video pose targets. All five sequences use timed plans with feedback at the joint PD level. The earlier `drive-coupled` experiment also uses ball observations. The defender follows a fixed plan.
 
-[人形模块](../../../String_Agent/humanoid) 管理输入、命名关节、运行和数值复核。任务代码负责篮球运动与验收。每次生成静态带单个 home 的 scene.xml、actions.npz、generation.json、task.json、execution.json 和 verification.json。trial 下的 trajectory.npz 保留 500 Hz 的姿态、速度、指令和边界力矩，support.npz 记录 4 kHz 的足底、关节与力矩，contacts.json 记录接触。score.json 包括运动、球路、腾空、踝机构和判据。suite.json 汇总已选的任务。
+The [humanoid module](../../../String_Agent/humanoid) manages inputs, named joints, execution and numerical verification. The task code owns basketball motion and scoring. Each run produces `scene.xml` with one home state, `actions.npz`, `generation.json`, `task.json`, `execution.json` and `verification.json`. In `trial/`, `trajectory.npz` stores poses, velocities, commands and command-boundary torques at 500 Hz. `support.npz` records feet, joints and torques at 4 kHz. `contacts.json` records collisions. `score.json` covers movement, ball path, flight, ankle mechanism and checks. `suite.json` summarizes the selected tasks.
 
-[olympic_checks.py](olympic_checks.py) 以独立复核的轨迹计分。每次完整回弹都要从手到地再到手，相邻拍间距在 0.20 和 0.70 s 之间。检查双脚与击球时间重叠、关节运动、非手部触球、空中速度和旋转、躯干姿态、支撑漂移、限速、踝连杆工作区和估算电机力矩。踝部检查是拟合机构的数值估算。该试验没有实机载荷或关节安全认证。更换编译环境、初态、球压或动作参数后需重新验收。
+[olympic_checks.py](olympic_checks.py) scores independently verified trajectories. A complete bounce goes from hand to floor to hand, with 0.20–0.70 s between successive bounces. Checks cover foot support relative to dribble times, joint motion, contact outside the hands, airborne speed and spin, trunk orientation, support drift, speed limits, ankle linkage workspace and estimated motor torque. The ankle results are numerical estimates for a fitted mechanism. The study provides no physical load or joint safety certification. Recheck after changes to compiler environment, initial state, ball pressure or motion parameters.
 
 <a id="run"></a>
 ## O01.olympics.run
 
-用 `bash tasks/basketball/olympics.sh run`。从 [run.json](../drills/run.json) 编译慢跑和右手运球，采用本组路线初态。至少交替迈 9 步，前进超过 1.60 m，至少五次双脚离地超过 25 ms，7 拍回手并减速。速度和腾空幅度有限。
+Run `bash tasks/basketball/olympics.sh run`. The generator compiles jogging and a right-hand dribble from [run.json](../drills/run.json) using this route’s start state. Require at least nine alternating steps, over 1.60 m of advance, at least five intervals with both feet airborne for over 25 ms, seven returns and deceleration. The simulated jog has limited speed and flight height.
 
 <a id="change"></a>
 ## O01.olympics.change
 
-用 `bash tasks/basketball/olympics.sh change`。先从静止执行 730 条接近指令，独立复核后保留该时刻的位置和速度，作为本项第零帧。随后 6 拍、至少 7 步。体前右到左和胯下左到右必须连续完成，两个窗口各前进超过 0.15 m。检查球相对两踝连线的位置、穿过时的高度、接手冲量与腿部间距。详细几何见 [score_exchange.py](../drills/score_exchange.py)。短项时钟比整套早 1.46 s。
+Run `bash tasks/basketball/olympics.sh change`. Integrate and verify 730 approach commands from rest. Use the resulting positions and velocities as frame zero. Follow with six bounces and at least seven steps. Complete a right-to-left crossover, then a left-to-right change between the legs. Each window needs more than 0.15 m of advance. Check the ball relative to the ankle line, crossing height, receiving impulse and leg clearance with [score_exchange.py](../drills/score_exchange.py). Add 1.46 s to the drill clock to find the corresponding time in the chain.
 
 <a id="pullup"></a>
 ## O01.olympics.pullup
 
-用 `bash tasks/basketball/olympics.sh pullup`。使用从静止计算并复核的 1,980 条接近指令后的动态初态。再运球 4 拍、至少 5 步。收球前 0.59 s 骨盆前向速度应超过 0.30 m/s，收球时绝对值低于 0.12 m/s。双手开始承载的时差小于 25 ms，举球期间两手共同承载的时间占比大于 70%。出手时双脚须离地，腾空超过 100 ms，足底净空峰值超过 20 mm。向下过筐时球心偏差小于 50 mm、无碰圈碰板，并在落地后站稳。短项时钟比整套早 3.96 s。
+Run `bash tasks/basketball/olympics.sh pullup`. Start from the verified dynamic state after 1,980 approach commands from rest. Continue for four bounces and at least five steps. Forward pelvis speed must exceed 0.30 m/s at 0.59 s before the gather and fall below 0.12 m/s in absolute value at the gather. The two hands start taking load less than 25 ms apart and share it for over 70% of the lift. Both feet must be clear at release, with over 100 ms in flight and over 20 mm peak sole clearance. The descending ball center must pass within 50 mm of the rim center without rim or board contact. The robot must stabilize after landing. Add 3.96 s to the drill clock for the corresponding chain time.
 
 <a id="chain"></a>
 ## O01.olympics.chain
 
-用 `bash tasks/basketball/olympics.sh chain`。共 4,760 条指令和 38,080 个连续物理步。只用一次初态。至少 14 次交替迈步，前进超过 2.55 m，跑动中至少三次双脚离地超过 25 ms，完成 12 拍和两次指定换手，随后通过急停、起跳、空中出手、穿网和站稳检查。体前和胯下期间分别前进约 244 mm 和 239 mm。胯下时球心穿过脚踝平面的高度约 303 mm。500 Hz 样本中最近腿部间距约 6.1 mm，4 kHz 接触记录未发现腿触球。
+Run `bash tasks/basketball/olympics.sh chain`. From one initial state, 4,760 commands span 38,080 continuous physics steps. The checks require at least 14 alternating steps, over 2.55 m of progress, at least three running flight intervals longer than 25 ms, 12 bounces, both changes of hand, a stop, takeoff, airborne release, passage through the net and balance. The crossover and between-the-legs windows advance about 244 mm and 239 mm. Ball center height at the ankle plane is about 303 mm for the latter. The 500 Hz samples show a minimum leg clearance near 6.1 mm. The 4 kHz contacts record no leg–ball impact.
 
 <a id="duel"></a>
 ## O01.olympics.duel
 
-用 `bash tasks/basketball/olympics.sh duel`。进攻指令与整套相同。由 [defense_motion.py](defense_motion.py) 独立生成后撤、向错误一侧横移、转身和伸手动作。37 号为原创人形防守者。进攻与防守分别通过人形模块的 WASM 执行和独立原生数值复核。防守分支为 `guard/trial`，ID 为 `O01.olympics.duel.guard`。
+Run `bash tasks/basketball/olympics.sh duel`. Offense uses the chain commands. [defense_motion.py](defense_motion.py) generates the retreat, wrong-way slide, turn and reach of an original humanoid defender, number 37. Offense and defense each run through the humanoid WASM backend and independent native verification. The defense run is `guard/trial` with ID `O01.olympics.duel.guard`.
 
-[match_court.py](match_court.py) 还将两台浮动机器人、一个球与 36 段柔性网绳放进同一原生 MuJoCo 场景。它复制关节、执行器、碰撞体以及全部 14 条固定肌腱约束，打开双方之间及球对防守者的碰撞，按 142 列控制量重新积分。双人场景没有第二套 WASM 求解。验收时将同场状态与两个单机求解交叉比对。两侧无身体接触是本次设计的预期结果。
+[match_court.py](match_court.py) also integrates both floating robots, one ball and 36 flexible net segments in one native MuJoCo scene. It copies joints, actuators, colliders and all 14 fixed tendon constraints, enables robot–robot and ball–defender collisions and integrates the 142-column control array. This joint scene runs on the native backend only. Verification compares its states against the two individual runs. No body contact is expected in this design.
 
-[guard_checks.py](guard_checks.py) 检查防守后撤和交替落脚、反向横移、突破、转体与举手时序。在两人最近处和出手时均要求防守者仍在有效距离内。每个 0.25 ms 物理步检查碰撞和最近距离，距离记录上限为 250 mm，凸体查询退化时采用保守的包围体下界。复核文件为 match.json、guard/score.json 和 paired 下的 scene.xml、trajectory.npz、report.json。验收需要无碰撞，最近间隙大于 35 mm，并用双人场景的真实球位再次检查过筐。防守时机为预编排，不声称战术泛化或自主对抗。
+[guard_checks.py](guard_checks.py) checks the retreat, alternating foot placement, slide, drive, turn and raised-hand timing. The defender must remain in range at closest approach and release. Every 0.25 ms step checks collision and clearance. Distances are capped at 250 mm. Degenerate convex queries use a conservative lower bound from bounding volumes. Inspect `match.json`, `guard/score.json` and the `paired/` scene, trajectory and report files. Acceptance requires no collision, a minimum gap over 35 mm and a second basket check using the actual ball state in the paired scene. The defender is choreographed. This experiment does not evaluate autonomous competition or tactical generalization.
 
-## 技术参考
+## Technique references
 
-- [NBA 体前变向接急停跳投](https://www.nba.com/watch/video/allen-iverson-crossover-and-pull-up-jumper-vs-bulls-in-1997)与[胯下运球](https://www.nba.com/watch/video/2017/10/11/0011700060-bos-cha-play-3)
-- [Jr. NBA 行进换手](https://jr.nba.com/basketball-practice-plans/rookie/page/10/)和[起跳脚步](https://jr.nba.com/basketball-practice-plans/mvp/page/7/)
+- [Crossover into a pull-up](https://www.nba.com/watch/video/allen-iverson-crossover-and-pull-up-jumper-vs-bulls-in-1997) and [between-the-legs dribble](https://www.nba.com/watch/video/2017/10/11/0011700060-bos-cha-play-3)
+- Jr. NBA [moving changes of hand](https://jr.nba.com/basketball-practice-plans/rookie/page/10/) and [jump footwork](https://jr.nba.com/basketball-practice-plans/mvp/page/7/)
 
-只参考一般技术顺序和脚步要点。没有合入球员影像、人脸或真人动作捕捉轨迹。
+These links informed general technique and footwork. The package contains no player footage, face data or human motion-capture trajectories.

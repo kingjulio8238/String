@@ -1,31 +1,31 @@
-# 人形短任务 · O01
+# Whole-body basketball controls
 
-[人形模块](../../String_Agent/docs/HUMANOID.md) 是 String World harness 的浮动基座入口。这些篮球任务共用 Unitree G1 EDU 29 轴、两只 Sharpa W02 各 21 轴和同一个静态 O01-B.xml。原来的双臂和手部工作台保持原样。
+The [humanoid module](../../String_Agent/docs/HUMANOID.md) is the harness entry point for a floating base. These tasks share a Unitree G1 EDU with 29 body joints, a pair of Sharpa W02 hands with 21 joints each and one static `O01-B.xml`. The bimanual and hand workbenches retain their own interfaces.
 
-| 任务 | 生成器 | 主要检查 |
+| Task | Generator | Main checks |
 | --- | --- | --- |
-| O01.olympics.run | [慢跑运球](olympics/README.md#run) | 支撑交替、跑动腾空、7 拍回手 |
-| O01.olympics.change | [行进双换手](olympics/README.md#change) | 右到左体前，左到右胯下，每次都继续前进 |
-| O01.olympics.pullup | [急停跳投](olympics/README.md#pullup) | 减速、双手收球、腾空出手、入网和着地 |
-| O01.olympics.chain | [连续整套](olympics/README.md#chain) | 同一初态、12 拍、14 步、两次换手、跳投 |
-| O01.olympics.duel | [一对一](olympics/README.md#duel) | 原创 37 号横移、回防、举手，同场 142 轴验算 |
-| O01.drive-coupled | [29 轴运球反馈](drills/README.md#o01drive-coupled-29-轴运球反馈) | 走跑中同时更新双腿、腰和双臂，接着收球、举球、跳投、落地并恢复平衡 |
-| O01.drive-control | [全身反馈](drills/README.md#o01drive-control-全身反馈) | 观测球、骨盆和腰腿，在运球、举球、投篮、着地和恢复中逐段修正目标，保留右臂组与固定参考组 |
-| O01.drive | [行进运球接跳投](drills/drive.py) | 从行走变为慢跑，收球后起跳投篮，检查手球接触、蹬地、穿网、落地和站稳 |
-| O01.drive-response | [行进投篮的反馈实验](drills/drive_response.py) | 只改变球的初始位置，对照定时执行和按延迟球位姿修正右臂的效果 |
-| O01.gather | [行进运球后双手收球](drills/gather.py) | 在同一个有篮网的场景中迈步、加速、减速、收球并持稳，单独检查双手承载 |
-| O01.advance | [走跑变速运球](drills/advance.py) | 在一次连续仿真中换步、加速、腾空和回手 |
-| O01.walk | [行走运球](drills/build.py) | 步态、手球接触、落地、脚底载荷和全身关节 |
-| O01.run | [慢跑运球](drills/build.py) | 短暂腾空、球的接触与回弹、全身状态 |
-| O01.crossover | [体前换手](drills/exchange.py) | 双向换手、球从膝前经过、接球冲量 |
-| O01.between | [胯下换手](drills/exchange.py) | 球穿过两踝之间的竖直面、低于骨盆、无腿部碰撞 |
-| O01.shot | [定点投篮](shot/README.md) | 持球、出手、过筐与 71 轴伺服，支持定时、直接发送和出手后屈膝缓冲 |
+| O01.olympics.run | [Jog and dribble](olympics/README.md#run) | Alternating support, flight and seven returns to the hand |
+| O01.olympics.change | [Two changes of hand](olympics/README.md#change) | Right-to-left crossover and left-to-right between the legs, both while moving forward |
+| O01.olympics.pullup | [Pull-up](olympics/README.md#pullup) | Deceleration, two-hand gather, airborne release, basket and landing |
+| O01.olympics.chain | [Continuous sequence](olympics/README.md#chain) | One initial state, 12 dribbles, 14 steps, two hand changes and a jump shot |
+| O01.olympics.duel | [One-on-one](olympics/README.md#duel) | Original defender 37 slides, recovers and raises a hand in a shared 142-axis simulation |
+| O01.drive-coupled | [29-joint dribble feedback](drills/README.md#coupled) | Update legs, waist and arms together while walking and running, then gather, lift, shoot, land and recover |
+| O01.drive-control | [Whole-body feedback](drills/README.md#control) | Use ball, pelvis, waist and leg observations throughout the action. Retain arm-only and fixed controls |
+| O01.drive | [Moving jump shot](drills/drive.py) | Walk, jog, gather and jump. Check hand contact, takeoff, passage through the net, landing and balance |
+| O01.drive-response | [Response experiment](drills/drive_response.py) | Offset only the initial ball position. Compare timed targets with right-arm corrections from delayed poses |
+| O01.gather | [Two-hand gather](drills/gather.py) | Step, accelerate, slow down and hold in the same net scene. Check load on both hands |
+| O01.advance | [Change of pace](drills/advance.py) | Steps, acceleration, flight and ball returns in one run |
+| O01.walk | [Walking dribble](drills/build.py) | Gait, ball contact, bounce, sole loads and joint states |
+| O01.run | [Jogging dribble](drills/build.py) | Brief flight, contact, rebounds and full-body state |
+| O01.crossover | [Crossover](drills/exchange.py) | Both directions, ball in front of the knees and receiving impulse |
+| O01.between | [Between the legs](drills/exchange.py) | Cross the vertical plane between the ankles below the pelvis without hitting a leg |
+| O01.shot | [Set shot](shot/README.md) | Hold, release, basket and all 71 servos. Compare scheduled, direct and cushioned variants |
 
-## 执行
+## Run a task
 
-运行五条[篮球 Olympics](olympics/README.md) 时，用 `bash tasks/basketball/olympics.sh all`。也可只运行 `run`、`change`、`pullup`、`chain` 或 `duel`。这组动作使用预先编译的关节计划和执行器 PD 反馈。
+Use `bash tasks/basketball/olympics.sh all` for all five [Olympics sequences](olympics/README.md). Select `run`, `change`, `pullup`, `chain` or `duel` for one. The sequences use precompiled joint plans and actuator PD feedback.
 
-在仓库根目录运行 [basketball.sh](basketball.sh)。设置 `H4D_PYTHON`、`MJ_WASM` 和外部结果目录 `SW_OUT`。依赖版本与模型哈希见[运球说明](drills/README.md)。默认使用 [court.py](court.py) 从随附场景生成控制模型并校验哈希。原始源码包中的 `inputs/O01-B.xml` 也可以通过 `O01_MODEL` 指定。
+Run [basketball.sh](basketball.sh) from the repository root. Set `H4D_PYTHON`, `MJ_WASM` and an external output directory `SW_OUT`. See the [drill guide](drills/README.md) for versions and model hashes. In a checkout, `tasks/basketball/court.py` derives the control model from the bundled scene and verifies its hash. The controller pack supplies `inputs/O01-B.xml` directly. Set `O01_MODEL` to select another identical copy.
 
 ```bash
 bash tasks/basketball/basketball.sh drive-coupled 42
@@ -46,86 +46,86 @@ bash tasks/basketball/basketball.sh shot direct
 bash tasks/basketball/basketball.sh shot cushioned
 ```
 
-每个任务从自己的初态开始。通用入口 `bash String_Agent/harness.sh humanoid` 负责模型检查、执行和凭据复核。输出在 `$SW_OUT/O01/<动作>`，投篮目录为 `shot-scheduled`、`shot-direct` 或 `shot-cushioned`。重跑同一变体时使用新的 `SW_OUT`。查看 `task.json` 所绑定的动作、`trial/trajectory.npz` 中的仿真状态与 `verification.json` 中的数值复核。投篮评分见 `evidence/check.json`，运球见 `score.json`。
+Each task starts from its own initial state. The common entry point `bash String_Agent/harness.sh humanoid` checks the model, executes the action and verifies its receipts. Find results in `$SW_OUT/O01/<action>`. Shot directories are `shot-scheduled`, `shot-direct` and `shot-cushioned`. Choose a fresh `SW_OUT` for repeat runs. Inspect the action bound in `task.json`, states in `trial/trajectory.npz` and numerical checks in `verification.json`. Shots use `evidence/check.json` for scoring. Drills use `score.json`.
 
-## 行进接跳投
+## Moving jump shot
 
-建议先运行 `drive`。在 `setup/trial` 中，独立的准备仿真从静止走到双脚支撑。主任务从这一时刻的姿态和速度开始，开场时同时调整机器人和球在场地中的水平位置。单次积分 8.90 秒，行进中换步 12 次，球回到手中 9 次。双手收球、膝髋下沉、起跳、右手出球、落地和篮网运动共享连续状态。上层按时序执行。生成方法和评分见[动作说明](drills/README.md#o01drive-行进运球接跳投)。
+Start with `drive`. In `setup/trial`, a separate simulation moves the robot from rest to double support. The main run inherits the pose and velocities and shifts robot and ball together horizontally on the court. A single 8.90 s integration covers 12 steps and nine returns to the hand. The two-hand gather, hip and knee dip, jump, right-hand release, landing and net motion share one continuous state. The high-level plan is timed. See the [drive generator and scoring](drills/README.md#drive).
 
-`drive hold` 使用相同起点和指令，额外重复最后一个目标 3,000 次。球仍可碰到地面和机器人。首轮投篮后的回弹接触记录在 `score.json` 的 `post_bounce_hand_contacts`。这一复测只要求额外 6 秒站稳。
+`drive hold` uses the same start and commands, repeating the final target 3,000 more times. The ball can still hit the floor and robot. See `post_bounce_hand_contacts` in `score.json` for rebound contacts after the shot. The extension checks standing balance over six additional seconds.
 
-查看出手时的右肘。第 3353 条指令覆盖仿真时间 6.706 至 6.708 秒，最后一次指尖接触结束于 6.7075 秒。
+Inspect the right elbow at release. Command 3353 spans simulation time 6.706–6.708 s. Final fingertip contact ends at 6.7075 s.
 
 ```bash
 PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m humanoid.actions trace \
   "$SW_OUT/O01/drive/trial" right_elbow_joint 3353
 ```
 
-## 在运球中加入反馈
+## Dribble feedback
 
-在静态模型上运行 `drive-feedback 7` 会先生成 `drive` 的名义场景和动作。实验将初始球心沿三个轴分别平移约 +0.125、+0.397、+0.276 毫米。9 次运球中，每次在指定时刻读取 4 帧仿真球位姿，用单独的动力学模型预测接触，在允许的时间窗内改动右臂 7 个目标角。其余 64 轴、收球和跳投沿用原计划。全部关节始终有本体角度和速度反馈。一次预测需要数秒主机时间，运行时仿真时钟会等待，不能视作实时或实机控制。
+`drive-feedback 7` first generates the nominal `drive` scene and plan. It shifts the initial ball center by approximately (+0.125, +0.397, +0.276) mm. During each of nine dribbles the controller reads four simulated ball poses at scheduled times, predicts contact with a separate dynamics model and changes seven right-arm targets within an allowed window. The other 64 axes, gather and jump shot keep the original plan. Every joint retains local position and velocity feedback. Each prediction takes seconds of host time while the simulation clock waits. The experiment is offline and has no hardware timing validation.
 
-种子 7 的反馈实验通过了跨后端复核及 21 项动作检查。按下列命令可追溯 3.300 秒的右肘修正量和 8 个连续力矩。要检查如何从基础动作生成局部模型，见[标定与对照](drills/README.md#o01drive-response-标定与对照)。
+Feedback seed 7 passed cross-backend verification and 21 action checks. Trace the elbow correction and eight consecutive torques at 3.300 s below. See [calibration and controls](drills/README.md#response) for the local model.
 
 ```bash
 PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m humanoid.actions trace \
   "$SW_OUT/O01/drive-feedback-7/trial" right_elbow_joint 1650
 ```
 
-`drive-fixed 7` 使用相同的初始偏移和观测窗口，保持原始指令。这一对照超出跨后端误差限制，预期返回非零退出码，不产生有效任务评分。单例不能估计成功率。
+`drive-fixed 7` uses the same offset and observation windows with the original commands. This control exceeds the cross-backend error limit. Expect a nonzero exit and no valid task score. One example cannot estimate success rate.
 
-另测的 20 对初态在原网绳下都未通过完整验收。详情和评分修订记录见[扩展试验](drills/README.md#扩展试验与评分边界)。用 `drive-net-feedback 5` 和 `drive-net-fixed 5` 检查网绳初触参数的影响。该对照使用单独的输出目录，也保留全部失败项。
+None of 20 additional pairs passed full acceptance with the original net. See [extended trials and scoring](drills/README.md#extended-trials) for the scoring revisions. Compare `drive-net-feedback 5` and `drive-net-fixed 5` to inspect the sensitivity to initial net contact. Keep the separate output directories and failed checks.
 
-## 从动作设计到力矩
+## From a plan to torque
 
-这里用代码和离线拟合的参数生成 action。没有加载 SONIC、Metaphor 或其它预训练控制策略。运动规划层指定脚落点、重心移动、手掌方向和触球时间。逆运动学、逆动力学与接触搜索给出每隔 2 毫秒的 71 轴目标角。部分换手和投篮的拟合参数细到单个采样点。任务配置与机器人型号相关，不能直接移植给另一种人形机器人。
+Code and offline fits generate the commands. These tasks use no pretrained control policy such as SONIC or Metaphor. The movement plan specifies foot placements, center-of-mass shifts, palm directions and contact times. Inverse kinematics, inverse dynamics and contact search produce 71 joint targets every 2 ms. Some fitted hand changes and shots have parameters at individual samples. The parameters are specific to the robot.
 
-每个目标保持 8 个仿真子步。每隔 0.25 毫秒，仿真中的执行器按 `clip(kp × (目标角 − 实际角) − kd × 角速度, 下限, 上限)` 重新计算驱动力矩。仿真根据这些力矩、重力、脚底和球的接触求出实际动作。输入不允许指定骨盆或球的轨迹。脚底载荷供评分和离线改进使用。
+Each target lasts eight substeps. Every 0.25 ms the simulated actuator recomputes `clip(kp × (target − angle) − kd × angular_velocity, lower, upper)`. Torques, gravity, foot contact and ball contact determine the motion. The command interface excludes pelvis and ball trajectories. Sole loads support scoring and offline refinement.
 
-想追踪某次下发的 action，可以从仓库或独立包的根目录执行以下命令。先完成下节的反馈组试验。
+After running the `advance-feedback` trial below, inspect a command from the root of the checkout or standalone package.
 
 ```bash
 PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m humanoid.actions trace \
   "$SW_OUT/O01/advance-feedback/trial" right_shoulder_pitch_joint 2787
 ```
 
-以第 2787 条指令为例，编号从 0 开始。5.574 秒时，右肩俯仰的原计划为 −5.029°，经过球位修正的目标为 −3.844°。更新前仍生效的是上一条已下发指令。保持当前关节角和角速度不变，更新目标前后的力矩从 +0.156 变为 −2.064 N·m。结果中还包含独立后端实算的 8 个子步，以及本次修正用到的观测时间。新的人形任务可以通过[通用编译接口](../../String_Agent/docs/HUMANOID.md)提供稀疏关节关键帧。
+Command indices start at zero. At command 2787 (5.574 s), ball feedback changes planned right shoulder pitch from −5.029° to −3.844°. The previous command remains active until the update. With angle and angular velocity held constant at that instant, torque changes from +0.156 to −2.064 N·m. The report includes eight substeps from the independent backend and observation times for the correction. New humanoid tasks can supply sparse joint keyframes through the [shared compiler](../../String_Agent/docs/HUMANOID.md).
 
-## 双手收球与延长保持
+## Two-hand gather and extended hold
 
-看完整收球动作请运行 `gather stable`。变速运球、停步、最后一拍、双手承接和转腕在一次 8.21 秒的仿真中完成。输出目录为 `$SW_OUT/O01/gather-stable`。要复核第 7 秒左肩的指令、实际角度和力矩，运行
+Run `gather stable` for a change of pace, stop, last bounce, catch with both hands and wrist turn in one 8.21 s simulation. Output goes to `$SW_OUT/O01/gather-stable`. Inspect the left shoulder command, angle and torque at 7 s.
 
 ```bash
 PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m humanoid.actions trace \
   "$SW_OUT/O01/gather-stable/trial" left_shoulder_roll_joint 3500
 ```
 
-`gather hold` 在转腕后保持最后一个目标，再积分 12 秒。检查 `$SW_OUT/O01/gather-hold/score.json` 的 `extension` 和 `extension_checks`。仍用原来的 71 个限幅驱动器。无上层球位反馈，因而不能保证初态变化后仍然成功。
+`gather hold` keeps the final target after the wrist turn and integrates another 12 s. Inspect `extension` and `extension_checks` in `$SW_OUT/O01/gather-hold/score.json`. The same 71 limited actuators remain active. Without high-level ball feedback, success can depend on the initial state.
 
-`gather` 保留 7.41 秒的初版对照。这个版本通过了短时间收球检查，但原目标继续不变时约 1.72 秒后球就脱手。两个改进版的动作参数、接触检查与测试范围见[收球说明](drills/README.md#行进运球后双手收球)。
+`gather` retains the original 7.41 s control. It passed the short catch check but lost the ball about 1.72 s after the target was held constant. See the [gather notes](drills/README.md#gather) for parameters, contact checks and test coverage.
 
-## 落地缓冲
+## Landing cushion
 
-`shot cushioned` 先从静态模型编译定时投篮，再按[八个时间点的参数](drills/soft_shot.json)调整双侧髋、膝和踝的十个目标角。修改仅覆盖出手后 1.212 至 1.606 秒。上身指令、PD 参数、场地与球的物理设置保持一致。请检查[生成及测量脚本](drills/soft_shot.py)和每次运行的 `generation.json`、`evidence/landing.json`。
+`shot cushioned` compiles the scheduled shot from the static model and changes ten hip, knee and ankle targets at [eight times](drills/soft_shot.json). Edits cover simulation time 1.212–1.606 s, after release. Upper-body commands, PD gains, court and ball parameters stay fixed. Inspect the [generator and measurements](drills/soft_shot.py), `generation.json` and `evidence/landing.json`.
 
-下表是标准初态的仿真结果。过筐时球心距筐心约 9.54 毫米。两次球的运动记录一致。双脚法向合力的观测区间为仿真 1.21 至 1.85 秒。合力首次超过 80 N 后，累计低于 4 N 的时间用于描述触地后再度失去支撑的情况。
+In the nominal simulation the ball center passes about 9.54 mm from the rim center. Both runs have identical ball traces. The combined normal load on both feet is measured from 1.21 to 1.85 s. After the first load above 80 N, time below 4 N measures how long support is nearly lost after contact.
 
-| 生成方式 | 瞬时峰值 | 20 毫秒滑动平均峰值 | 触地后近零载荷时间 |
+| Variant | Instantaneous peak | Peak 20 ms moving average | Near-zero load after contact |
 | --- | ---: | ---: | ---: |
-| 定时投篮 | 5534 N | 1899 N | 61.25 毫秒 |
-| 定时投篮加缓冲 | 2436 N | 880 N | 0 毫秒 |
+| Scheduled | 5534 N | 1899 N | 61.25 ms |
+| Cushioned | 2436 N | 880 N | 0 ms |
 
-这些是单一工况下的仿真接触力。软件验证没有覆盖真机冲击载荷。
+These contact loads describe a single simulated condition. Physical impact loads remain unverified.
 
-## 关节反馈与球观测
+## Joint and ball feedback
 
-每种动作都由代码根据该模型的拟合参数编译出关节位置目标。执行器用位置和速度反馈计算力矩。行走、慢跑、基础变速与投篮的上层按时序执行。换手任务在生成指令时还会读取延迟的仿真球位姿，在预设时间窗内修正相应手臂。标准运行逐条重放生成的指令，随后复核观测、修正和整段状态。
+Each generator compiles joint targets using fits for the model. Actuators close the loop on joint angle and velocity. Walking, jogging, the baseline change of pace and shooting use timed high-level plans. The hand-change generators also read delayed simulated ball poses and correct the active arm in predefined windows. Standard runs replay each generated command and verify the observations, corrections and full state history.
 
-O01.advance 有一个成对的偏移试验。它们沿用同一任务和评分，初始球心相对标准位置偏移约 0.44 毫米。先运行反馈组，再运行固定组。
+The paired `O01.advance` experiment uses the same task and scoring with an initial ball-center offset of about 0.44 mm from nominal. Run feedback before the fixed control.
 
 ```bash
 bash tasks/basketball/basketball.sh advance-feedback
 bash tasks/basketball/basketball.sh advance-fixed
 ```
 
-在所测环境中，固定组中途丢球，运球评分返回 1。保留这一失败结果，用于定位问题。两组的 `policy-receipt.json` 都应能核对，固定组的 `changed_axes` 为空。该对照仅适用于记录的仿真条件。球观测来自延迟的仿真位姿，尚未验证实机传感器或真实时间预算。
+In the tested environment the fixed control lost the ball mid-drill and its scorer exited with code 1. Keep this failure for diagnosis. Both `policy-receipt.json` files should verify, with an empty `changed_axes` for the fixed control. The comparison applies to the recorded simulation conditions. The ball poses come from delayed simulator samples. Hardware sensing and wall-clock deadlines remain unverified for this feedback experiment.

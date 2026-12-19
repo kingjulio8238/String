@@ -53,7 +53,7 @@ def prepare(model, assets, out):
         (
             "tasks/basketball",
             [
-                "*.md",
+                "CONTROLS.md",
                 "*.sh",
                 "pack.py",
                 "drills/*.json",
@@ -72,6 +72,14 @@ def prepare(model, assets, out):
                 raise FileNotFoundError(prefix + "/" + pattern)
             for p in paths:
                 add(p)
+    # The replay README links to recorded films and tables outside this
+    # standalone control pack. Keep its landing page specific to the pack.
+    files["tasks/basketball/README.md"] = (
+        "# Basketball controllers\n\n"
+        "Use [the control guide](CONTROLS.md) to generate and verify a new trial. "
+        "The [repository replay guide](https://github.com/ExcitedButter/String/tree/main/tasks/basketball) "
+        "covers the separate recorded trajectories.\n"
+    ).encode()
     add(model, "inputs/O01-B.xml")
     for k in (
         "sources.json",
@@ -86,32 +94,32 @@ def prepare(model, assets, out):
         b'#!/usr/bin/env bash\nset -eu\ncd "$(dirname "$0")"\nexec bash tasks/basketball/basketball.sh "$@"\n'
     )
     files["README.md"] = (
-        """# String World · O01
+        """# STRING basketball controls
 
-包含 [Humanoid harness](String_Agent/docs/HUMANOID.md)、[篮球动作与反馈实验](tasks/basketball/CONTROLS.md)、静态 G1 + 双 W02 模型与控制参数。可离线重新生成动作并做双后端数值复核。保留原有来源和许可证。包内含模型、控制源码和拟合参数。部分换手和投篮修正细到单个采样点。各次仿真自行生成指令和状态。详见[运球说明](tasks/basketball/drills/README.md)与[投篮说明](tasks/basketball/shot/README.md)。
+This controller pack includes the [humanoid harness](String_Agent/docs/HUMANOID.md), [basketball plans and feedback experiments](tasks/basketball/CONTROLS.md), a static G1 model with two W02 hands, fitted parameters and the source and license records. Each run generates its own controls and states for offline verification with two backends. Some changes of hand and shots use corrections at individual samples. See the [drills](tasks/basketball/drills/README.md) and [shot](tasks/basketball/shot/README.md).
 
-使用 Python 3.11、NumPy 2.4.6、SciPy 1.17.1、PyYAML、MuJoCo 3.7.0、Node.js 和 @mujoco/mujoco 3.7.0。原任务在 Node.js 18.19.1 上生成。将 MJ_WASM 设为已安装的 JavaScript 包目录。将 H4D_PYTHON 设为 Python 解释器绝对路径。将 SW_OUT 设为包外的结果目录。运行前核对 SHA256SUMS。仿真在模型的唯一初态开始，每个动作单独运行。
+Install Python 3.11, NumPy 2.4.6, SciPy 1.17.1, PyYAML, MuJoCo 3.7.0, Node.js and `@mujoco/mujoco` 3.7.0. The original tasks used Node.js 18.19.1. Set `MJ_WASM` to the JavaScript package directory, `H4D_PYTHON` to the absolute interpreter path and `SW_OUT` to an external results directory. Check `SHA256SUMS` before running. Each action runs separately from one initial state.
 
-[篮球 Olympics](tasks/basketball/olympics/README.md) 含三项分解、一条连续进攻和一条原创 37 号防守的一对一。按 500 Hz 生成 71 轴关节目标，使用限幅 PD。最后一项还以 142 列指令在同一球场复算。源码包保留静态模型与生成参数，必须另行安装上述依赖。
+[Basketball Olympics](tasks/basketball/olympics/README.md) includes three drills, a continuous drive and a one-on-one against the original defender 37. Each robot has 71 joint targets at 500 Hz and limited PD drives. The last task also integrates 142 controls on a shared court. Install the dependencies separately.
 
     sha256sum -c SHA256SUMS
     bash run.sh olympics all
     bash run.sh olympics verify "$SW_OUT/O01/olympics/all"
 
-单独运行 29 轴运球反馈示例时，代码规划步态与接触，前九拍根据延迟球位姿同时修正双腿、腰和双臂。随后双手收球、起跳投篮、着地并恢复平衡。使用 71 轴限幅 PD，没有调用 SONIC、Metaphor 或策略网络。此版本使用离线预测。
+In the 29-joint feedback example the program plans gait and contacts. Delayed ball poses update both legs, the waist and both arms during the first nine bounces. The robot gathers, shoots, lands and recovers with limited PD on all 71 axes. Prediction runs offline. No trained policy is needed.
 
     sha256sum -c SHA256SUMS
     bash run.sh drive-coupled 42
     bash String_Agent/harness.sh humanoid trace "$SW_OUT/O01/drive-coupled-42/trial" left_shoulder_yaw_joint 1379
 
-从零新建人形短任务时使用独立入口。默认关节表为 G1 与双 W02，支持 --rig 替换。未指定场景时只会创建草稿。请按草稿中的 TASK.md 提供含唯一 home 初态的独立 MJCF。篮球用的 O01-B.xml 仍需要任务代码初始化。
+For a new humanoid task, the authoring command defaults to G1 with two W02 hands. Pass `--rig` to select a different joint table. Without a scene the command creates a draft. Follow its `TASK.md` to supply standalone MJCF with one home state. Basketball code initializes the bundled `O01-B.xml`.
 
     bash String_Agent/harness.sh humanoid new "$SW_OUT/example" --task-id example
     bash String_Agent/harness.sh humanoid --help
 
-第六拍中，2.694 秒的球位姿参与了 2.758 秒的左肩目标计算。示例球位为开发用，另有 50 号通过以及 7 号数值核对未过。详见 [29 轴运球](tasks/basketball/drills/README.md#o01drive-coupled-29-轴运球反馈)。
+On the sixth bounce a ball observation from 2.694 s contributes to the left shoulder target at 2.758 s. Seed 42 is a development example. Seed 50 also passed and seed 7 failed numerical verification. See [29-joint feedback](tasks/basketball/drills/README.md#coupled).
 
-同一入口还支持以下配置。
+The launcher also supports these variants.
 
     bash run.sh drive-control 7
     bash run.sh drive-control-arm 7
@@ -131,32 +139,32 @@ def prepare(model, assets, out):
     bash run.sh between
     bash run.sh advance-feedback
 
-每次输出位置在 SW_OUT 下的 O01 子目录。trial/trajectory.npz 包含本次仿真轨迹。verification.json 对应仿真复核。投篮查看 evidence/check.json 和 evidence/landing.json，运球查看 score.json。反馈生成还会写入 policy-receipt.json。软件测试覆盖这些指定工况，不含真实硬件验证。
+Find results under `$SW_OUT/O01`. The simulated trace is `trial/trajectory.npz` and the numerical check is `verification.json`. For shots inspect `evidence/check.json` and, where applicable, `evidence/landing.json`. Drills use `score.json`. Feedback also writes `policy-receipt.json`. These checks cover the specified simulations. Hardware remains untested.
 
-用 `drive-control 7` 查看完整闭环合成。程序根据延迟的球位姿更新右臂，出手后根据骨盆与关节读数决定落地与站稳动作。共 72 个决策，实际计算最长需要数秒。仿真在计算期间等待。对照 `drive-control-arm 7` 只修改右臂。运行 `bash run.sh drive-control-fixed 7` 可检查关闭所有上层反馈的失败例，预期返回非零状态。三组共享参考、初始球位、PD 与网绳接触配置，和原始 `drive` 的差别见任务说明。
+Use `drive-control 7` to inspect closed-loop synthesis. Delayed ball poses adjust the right arm. After release, pelvis and joint history guide landing and recovery. There are 72 decisions. Some take seconds while simulation waits. Compare with `drive-control-arm 7` for arm-only updates. The high-level fixed control `bash run.sh drive-control-fixed 7` is an expected failure with a nonzero exit. The three groups share a reference, initial ball state, PD settings and net contact parameters. The drill notes explain the differences from the original `drive`.
 
     PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m humanoid.actions trace "$SW_OUT/O01/drive-control-7/trial" right_ankle_pitch_joint 3443
     PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m humanoid.actions trace "$SW_OUT/O01/drive-control-7/trial" left_knee_joint 3966
 
-推荐从 `drive` 开始。独立的 1.32 秒准备仿真从静止计算初态。主仿真中走跑运球、收球、起跳、穿网与站稳连续完成。目标角由代码、轨迹规划和离线拟合参数生成。没有调用 SONIC、Metaphor 或训练策略。在 500 Hz 位置目标下，限幅 PD 每 0.25 毫秒更新力矩。用以下命令查看覆盖出手时刻的右肘目标、实际角度以及八次力矩响应。
+Start with `drive`. A separate 1.32 s preparation simulation begins at rest. The main run continues from its result through walking, jogging, dribbling, catching, jumping, scoring and recovery. Code, planning and offline fits generate 500 Hz targets. Limited PD updates torque every 0.25 ms. Trace the right elbow target, actual angle and eight torque samples around release.
 
     PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m humanoid.actions trace "$SW_OUT/O01/drive/trial" right_elbow_joint 3353
 
-`drive hold` 在相同初态下重新运行，随后保持最后的目标 6 秒。篮球依然可以弹回并与右手接触。主任务与复验都要通过 21 项检查。
+`drive hold` repeats the same start and holds the final target for six more seconds. The ball can rebound into the hand. Both tests retain the 21 checks.
 
-`drive-feedback 7` 重新生成基础计划，再使用 9 组延迟球位姿更新运球期间的右臂目标。控制器在独立的动力学模型上做短时预测，主机一次求解需要几秒。用下面的命令检查第 1650 条动作。标定方法和算法见 tasks/basketball/drills/README.md。对照入口 `bash run.sh drive-fixed 7` 使用相同的初始球心偏差。已测固定组的跨后端力矩误差超限，预期以非零状态退出，不计入任务评分。
+`drive-feedback 7` rebuilds the baseline plan and uses nine sets of delayed ball poses to update right-arm targets during dribbling. A separate model predicts short movements in seconds of host time. Inspect command 1650 below. The drill notes cover calibration. `bash run.sh drive-fixed 7` uses the same ball-center offset. This control exceeded the cross-backend torque error threshold. Expect a nonzero exit and no task score.
 
     PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m humanoid.actions trace "$SW_OUT/O01/drive-feedback-7/trial" right_elbow_joint 1650
 
-原网绳下另测了 20 对初态，两组都没有完整通过。用 `bash run.sh drive-net-feedback 5` 和 `bash run.sh drive-net-fixed 5` 可运行单独的网绳敏感性测试。这是含失败案例的材料对照，预计会返回非零状态。具体范围和评分修订见 tasks/basketball/drills/README.md。
+With the original net, neither group passed any of 20 additional paired starts in full. Run `bash run.sh drive-net-feedback 5` and `bash run.sh drive-net-fixed 5` for the separate net sensitivity comparison. These include expected failures with nonzero exits. See the drill notes for scoring revisions.
 
-要检查 5.574 秒右肩的计划角、球位修正和连续 8 次 PD 力矩，请在上面的反馈试验完成后运行
+After running `advance-feedback`, inspect the planned right shoulder angle, ball update and eight PD torques at 5.574 s.
 
     PYTHONPATH="$PWD/String_Agent" "$H4D_PYTHON" -B -m humanoid.actions trace "$SW_OUT/O01/advance-feedback/trial" right_shoulder_pitch_joint 2787
 
-`shot cushioned` 从新编译的定时指令出发，只调整出手后两腿的目标。可在 `evidence/landing.json` 查看双脚接触力。投篮、收球和走跑变速各有三种运行配置。`gather` 在同一次仿真内执行慢走、加速运球、减速和双手持球。双臂的收球指令由 97 个拟合控制点生成，球的位置随动力学演化。推荐 `gather stable` 在 6.90 秒后增加双臂转腕，`gather hold` 接着用相同目标继续积分 12 秒。初版 `gather` 的短任务通过，但无法长期持球。
+`shot cushioned` changes only the leg targets after release. Inspect foot loads in `evidence/landing.json`. The gather starts with walking, acceleration, dribbling and deceleration. The arms catch with targets fitted at 97 times while dynamics advance the ball. `gather stable` adds a wrist turn from 6.90 s. `gather hold` then repeats the final target for 12 s. The first `gather` passed the short test but lost the ball during an extended hold.
 
-可用 `bash run.sh advance-fixed` 复现与 advance-feedback 相同的小幅初态偏移，关闭上层球位修正。所测固定组丢球，数值复核完成后任务评分退出码为 1。
+`bash run.sh advance-fixed` reuses the small initial offset from `advance-feedback` with no high-level ball corrections. The tested control lost the ball. After numerical verification the action scorer exits with code 1.
 """
     ).encode()
     checks = "".join(f"{sha256(files[n]).hexdigest()}  {n}\n" for n in sorted(files))
