@@ -9,6 +9,7 @@ are synthetic. The harness reads only the input supplied to each query.
 ```sh
 bash String_Agent/harness.sh query lace_crossings String_Agent/examples/shoelace.json
 bash String_Agent/harness.sh query lace_threading String_Agent/examples/lace_threading.json
+bash String_Agent/harness.sh query lace_tail_lengths String_Agent/examples/lace_tail_lengths.json
 bash String_Agent/harness.sh query grasp_drift String_Agent/examples/grasp.json
 bash String_Agent/harness.sh query lace_release String_Agent/examples/lace_release.json
 ```
@@ -78,6 +79,34 @@ in a wider one. Compare the chords, hits and tip distances before calling
 a change in count a slip. A boundary hit, tangent or ambiguous surface
 can return `unresolved`. Open curves have no unique closure. Verify the
 finite-width surfaces and the actual loads separately.
+
+### How much lace remains past the last turn?
+
+When the ends wind around each other, use [lace_tail_lengths](tail_length.py).
+Give `first_m` and `second_m` as two open 3D polylines in metres. Start each
+at the first material sample you want to search and finish at its tip.
+Choose `threshold_m` for the distance between centrelines. For each tail the
+query finds the last point within that distance of **any** segment of the
+other tail. The last points can belong to different turns. The calculation
+includes segment interiors, endpoints and tangencies. Without a near approach
+the two sets of lengths are null.
+
+- `material_index` is fractional and zero-based. `distance_to_tip_m` follows
+  the curved tail from that point to the tip.
+- Supply `tip_grip_starts` as two sample indices. A negative `grip_margin_m`
+  means the measured region extends into the proposed grip.
+- Supply `rest_lengths_m` as two lists of unstretched edge lengths in material
+  order. Compare `rest_distance_to_tip_m` and `rest_grip_margin_m` across
+  poses to separate changes in material position from elastic stretch.
+
+In the [example](../examples/lace_tail_lengths.json), the ends are 3 mm apart
+in depth. At a 5 mm threshold, the remaining lengths are 18 and 26 mm.
+The first grip overlaps the near region by 2 mm. The second clears it by
+6 mm. Repeat at nearby thresholds. When the last approach switches from
+one turn to another the length may jump. Proximity alone cannot tell you
+whether the ends are carrying a load or whether the knot will hold.
+
+### What happens after release?
 
 During pickup, crossing, threading and pull-through, track a marked section
 against a finger anchor over each held interval. [grasp_drift](shoelace.py)

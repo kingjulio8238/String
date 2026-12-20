@@ -181,6 +181,14 @@
       "limits": "Signed crossings depend on the selected spans and their closure. Grip margin measures arc length along the current strand. Check finger clearance and resistance to pulling separately."
     },
     {
+      "id": "lace_tail_lengths",
+      "class": "soft_body",
+      "implementation": "soft_body.tail_length.lace_tail_lengths",
+      "interface": "harness.sh query lace_tail_lengths",
+      "status": "implemented",
+      "limits": "Geometric proximity of two open ends at a chosen distance. Compare rest lengths using stable material indices. A change of closest region can cause a jump."
+    },
+    {
       "id": "lace_release",
       "class": "soft_body",
       "implementation": "soft_body.release.lace_release",

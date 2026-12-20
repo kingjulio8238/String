@@ -18,6 +18,7 @@ directory outside the checkout.
 export SW_OUT="$HOME/string-runs"
 bash String_Agent/harness.sh cases shoelace
 bash String_Agent/harness.sh query lace_threading String_Agent/examples/lace_threading.json
+bash String_Agent/harness.sh query lace_tail_lengths String_Agent/examples/lace_tail_lengths.json
 bash String_Agent/harness.sh --help
 ```
 
