@@ -1,0 +1,75 @@
+--- a/String_World/FEM/src/contact/contact_system.cuh
++++ b/String_World/FEM/src/contact/contact_system.cuh
+@@ -108,6 +108,9 @@
+     void set_d_hat(real d_hat);
+     void set_mu(real mu);
+
++    // Read-only normal reaction estimate at the final anchor; [x,y,z] per vertex in newtons.
++    std::vector<double> normal_force_snapshot() const;
++
+     int n_pairs() const;
+     int n_free() const;
+     bool has_friction_pairs() const;
+--- a/String_World/FEM/src/contact/contact_system.cu
++++ b/String_World/FEM/src/contact/contact_system.cu
+@@ -1501,6 +1501,38 @@
+     : impl_(new Impl(sb, scene, desc)) {}
+ ContactSystem::~ContactSystem() = default;
+
++// Estimated current normal reaction, per node. The formula is the same
++// lambda - mu * (distance - delta) used by the solver friction snapshot
++// (math spec section 13); divide the h^2-scaled multiplier by dt^2.
++// It excludes tangential friction and contacts absent from the active set.
++std::vector<double> ContactSystem::normal_force_snapshot() const {
++    const Impl& I = *impl_;
++    const int n = I.n_pairs;
++    std::vector<double> out(size_t(I.sb.n_vertices) * 3, 0.0);
++    if (!n) return out;
++    std::vector<int4> ids(size_t(n), int4{});
++    std::vector<real> gaps(size_t(n), real(0)), multipliers(size_t(n), real(0));
++    std::vector<real3> grad(size_t(n) * 4);
++    I.idx.download(ids.data(), size_t(n));
++    I.gap.download(gaps.data(), size_t(n));
++    I.lambda.download(multipliers.data(), size_t(n));
++    I.grad4.download(grad.data(), size_t(n) * 4);
++    const double inv_h2 = 1.0 / (double(I.sb.dt) * double(I.sb.dt));
++    for (int i = 0; i < n; ++i) {
++        const double force = std::max(0.0, double(multipliers[i]) - double(I.params.mu) * double(gaps[i])) * inv_h2;
++        const int v[4] = {ids[i].x, ids[i].y, ids[i].z, ids[i].w};
++        const int slots = ids[i].z < 0 ? 1 : 4;
++        for (int j = 0; j < slots; ++j) {
++            if (v[j] < 0 || v[j] >= I.sb.n_vertices) throw std::runtime_error("normal-force snapshot: invalid vertex");
++            const real3 g = grad[size_t(i) * 4 + size_t(j)];
++            out[size_t(v[j]) * 3] += force * double(g.x);
++            out[size_t(v[j]) * 3 + 1] += force * double(g.y);
++            out[size_t(v[j]) * 3 + 2] += force * double(g.z);
++        }
++    }
++    return out;
++}
++
+ ContactParams& ContactSystem::params() { return impl_->params; }
+ const ContactParams& ContactSystem::params() const { return impl_->params; }
+
+--- a/String_World/FEM/src/solver/run.cu
++++ b/String_World/FEM/src/solver/run.cu
+@@ -4,6 +4,7 @@
+ #include <cstdlib>
+ #include <string>
+ #include "solver/stepper.h"
++#include "contact/contact_system.cuh"
+ #include "strings/string_system.cuh"
+ #include "scene/scene.h"
+ #include "io/mesh_io.h"
+@@ -100,6 +101,11 @@
+         if (desc.simulation.save_npy) {
+             const Eigen::Matrix<float, 3, Eigen::Dynamic> Xf = X.cast<float>();
+             cnpy::npy_save((out_dir / ("x_" + std::to_string(f) + ".npy")).string(), Xf.data(), {size_t(Xf.cols()), size_t(3)});
++            // At step zero there is no post-step contact snapshot yet.
++            if (f > 0 && stepper->contact_system()) {
++                const std::vector<double> normal = stepper->contact_system()->normal_force_snapshot();
++                cnpy::npy_save((out_dir / ("normal_force_" + std::to_string(f) + ".npy")).string(), normal.data(), {size_t(scene.n_vertices), size_t(3)});
++            }
+         }
+         if (!desc.simulation.save_bgeo) return;
+         if (options.export_surfaces) write_bgeo_tris((out_dir / ("surface_" + std::to_string(f) + ".bgeo")).string(), X, F);

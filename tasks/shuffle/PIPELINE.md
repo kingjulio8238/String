@@ -87,3 +87,49 @@ The script is pinned to the upstream source revision; local changes to the
 solver are not uploaded or used. It does not generate a film-style visualization
 or run the language agent. Full-shuffle comparison, matching ground-truth data
 and rendering the new trajectory are separate steps.
+
+## Full runs and synchronized diagnostic overlays
+
+`modal_full.py` runs the baseline and changed configuration concurrently on
+separate T4s, with a longer timeout for all 3,630 steps (7.26 simulated seconds).
+`modal_force.py` additionally applies `normal_force_diagnostics.patch` in the
+external build tree and exports a normal-reaction field with each saved frame.
+Neither launcher modifies the pinned solver files in this checkout.
+
+```sh
+MODAL_PROFILE=credited modal run tasks/shuffle/modal_force.py --friction 0.04 --steps 3630 --out "$SW_OUT/full-force"
+```
+
+The diagnostic reads the final anchor's active-set multipliers, gaps and
+distance gradients. It uses the solver's documented section 13 estimate
+`max(0, lambda - mu * gap) / dt²`, distributes each pair to its nodes using the
+distance gradient, and sums vectors per node. This estimates normal reaction
+only; tangential friction and contacts absent from the active set are excluded.
+Its values are simulated quantities, not instrumented physical measurements.
+The added export only downloads data. The full 3,630-step instrumented check produced bit-identical positions to the
+uninstrumented run at all 364 matching saved steps. All 363 exported normal-force
+snapshots were finite.
+
+Render a chosen set of saved steps with `render_positions.py --force-field`.
+The card color scale is logarithmic, 0.02–3 N. Dark blue includes values below
+the lower bound. Force at step zero is unavailable and is shown as unavailable.
+`diagnostic_overlay.py` adds a HUD and writes `metrics.json`; alternatively,
+`build_diagnostic_viewer.py` creates a player that updates its HUD from the
+video clock as the user plays, pauses or scrubs.
+
+```sh
+python -m pip install numpy scipy Pillow
+python tasks/shuffle/diagnostic_overlay.py --run "$SW_OUT/full-force/modified" --frames "$SW_OUT/field-frames" --output-dir "$SW_OUT/annotated-frames"
+python tasks/shuffle/build_diagnostic_viewer.py --run "$SW_OUT/full-force/modified" --frames "$SW_OUT/field-frames" --video "$SW_OUT/field.mp4" --output "$SW_OUT/player.html"
+```
+
+HUD measurements include per-node normal load, sum of nodal magnitudes, number
+of nodes at or above 0.02 N, active contact-pair count from `stats.csv`, maximum
+principal stretch relative to `x_0`, discrete card-row bend radius and sampled
+edge-node speed. The plotted spacing is the nearest pair of vertices on
+different cards, an upper bound on surface separation; it cannot certify no
+intersections. Penetration is explicitly unavailable in this export. The side
+view projects the middle row of every card's saved mesh.
+
+The render and HUD are replay of a new simulated trajectory. The CUDA solve
+itself is slower than real time; playback controls affect viewing speed only.
