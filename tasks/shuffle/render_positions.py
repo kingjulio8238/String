@@ -33,7 +33,6 @@ def main():
     p.add_argument("--output-dir", type=Path, help="directory for numbered PNGs")
     p.add_argument("--width", type=int, default=960)
     p.add_argument("--samples", type=int, default=16)
-    p.add_argument("--device", choices=("CPU", "METAL"), default="CPU")
     p.add_argument("--skip-existing", action="store_true")
     p.add_argument("--force-field", action="store_true", help="color card nodes by saved normal-force estimate (0.02–3 N logarithmic scale)")
     args = p.parse_args(sys.argv[sys.argv.index("--") + 1:])
@@ -50,15 +49,6 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
-    if args.device == "METAL":
-        preferences = bpy.context.preferences.addons["cycles"].preferences
-        preferences.compute_device_type = "METAL"
-        preferences.get_devices()
-        for device in preferences.devices:
-            device.use = device.type == "METAL"
-        if not any(d.type == "METAL" for d in preferences.devices):
-            raise RuntimeError("No Metal rendering device is available")
-        scene.cycles.device = "GPU"
     scene.cycles.samples = args.samples
     scene.cycles.use_denoising = True
     scene.render.resolution_x = args.width
