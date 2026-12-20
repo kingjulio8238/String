@@ -2,6 +2,9 @@
 
 Shuffle cards. The task ID is `shuffle`.
 
+For the input-to-output pipeline, simulator limitations, and a bounded Modal
+experiment with a changed card friction input, see [PIPELINE.md](PIPELINE.md).
+
 ## Replay the recorded scene
 
 Start from the repository root with Python 3 and the [MuJoCo replay dependencies](../../Rendering/replay/README.md).

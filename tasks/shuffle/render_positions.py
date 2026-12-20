@@ -1,0 +1,107 @@
+"""Render a saved FEM position snapshot with Blender; no physics is run here.
+
+Example: blender -b --python-exit-code 1 -P tasks/shuffle/render_positions.py --
+  --run ../string-card-runs/first/baseline --step 20 --output /tmp/card.png
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import bpy
+import numpy as np
+from mathutils import Vector
+
+
+def material(name, color, roughness):
+    result = bpy.data.materials.new(name)
+    result.diffuse_color = (*color, 1)
+    result.use_nodes = True
+    node = result.node_tree.nodes.get("Principled BSDF")
+    node.inputs["Base Color"].default_value = (*color, 1)
+    node.inputs["Roughness"].default_value = roughness
+    return result
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--run", required=True, type=Path)
+    select = p.add_mutually_exclusive_group(required=True)
+    select.add_argument("--step", type=int)
+    select.add_argument("--steps", help="comma-separated saved step numbers")
+    p.add_argument("--output", type=Path, help="PNG path for one step")
+    p.add_argument("--output-dir", type=Path, help="directory for numbered PNGs")
+    p.add_argument("--width", type=int, default=960)
+    p.add_argument("--samples", type=int, default=16)
+    args = p.parse_args(sys.argv[sys.argv.index("--") + 1:])
+    steps = [args.step] if args.step is not None else [int(v) for v in args.steps.split(",")]
+    if not steps or (args.output is None) == (args.output_dir is None) or (args.output and len(steps) != 1):
+        p.error("use --output for one step or --output-dir for one or more steps")
+    x = np.load(args.run / f"x_{steps[0]}.npy")
+    faces = np.load(args.run / "surface_faces.npy")
+    if x.ndim != 2 or x.shape[1] != 3 or x.shape[0] < 5670 or faces.ndim != 2 or faces.shape[1] != 3:
+        raise ValueError("Unexpected solver snapshot or triangle layout")
+    if not np.isfinite(x).all() or faces.min() < 0 or faces.max() >= len(x):
+        raise ValueError("Non-finite position or invalid triangle index")
+
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = args.samples
+    scene.cycles.use_denoising = True
+    scene.render.resolution_x = args.width
+    scene.render.resolution_y = args.width * 9 // 16
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "PNG"
+    scene.world = bpy.data.worlds.new("Studio")
+    scene.world.use_nodes = True
+    scene.world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.09, 0.11, 0.13, 1)
+    scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.35
+
+    mesh = bpy.data.meshes.new("Simulated surfaces")
+    mesh.from_pydata(x.tolist(), [], faces.tolist())
+    mesh.update()
+    obj = bpy.data.objects.new("Cards and hand colliders", mesh)
+    scene.collection.objects.link(obj)
+    for mat in (material("Left cards", (0.6, 0.035, 0.025), 0.5),
+                material("Right cards", (0.06, 0.16, 0.6), 0.5),
+                material("Hand collider surfaces", (0.48, 0.52, 0.56), 0.3)):
+        mesh.materials.append(mat)
+    for polygon, face in zip(mesh.polygons, faces):
+        polygon.material_index = 0 if max(face) < 2835 else 1 if min(face) >= 2835 and max(face) < 5670 else 2
+        polygon.use_smooth = polygon.material_index == 2
+
+    bpy.ops.mesh.primitive_plane_add(size=2, location=(0, 0.3, 0.0048))
+    table = bpy.context.object
+    table.name = "Illustrative felt table"
+    table.data.materials.append(material("Felt", (0.025, 0.19, 0.115), 0.9))
+    cam_data = bpy.data.cameras.new("Camera")
+    camera = bpy.data.objects.new("Camera", cam_data)
+    scene.collection.objects.link(camera)
+    camera.location = (-0.58, 0.92, 0.38)
+    camera.rotation_euler = (Vector((0, 0.28, 0.10)) - camera.location).to_track_quat("-Z", "Y").to_euler()
+    cam_data.lens = 50
+    scene.camera = camera
+    for name, location, energy, size in (("Key", (-0.4, 0.5, 1.1), 30, 1.2), ("Fill", (0.65, 0.15, 0.8), 15, 1.0)):
+        light = bpy.data.lights.new(name, "AREA")
+        light.energy, light.shape, light.size = energy, "DISK", size
+        lamp = bpy.data.objects.new(name, light)
+        scene.collection.objects.link(lamp)
+        lamp.location = location
+        lamp.rotation_euler = (Vector((0, 0.3, 0.07)) - lamp.location).to_track_quat("-Z", "Y").to_euler()
+    for step in steps:
+        positions = np.load(args.run / f"x_{step}.npy")
+        if positions.shape != x.shape or not np.isfinite(positions).all():
+            raise ValueError(f"Invalid position array at step {step}")
+        mesh.vertices.foreach_set("co", positions.ravel())
+        mesh.update()
+        output = (args.output if args.output else args.output_dir / f"{step:04d}.png").resolve()
+        output.parent.mkdir(parents=True, exist_ok=True)
+        scene.render.filepath = str(output)
+        bpy.ops.render.render(write_still=True)
+        print(json.dumps({"output": str(output), "step": step, "physics_steps": 0,
+                          "source": str(args.run), "colors": "illustrative, not force"}))
+
+
+if __name__ == "__main__":
+    main()
