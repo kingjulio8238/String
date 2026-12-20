@@ -317,7 +317,7 @@ const V=$('#video'),screen=$('#screen'),range=$('#seek'),canvas=$('#chart'),ctx=
 const FPS=F.length>1?1/(F[1].t-F[0].t):25,LAST=F.length-1,END=F[LAST].t;
 const STAGES=['grasp','transport','settle','push','lower','seat','tug','release'];
 const STAGE_LABELS=['Grasp','Carry','Settle','Push','Lower','Seat','Tug','Release'];
-const TITLES={grasp:'Establishing the grasp',transport:'Carrying the battery',settle:'Finding the groove',push:'Compressing the spring',lower:'Passing the retention tabs',seat:'Finding the positive-end post',tug:'Testing retention',release:'Releasing and retreating'};
+const TITLES={initial:'Initial configuration',grasp:'Establishing the grasp',transport:'Carrying the battery',settle:'Finding the groove',push:'Compressing the spring',lower:'Passing the retention tabs',seat:'Finding the positive-end post',tug:'Testing retention',release:'Releasing and retreating'};
 const VIEWS={film:{src:'diagnostics.mp4',label:'PRESENTATION',camera:'MULTIVIEW FILM'},close:{src:'close.mp4',label:'CAMERA 01',camera:'CONTACT VIEW'},cut:{src:'cut.mp4',label:'CAMERA 02',camera:'SECTION / HOLDER FRAME'},wide:{src:'wide.mp4',label:'CAMERA 03',camera:'ROBOT CONFIGURATION'}};
 const available=[...(D.baked?['film']:[]),...D.views],events=D.events.map((record,index)=>({record,index})).filter(({record:e})=>e.kind!=='free_tare');
 const tug=D.events.find(e=>e.kind==='tug'),target=D.args.p_ret;

@@ -10,7 +10,8 @@ INK = (10, 14, 19, 221)
 WHITE, MUTED = '#edf0f0', '#aab4bc'
 CYAN, AMBER, GREEN, CORAL = '#79d4df', '#efbf7d', '#a5d5bd', '#edac9d'
 STAGES = ['grasp', 'transport', 'settle', 'push', 'lower', 'seat', 'tug', 'release']
-TITLES = {'grasp': 'Establishing the grasp', 'transport': 'Carrying the battery',
+TITLES = {'initial': 'Initial configuration',
+          'grasp': 'Establishing the grasp', 'transport': 'Carrying the battery',
           'settle': 'Finding the groove', 'push': 'Compressing the spring',
           'lower': 'Passing the retention tabs', 'seat': 'Finding the positive-end post',
           'tug': 'Testing retention', 'release': 'Releasing and retreating'}

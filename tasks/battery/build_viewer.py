@@ -42,13 +42,17 @@ def build(run):
     times = json.loads((run / 'view/frame-times.json').read_text())
     hold = np.load(run / 'hold_tare_t.npy')
     hold_time = float(hold[0]) if len(hold) else float('inf')
+    first_phase_frame = min((p[1] for p in ep['phases']), default=0)
     frames = []
     for tm in times:
         i = int(np.argmin(abs(t - tm)))
         j = int(np.argmin(abs(tr['t'] - tm)))
         frame = int(round(tm * ep['fps']))
-        phase = next((p[0] for p in ep['phases'] if p[1] <= frame <= p[2]), 'complete')
-        if phase.startswith(('grasp', 'box_', 'descend', 'still')):
+        phase = next((p[0] for p in ep['phases'] if p[1] <= frame <= p[2]),
+                     'initial' if frame < first_phase_frame else 'complete')
+        if phase == 'initial':
+            stage = 'initial'
+        elif phase.startswith(('grasp', 'box_', 'descend', 'still')):
             stage = 'grasp'
         elif phase.startswith(('press', 'seat', 'unload')):
             stage = 'seat'
