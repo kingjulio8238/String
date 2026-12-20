@@ -175,7 +175,8 @@ def _subarc(strand, first, last):
     return np.vstack((point(first), strand[int(first) + 1:int(np.ceil(last))], point(last)))
 
 
-def lace_threading(loop_m, through_m, spans, *, tolerance_m=0., neck_searches=None, neck_band_m=None):
+def lace_threading(loop_m, through_m, spans, *, tolerance_m=0., neck_searches=None,
+                   neck_band_m=None, tip_grip_start=None):
     """Compare 3D passages across inclusive spans of a bight, in metres.
 
     Supply the entire other strand in material order, ending at the free tip.
@@ -185,6 +186,8 @@ def lace_threading(loop_m, through_m, spans, *, tolerance_m=0., neck_searches=No
     The widths count material samples on either side of the center.
     Set neck_band_m to compare all sampled chords that far from the
     shortest length and one closest segment pair. Results depend on closure.
+    Set tip_grip_start to the first sample of the tip grip on through_m
+    for the signed arc length from the last crossing to that sample.
     """
     strand, _, _ = _strand(loop_m)
     through, _, sizes = _strand(through_m)
@@ -200,6 +203,12 @@ def lace_threading(loop_m, through_m, spans, *, tolerance_m=0., neck_searches=No
     if len({tuple(row) for row in bounds}) != len(bounds):
         raise ValueError("Use distinct material spans")
     arc = np.r_[0., sizes.cumsum()]
+    if tip_grip_start is not None:
+        if (isinstance(tip_grip_start, (bool, np.bool_))
+                or not isinstance(tip_grip_start, (int, np.integer))
+                or not 0 <= tip_grip_start < len(through)):
+            raise ValueError("tip_grip_start must index a sample of through_m")
+        grip_length = float(arc[-1] - arc[tip_grip_start])
     scale = max(np.abs(strand).max(), np.abs(through).max())
     eps = max(float(tolerance_m), 64 * np.finfo(float).eps * scale)
     selected = bounds.tolist()
@@ -259,6 +268,12 @@ def lace_threading(loop_m, through_m, spans, *, tolerance_m=0., neck_searches=No
         net = None if hits is None else sum(hit["sign"] for hit in hits)
         rows.append(dict(span=[first, last], closing_chord_m=gap, signed_passages=net,
                          hits=hits, unresolved=reason, fan_center_m=center.tolist()))
+    if tip_grip_start is not None:
+        # A return crossing still takes up grip space even when the net is zero.
+        # Use the last actual intersection, including for fractional neck cuts.
+        for row in rows:
+            hits = row["hits"]
+            row["grip_margin_m"] = hits[-1]["distance_to_tip_m"] - grip_length if hits else None
     nets = [row["signed_passages"] for row in rows]
     if neck_band_m is not None:
         for choice in searches:
@@ -272,4 +287,6 @@ def lace_threading(loop_m, through_m, spans, *, tolerance_m=0., neck_searches=No
                         "These counts alone cannot certify a knot, friction, contact or load capacity.")
     if neck_searches is not None:
         result["neck_searches"] = searches
+    if tip_grip_start is not None:
+        result.update(tip_grip_start=int(tip_grip_start), tip_grip_length_m=grip_length)
     return result

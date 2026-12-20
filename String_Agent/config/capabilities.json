@@ -178,7 +178,7 @@
       "implementation": "soft_body.aperture.lace_threading",
       "interface": "harness.sh query lace_threading",
       "status": "implemented",
-      "limits": "Signed crossings depend on the chosen material spans and their closure. A count alone cannot certify a knot or resistance to pulling."
+      "limits": "Signed crossings depend on the selected spans and their closure. Grip margin measures arc length along the current strand. Check finger clearance and resistance to pulling separately."
     },
     {
       "id": "lace_release",

@@ -30,6 +30,22 @@ query lists each intersection, its sign, fractional material index and
 remaining arc length to the tip. Reversing one strand reverses the signs.
 A return through the loop can cancel an earlier crossing in the signed sum.
 
+Before pulling, check whether the proposed grip reaches back into the loop.
+Set `tip_grip_start` to the first zero-based sample of the grip on
+`through_m`. The query measures `tip_grip_length_m` from that sample to the
+tip along the current strand. Each cut reports `grip_margin_m`, the signed
+arc length from the last intersection to the start of the grip. A positive
+margin leaves that much free lace. Zero places the grip on the intersection.
+A negative value places the intersection inside the grip. The margin is
+null if there are no intersections or the cut cannot be resolved.
+
+In the [example](../examples/lace_threading.json), both cuts count two
+passages. Only 15 mm of lace remain after the last crossing. The proposed
+30 mm grip overlaps it by 15 mm. Try moving the grip toward the tip or
+feeding more lace through the loop, then repeat the check. This distance
+follows the current centreline. Finger clearance and resistance to slipping
+require separate tests.
+
 Run this check in both directions across the loaded and unloaded frames.
 Keep the original material spans for comparison. To track a moving loop,
 add `"neck_searches": [[90, 15, 34], [90, 17, 29]]` to the arguments for

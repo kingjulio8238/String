@@ -31,8 +31,60 @@ class PassageTests(unittest.TestCase):
         first, last = r["cuts"][0]["hits"]
         self.assertAlmostEqual(last["distance_to_tip_m"], .015)
         self.assertAlmostEqual(first["material_index"], .5)
+        self.assertEqual(r["tip_grip_start"], 4)
+        self.assertAlmostEqual(r["tip_grip_length_m"], .030)
+        for cut in r["cuts"]:
+            self.assertAlmostEqual(cut["grip_margin_m"], -.015)
         self.assertEqual(r["provenance"], self.example["provenance"])
         json.dumps(r, allow_nan=False)
+
+    def test_tip_grip_on_bent_tail(self):
+        # The grip starts after a right angle. Measure along the centreline.
+        path = [[.2, .1, -2.], [.2, .1, 1.], [4.2, .1, 1.], [4.2, .1, 8.]]
+        for i, margin, length in [(0, -2., 14.), (1, 1., 11.), (2, 5., 7.), (3, 12., 0.)]:
+            with self.subTest(index=i):
+                r = lace_threading(SQUARE, path, SPAN, tip_grip_start=np.int64(i))
+                self.assertAlmostEqual(r["cuts"][0]["grip_margin_m"], margin)
+                self.assertAlmostEqual(r["tip_grip_length_m"], length)
+                json.dumps(r, allow_nan=False)
+
+    def test_grip_starts_exactly_at_crossing(self):
+        path = [[.2, -.15, -1.], [.2, -.15, 0.], [.2, -.15, 1.]]
+        r = lace_threading(SQUARE, path, SPAN, tip_grip_start=1)
+        self.assertEqual(r["cuts"][0]["grip_margin_m"], 0.)
+
+    def test_grip_uses_last_hit_after_return(self):
+        path = [[0., 0., -1.], [0., 0., 1.], [.2, .1, 1.], [.2, .1, -1.]]
+        r = lace_threading(SQUARE, path, SPAN, tip_grip_start=2)
+        self.assertEqual(r["cuts"][0]["signed_passages"], 0)
+        self.assertAlmostEqual(r["cuts"][0]["grip_margin_m"], -1.)
+
+    def test_unresolved_and_absent_crossings_do_not_give_grip_margins(self):
+        for x, status in [(0., "unresolved"), (4., "measured")]:
+            r = lace_threading(SQUARE, [[x, 0., 0.], [x, 0., 1.]], SPAN, tip_grip_start=1)
+            self.assertEqual(r["status"], status)
+            self.assertIsNone(r["cuts"][0]["grip_margin_m"])
+
+    def test_grip_on_neck_search_and_default_shape(self):
+        a = self.example["arguments"].copy()
+        i = a.pop("tip_grip_start")
+        plain = lace_threading(**a, neck_band_m=.005)
+        measured = lace_threading(**a, neck_band_m=.005, tip_grip_start=i)
+        self.assertEqual(measured.pop("tip_grip_start"), i)
+        length = measured.pop("tip_grip_length_m")
+        for row in measured["cuts"]:
+            margin = row.pop("grip_margin_m")
+            if row["hits"]:
+                self.assertAlmostEqual(margin, row["hits"][-1]["distance_to_tip_m"] - length)
+            else:
+                self.assertIsNone(margin)
+        self.assertEqual(measured, plain)
+
+    def test_grip_start_must_be_a_valid_material_sample(self):
+        for value in (-1, 2, .5, 1., True, np.bool_(False), "1", np.array(0), [], {}):
+            with self.subTest(index=value), self.assertRaises(ValueError):
+                lace_threading(SQUARE, [[0., 0., -1.], [0., 0., 1.]], SPAN,
+                               tip_grip_start=value)
 
     def test_direction_and_internal_fan_center(self):
         path = [[0., 0., -2.], [0., 0., 1.]]
