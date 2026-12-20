@@ -57,7 +57,9 @@ for L in TASK.get("light_scale", {}).items():
     if ob: ob.data.energy *= L[1]
 
 M = {m.name: m for m in bpy.data.materials}
-HOUSING, SILVER = M["Black robot housing"], M["Silver Sharpa hands"]
+robot_mats = TASK.get("robot_materials", {})
+HOUSING = M[robot_mats.get("housing", "Black robot housing")]
+SILVER = M[robot_mats.get("hands", "Silver Sharpa hands")]
 
 
 def principled(name, rgba, rough=0.5, metal=0.0, transmission=0.0, ior=1.45, coat=0.0, sheen=0.0, subsurface=0.0, alpha=1.0):

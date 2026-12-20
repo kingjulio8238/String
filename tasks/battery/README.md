@@ -134,6 +134,57 @@ line gives:
 
 ## Files
 
+### Fresh Modal episode and diagnostic player
+
+`modal_run.py` builds the pinned upstream scene at
+`60d6515053b95ba771d0bf3a93904011521a087e`, applies the existing springs and
+segmented-restart patches in its container, and runs the current policy from
+the initial state. It does not branch from the curated historical episode.
+The H200 run uses holder offset −2/+1 mm, holder yaw 1°, spring stiffness ×1.2,
+and battery-axis shift +4 mm. Geometry, material parameters, robot assets,
+scripted approach, and force-feedback rules are the simulation inputs.
+
+```sh
+MODAL_PROFILE=credited modal run tasks/battery/modal_run.py --name fresh_s4 --out ../string-battery-runs/fresh_s4
+```
+
+The persistent `string-battery-runs` volume contains all solver snapshots,
+commands, tactile signals, events, and independently measured seating truth.
+The local bundle includes display snapshots at 10 Hz plus the final state, telemetry, and a run
+receipt; all saved 100 Hz states remain in the volume. An unsuccessful run is retained
+for diagnosis, so inspect `run-receipt.json`, `analysis.log`, and the tug event
+before describing its outcome as successful.
+
+`modal_render.py` captures the actual saved geometry at 25 Hz and uses the
+existing Blender/Cycles battery presets for close, wide, and cutaway views.
+It expects a minimal Lab package at `../string-battery-runs/lab`: the existing
+shuffle replay's `rendering/rig-0000.blend`, `settings-0000.json`,
+`materials.json`, and `objects.json`, plus each `Unified*` object's first
+geometry variant and pose file. This is visual environment data, not dynamics
+input. All generated captures, images, and video stay in the external run.
+Full rendering uses up to three L40S workers in parallel, one per view.
+
+```sh
+MODAL_PROFILE=credited modal run tasks/battery/modal_render.py::main --name fresh_s4
+MODAL_PROFILE=credited modal run tasks/battery/modal_render.py::main --name fresh_s4 --no-preview
+python tasks/battery/build_viewer.py ../string-battery-runs/fresh_s4
+python tasks/battery/bake_overlay.py ../string-battery-runs/fresh_s4/view
+```
+
+The first render command makes preview images at the start, middle, and end. The second renders the
+full trajectory. Open the resulting `view/player.html`. Its cursor and readouts
+map video frame indices to the capture's simulation timestamps. It displays
+filtered/tared fingertip spring reactions, controller events, battery tilt,
+positive-end gap, tab opening, and geometric seating. These are simulated
+signals; the policy does not use the post-processed object-pose measurements.
+The battery is scaled 2× AA and uses the task's existing material assumptions;
+this does not establish performance on physical hardware.
+
+Acceptance checks: solver return code zero, finite saved states and signals,
+complete event/timestamp coverage, analyzer outcome, and visual inspection of
+the first frame before full rendering. Repository validation remains
+`python -B tasks/validate_repository.py`.
+
 | file | purpose |
 |---|---|
 | `run.sh` | exact commands, one step per argument |

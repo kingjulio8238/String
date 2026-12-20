@@ -12,6 +12,8 @@ geometry, rendered in Blender/Cycles in the look of the String World Lab renders
      - every `log_mesh` (points, triangles, colour), `log_lines` and `log_points`;
      - the cameras of all render passes.
    - Static arrays are stored once, by content hash. GL read-back returns black.
+   - Newton 1.6's per-instance opacity argument is accepted for opaque shapes.
+     Translucent shape instances raise an explicit unsupported-data error.
    - Writes outside the capture directory (videos, PNGs, `makedirs`, ffmpeg) are swallowed or redirected into
      `<cap>/_redirect`, so a renderer cannot touch its task's files.
    - Pick the renderer's `--every` / `--stride` so captured frames are 40 ms of simulated time apart (`--fps 25`):
@@ -25,9 +27,13 @@ geometry, rendered in Blender/Cycles in the look of the String World Lab renders
      below).
    - It moves the capture (rig centimetres) into the Lab frame: `p_lab = 0.01 * p_cm + shift`.
    - It applies the task json (`tasks/<id>/render_presets/`) and renders 1280x720, 64 samples, denoised.
+   - A task may supply `robot_materials: {"housing": "...", "hands": "..."}`
+     to select named shader graphs from an alternative Lab rig. The original
+     bread rig's names remain the defaults.
 3. **Encode** with `encode_from1.sh <png_dir> <video>`: 25 fps H.264, CRF 18.
-   - **Frame 0 of every capture holds the renderer's warm-up pose** (home pose, fingertips floating). Encoding, and
-     the render chunks, start from frame 1.
+   - Many historical captures hold a warm-up pose in frame 0; their encoding
+     and render chunks start from frame 1. The battery renderer now initializes
+     from recorded `Q[0]`, so a fresh battery capture can retain frame 0.
    - `encode_all.sh` is the first-batch encoder, which still includes frame 0.
 
 `render_all.sh <capture> <task> [close wide cut]` runs steps 2-3 for one capture without a queue: 130-frame chunks

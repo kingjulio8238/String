@@ -66,6 +66,9 @@ PH = ep["phases"]
 from robot_scene import YamSharpaBench           # noqa: E402
 bench = YamSharpaBench(with_table=True)
 hider = fixcommon.TipHider(bench, ep["meta_file"])
+# The capture includes the initialization frame at t=0. Initialize it from
+# the recorded motion too, rather than the bench's unrelated default pose.
+bench.joint_q[:] = Q[0]; bench._fk(); hider.apply()
 O = np.array(info["origin"]) * 100; BOXC = O + [4.0, 0.0, 1.0]                              # cm: nominal box centre (camera target)
 CUT = np.array([0.0, 0.0, 160.0])                                                           # the cut-away copy floats here, out of the other cameras' view
 cams = [{"name": "FRONT (whole robot)", "pos": [0.0, -62.0, 60.0], "target": [0.0, 30.0, 14.0], "fov": 42.0},

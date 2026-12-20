@@ -222,17 +222,21 @@ class CaptureViewer(ViewerBase):
         STATE["frame"]["arrays"][key] = P; rec["pts"] = "@" + key
         STATE["frame"]["meshes"][name] = rec
 
-    def log_instances(self, name, mesh, xforms, scales, colors, materials, hidden=False):
+    def log_instances(self, name, mesh, xforms, scales, colors, materials, hidden=False, opacities=None):
         if colors is not None: self._last_colors[name] = to_np(colors, np.float32).reshape(-1, 3).tolist()
         if not self._geom_on() or hidden or name in STATE["frame"]["instances"]: return
+        # Newton 1.6 supplies per-shape opacity. The Lab exporter currently
+        # supports opaque robot shapes; reject unsupported transparency.
+        if opacities is not None and not np.allclose(to_np(opacities), 1.0):
+            raise ValueError("Lab capture currently supports only opaque shape instances")
         X = to_np(xforms, np.float32).reshape(-1, 7); S = to_np(scales, np.float32).reshape(-1, 3) if scales is not None else np.ones((len(X), 3), np.float32)
         key = "i%d" % len(STATE["frame"]["instances"])
         STATE["frame"]["arrays"][key + "x"] = X; STATE["frame"]["arrays"][key + "s"] = S
         STATE["frame"]["instances"][name] = {"mesh": mesh, "key": key, "labels": self._labels.get(name), "colors": self._last_colors.get(name),
                                              "mesh_rec": self._mesh_last.get(mesh)}
 
-    def log_capsules(self, name, mesh, xforms, scales, colors, materials, hidden=False):
-        self.log_instances(name, mesh, xforms, scales, colors, materials, hidden)
+    def log_capsules(self, name, mesh, xforms, scales, colors, materials, hidden=False, opacities=None):
+        self.log_instances(name, mesh, xforms, scales, colors, materials, hidden, opacities=opacities)
 
     def log_lines(self, name, starts, ends, colors, width=0.01, hidden=False, **k):
         if not self._geom_on() or hidden or starts is None or name in STATE["frame"]["lines"]: return
