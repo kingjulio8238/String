@@ -180,6 +180,21 @@ signals; the policy does not use the post-processed object-pose measurements.
 The battery is scaled 2× AA and uses the task's existing material assumptions;
 this does not establish performance on physical hardware.
 
+The player opens in **Film**, a 1920×1080 presentation assembled from the same
+recorded camera videos. Translucent readouts, section and robot insets, a force
+plot, and controller annotations follow the original frame map. The 1280×720
+contact footage is scaled for this presentation; no new physics or camera
+render is implied. Contact, Section, and Robot modes offer the individual
+cameras with interactive readouts. **Inspect** opens the full measurement
+panel; raw event records and configuration are in separate dialogs.
+
+Use Space to play/pause, Left/Right to step one recorded frame, 1–4 to switch
+views, and F for fullscreen. The scrubber, stage chapters, force plot, and
+decision log can seek the replay. Camera changes preserve the displayed frame
+and playback state. Fullscreen includes the controls and optional inspector.
+The self-contained `viewer.html` template is consumed by `build_viewer.py`;
+the generated player has no external fonts, scripts, or network requirements.
+
 Acceptance checks: solver return code zero, finite saved states and signals,
 complete event/timestamp coverage, analyzer outcome, and visual inspection of
 the first frame before full rendering. Repository validation remains

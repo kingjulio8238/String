@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>STRING World · Battery insertion</title>
+<style>
+:root{--bg:#0b0d10;--panel:#11151a;--panel2:#171c22;--text:#ecf0f1;--muted:#919ba5;--line:#ffffff12;--cyan:#79d4df;--amber:#efbf7d;--green:#a5d5bd;--coral:#edac9d;--mono:"SFMono-Regular",Consolas,Menlo,monospace;--serif:Georgia,"Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+button,a,select,input{ -webkit-tap-highlight-color:transparent}
+button{cursor:pointer;color:inherit}
+button:disabled{cursor:default;opacity:.3}
+button,a,select{touch-action:manipulation}
+a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+button{border:0;background:none}
+svg.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+svg.symbols{position:absolute;width:0;height:0;overflow:hidden}
+.wrap{width:min(1744px,100%,max(760px,calc((100svh - 342px)*1.77778 + 56px)));margin:auto;padding:0 28px}
+.wrap:has(.with-inspector){width:min(1744px,100%,max(1064px,calc((100svh - 342px)*1.77778 + 360px)))}
+.topbar{height:56px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:20px}
+.brand{display:flex;align-items:center;gap:10px;letter-spacing:.12em;font-size:15px;font-weight:650}
+.brand svg{width:24px;height:24px;color:var(--cyan)}
+.brand small{font-size:12px;font-weight:400;color:var(--muted);letter-spacing:0;border-left:1px solid #ffffff25;padding-left:14px;margin-left:5px}
+.top-actions{display:flex;align-items:center;gap:8px}
+.quiet-button{display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:8px;padding:9px 11px;font-size:12px;color:#b2bbc3;transition:background .15s,color .15s}
+.quiet-button:hover{background:#ffffff08;color:var(--text)}
+.quiet-button.outline{border-color:var(--line)}
+.page-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 0 15px}
+.eyebrow{font:10px var(--mono);letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.page-heading h1{font-weight:500;font-size:27px;letter-spacing:-.035em;margin:6px 0}
+.subtitle{color:#9ba5ae;font-size:12px;margin:0;line-height:1.6}
+.heading-meta{display:flex;align-items:center;gap:18px}
+.record-label{font:11px var(--mono);color:var(--muted);white-space:nowrap}
+.record-label i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--muted);margin-right:7px;vertical-align:2px}
+.result-badge{display:flex;align-items:center;gap:8px;font-size:11px;border:1px solid #edac9d24;background:#edac9d0a;color:var(--coral);border-radius:20px;padding:8px 12px;white-space:nowrap}
+.result-badge.success{border-color:#a5d5bd30;background:#a5d5bd0c;color:var(--green)}
+.result-badge i{width:5px;height:5px;border-radius:50%;background:currentColor}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start;background:var(--bg)}
+.workspace.with-inspector{grid-template-columns:minmax(0,1fr) 286px}
+.player{min-width:0;border:1px solid #ffffff13;border-radius:15px;overflow:hidden;background:#0e1216;box-shadow:0 18px 70px #0005}
+.camera-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#12161a;border-bottom:1px solid var(--line);gap:12px}
+.cameras{display:flex;align-items:center;gap:3px}
+.camera-button{display:flex;align-items:center;gap:7px;font-size:11px;padding:9px 13px;border-radius:7px;color:var(--muted);transition:background .15s,color .15s}
+.camera-button svg{width:15px;height:15px}
+.camera-button:hover{color:var(--text);background:#ffffff06}
+.camera-button.active{color:var(--text);background:#ffffff0c;box-shadow:inset 0 0 0 1px #ffffff0c}
+.camera-note{font:10px var(--mono);color:#626f7a;letter-spacing:.08em}
+.inspect-button{display:flex;align-items:center;gap:7px;font-size:11px;border-radius:7px;padding:8px 10px;color:#9eabb6}
+.inspect-button:hover,.inspect-button[aria-pressed=true]{background:#ffffff09;color:var(--text)}
+.camera-tools{display:flex;align-items:center;gap:15px}
+.screen{aspect-ratio:16/9;background:#000;position:relative;container-type:inline-size;overflow:hidden}
+.screen video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.loading-ring{display:none;position:absolute;left:calc(50% - 12px);top:calc(50% - 12px);width:24px;height:24px;border:2px solid #ffffff2b;border-top-color:#ecf0f1;border-radius:50%;animation:spin .8s linear infinite;pointer-events:none}
+.screen.loading .loading-ring{display:block}
+.raw-hud{position:absolute;inset:0;pointer-events:none;font-family:var(--serif)}
+.screen.is-film .raw-hud{display:none}
+.glass{background:#0a0e13d9;border:1px solid #ffffff07;border-radius:1cqw;box-shadow:0 4px 20px #00000010}
+.raw-title{position:absolute;top:3.7%;left:2.1%;text-shadow:0 1px 9px #0008}
+.raw-title small{font:.87cqw var(--mono);color:#b7c0c6;letter-spacing:.08em}
+.raw-title strong{display:block;font:2.1cqw var(--serif);margin:.8cqw 0 .4cqw}
+.raw-title span{font:.9cqw var(--mono);color:#b9c4cc}
+.hud-metrics{position:absolute;right:2.1%;top:3.7%;width:32.3%;padding:1.4cqw 1.55cqw}
+.hud-caption{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff17;padding-bottom:1cqw;margin-bottom:.8cqw;font:.82cqw var(--mono);letter-spacing:.03em;color:#abb5be}
+.hud-caption b{font:bold 1.2cqw var(--serif);letter-spacing:0;color:var(--text)}
+.hud-metrics dl{margin:0}
+.hud-metrics dl>div{display:flex;align-items:center;justify-content:space-between;gap:.4cqw;min-height:2.26cqw}
+.hud-metrics dt{font:1.14cqw var(--serif);color:#c5cdd3}
+.hud-metrics dd{font:bold 1.42cqw var(--serif);margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hud-metrics .geometry-start{border-top:1px solid #ffffff13;margin-top:.4cqw;padding-top:.5cqw}
+.hud-foot{font:.86cqw var(--serif);color:#abb6bf;margin-top:1.05cqw;display:flex;justify-content:space-between;gap:.5cqw}
+.hud-foot strong{font:.85cqw var(--mono);color:var(--muted)}
+.cyan{color:var(--cyan)}
+.amber{color:var(--amber)}
+.green{color:var(--green)}
+.coral{color:var(--coral)}
+.phase-callout{position:absolute;left:2.1%;bottom:2.4%;width:55%;padding:1.1cqw 1.3cqw}
+.phase-callout .eyebrow{font:.78cqw var(--mono);color:var(--cyan);letter-spacing:.07em}
+.phase-callout strong{display:block;font:1.6cqw var(--serif);margin:.45cqw 0 .3cqw}
+.phase-callout p{margin:0;font:1cqw/1.5 var(--serif);color:#b8c4ce;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.plot-overlay{position:absolute;right:2.1%;bottom:2.4%;width:36.5%;height:29.1%;padding:1.1cqw 1.3cqw;display:flex;flex-direction:column}
+.plot-title{font:1.3cqw var(--serif)}
+.plot-legend{display:flex;gap:1.6cqw;margin:.7cqw 0 .45cqw;font:.75cqw var(--mono);color:var(--muted)}
+.plot-legend span:before{content:'';display:inline-block;width:1cqw;height:2px;background:var(--series);margin-right:.4cqw;vertical-align:middle}
+.plot-overlay canvas{display:block;min-height:0;flex:1;width:100%;pointer-events:auto;cursor:crosshair}
+.controls{padding:12px 18px;border-top:1px solid var(--line)}
+.transport{display:flex;align-items:center;gap:12px}
+.icon-button{width:28px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;color:#9eabb5;flex-shrink:0}
+.icon-button:hover{color:var(--text);background:#ffffff08}
+.play-button{width:34px;height:34px;background:#e8eef0;color:#11191e;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s}
+.play-button:hover{background:#fff}
+.play-button svg{width:16px;height:16px;fill:currentColor;stroke-width:0}
+.step-buttons{display:flex;gap:1px}
+.time-display{font:11px var(--mono);color:#b9c4cc;white-space:nowrap;min-width:106px}
+.time-display span{color:#64727e}
+.seek-lane{position:relative;flex:1;min-width:60px;padding:8px 0}
+.seek{display:block;appearance:none;-webkit-appearance:none;width:100%;height:3px;margin:0;border-radius:2px;cursor:pointer;background:linear-gradient(to right,#b7e1e5 0 var(--progress,0%),#ffffff1c var(--progress,0%) 100%)}
+.seek::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;background:#eef6f7;border:0;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 3px #a4dfe508}
+.seek::-moz-range-thumb{background:#eef6f7;border:0;width:9px;height:9px;border-radius:50%}
+.markers{position:absolute;inset:0;pointer-events:none}
+.markers i{position:absolute;bottom:0;width:2px;height:3px;background:#ffffff42;border-radius:1px}
+.markers i.correction{background:#efbf7d99}
+.speed{border:0;border-radius:5px;background:#ffffff07;color:#b9c4cc;padding:6px 4px;font:11px var(--mono);cursor:pointer}
+.speed option{background:#171d23}
+.frame-readout{font:9px var(--mono);letter-spacing:.04em;color:#647580;white-space:nowrap}
+.chapters{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:16px}
+.chapter{display:flex;align-items:center;gap:7px;border-top:1px solid #ffffff10;padding:9px 1px 0;text-align:left;color:#6c7a85;font-size:10px;white-space:nowrap;transition:color .15s,border-color .15s}
+.chapter small{font:8px var(--mono);color:#4c5d69}
+.chapter.visited{color:#a1adb6;border-color:#ffffff2e}
+.chapter.active{color:#d5edef;border-color:var(--cyan)}
+.chapter.active small{color:var(--cyan)}
+.chapter:hover{color:var(--text)}
+.inspector{max-height:calc(100svh - 208px);overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff22 transparent;display:none;border:1px solid var(--line);border-radius:13px;background:#11151a;padding:20px 18px;min-width:0}
+.with-inspector .inspector{display:block}
+.inspector-top{display:flex;align-items:center;justify-content:space-between;padding-bottom:17px;border-bottom:1px solid var(--line)}
+.section-label{font:10px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:#a4b0ba}
+.inspector-section{padding:20px 0;border-bottom:1px solid var(--line)}
+.inspector-section:last-child{border-bottom:0;padding-bottom:0}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-head h2{font-size:12px;font-weight:450;margin:0;color:#b9c4cd}
+.section-head small{font:8px var(--mono);color:#657783;letter-spacing:.06em}
+.force-row{display:flex;align-items:center;justify-content:space-between;margin:14px 0}
+.force-name{font-size:11px;color:#9aa8b3;display:flex;gap:7px;align-items:center}
+.force-name i{height:12px;width:2px;border-radius:2px;background:var(--series)}
+.force-number{font:23px var(--serif);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.force-number small{font:10px var(--sans);color:var(--muted);margin-left:5px}
+.inspector-note{font-size:10px;line-height:1.65;color:#6f8492;margin:13px 0 0}
+.geometry-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px}
+.readout b{display:block;font:22px var(--serif);font-variant-numeric:tabular-nums;margin-bottom:6px;letter-spacing:-.02em}
+.readout b small{font:10px var(--sans);color:#82949f;margin-left:4px}
+.readout span{font-size:10px;color:#7d909f;line-height:1.5;display:block}
+.geometry-state{font:9px var(--mono);letter-spacing:.04em;color:#9eadb6;border:1px solid #ffffff15;padding:4px 6px;border-radius:4px}
+.geometry-state.good{color:var(--green);border-color:#a5d5bd2b}
+.geometry-state.bad{color:var(--coral);border-color:#edac9d2b}
+.aux-reading{display:flex;align-items:center;justify-content:space-between;color:#8294a1;font-size:10px;margin-top:17px}
+.aux-reading strong{font:13px var(--mono);font-weight:400;color:#c4d0d8}
+.latest-event{font:16px/1.55 var(--serif);color:#d5dfe4;margin:11px 0 0;overflow-wrap:break-word}
+.event-time{font:10px var(--mono);color:var(--cyan)}
+.text-button{color:#97aebb;display:inline-flex;align-items:center;gap:7px;font-size:10px;padding:10px 0 0}
+.text-button:hover{color:var(--text)}
+.text-button svg{width:13px;height:13px}
+.retention-reading{display:flex;align-items:baseline;gap:7px;margin-top:12px;font:26px var(--serif);color:var(--coral)}
+.retention-reading small{font:11px var(--sans);color:#81929f}
+.footbar{display:flex;align-items:center;justify-content:space-between;color:#576b79;padding:14px 2px;gap:20px;font-size:10px}
+.footbar .source{font:9px var(--mono);letter-spacing:.03em}
+.shortcut-guide{display:flex;gap:15px;flex-wrap:wrap}
+.shortcut-guide kbd{font:9px var(--mono);color:#90a0ac;margin-right:4px}
+.mobile-hud-note{display:none}
+.workspace:fullscreen,.workspace:-webkit-full-screen{padding:20px;width:100vw;height:100dvh;overflow:auto;align-items:stretch}
+.workspace:fullscreen .player,.workspace:-webkit-full-screen .player{display:flex;flex-direction:column;min-height:0}
+.workspace:fullscreen .screen,.workspace:-webkit-full-screen .screen{aspect-ratio:auto;flex:1;min-height:0}
+.workspace:fullscreen .screen video,.workspace:-webkit-full-screen .screen video{object-fit:contain}
+.workspace:fullscreen .inspector,.workspace:-webkit-full-screen .inspector{overflow:auto}
+.workspace:fullscreen .camera-bar,.workspace:fullscreen .controls{flex-shrink:0}
+
+.notice{position:fixed;bottom:24px;left:50%;transform:translate(-50%,14px);padding:11px 17px;border-radius:9px;background:#25333de8;border:1px solid #ffffff16;color:#e0e9ee;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20;font-size:12px}
+.notice.visible{opacity:1;transform:translate(-50%,0)}
+
+dialog{width:min(680px,calc(100% - 36px));max-height:80dvh;border:1px solid #ffffff1a;border-radius:17px;background:#13191f;color:var(--text);padding:0;box-shadow:0 50px 150px #0009}
+dialog::backdrop{background:#05080dc9;backdrop-filter:blur(5px)}
+.dialog-header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;padding:22px 25px;background:#13191ff5;border-bottom:1px solid var(--line);z-index:1}
+.dialog-header h2{font-weight:450;font-size:18px;letter-spacing:-.02em;margin:0}
+.dialog-body{padding:23px 26px}
+.dialog-body p{font-size:12px;line-height:1.8;color:#91a3b1;margin:0 0 20px}
+.event-list{list-style:none;padding:0;margin:0}
+.event-list li{border-bottom:1px solid var(--line);padding:5px 0}
+.event-list li:last-child{border:0}
+.event-jump{display:flex;gap:20px;width:100%;padding:15px 0;text-align:left;align-items:baseline}
+.event-jump:hover .event-description{color:#fff}
+.event-stamp{font:10px var(--mono);color:#7d9eaf;min-width:55px}
+.event-description{font:16px/1.6 var(--serif);color:#c5d1da}
+.event-list details{margin:0 0 10px 75px}
+.event-list summary,.raw-details summary{font-size:10px;color:#617f92;cursor:pointer}
+.event-list pre,.raw-details pre{font:10px/1.8 var(--mono);color:#829aaa;white-space:pre-wrap;overflow-wrap:anywhere}
+.info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:25px}
+.info-grid div{background:#13191f;padding:15px 17px}
+.info-grid span{display:block;font-size:10px;color:#79909f;margin-bottom:8px}
+.info-grid strong{font:17px var(--serif);color:#d6e0e6;font-weight:400}
+.info-links{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
+.info-links a{font-size:11px;border:1px solid #ffffff15;border-radius:7px;padding:9px 12px;color:#b0c5d0}
+.info-links a:hover{background:#ffffff06}
+.raw-details{border-top:1px solid var(--line);padding-top:19px}
+.raw-details summary{font-size:11px}
+.smallprint{color:#546f80!important;font-size:10px!important}
+
+@keyframes spin{to{transform:rotate(360deg)}
+}
+@media(min-width:1800px){.wrap{padding:0 38px}
+}
+@media(max-width:1150px){.workspace.with-inspector{grid-template-columns:minmax(0,1fr) 254px}
+.inspector{padding:17px 15px}
+.camera-note{display:none}
+.chapter{gap:4px;font-size:9px}
+.frame-readout{display:none}
+.page-heading{padding:20px 0}
+.heading-meta{gap:10px}
+}
+@media(max-width:900px){.wrap,.wrap:has(.with-inspector){width:100%;padding:0 16px}.inspector{max-height:none;overflow:visible}
+.workspace.with-inspector{grid-template-columns:1fr}
+.with-inspector .inspector{display:grid;grid-template-columns:1fr 1fr;column-gap:25px}
+.inspector-top{grid-column:1/-1}
+.inspector-section:nth-child(2){border-bottom:1px solid var(--line)}
+.inspector-section{min-width:0}
+.heading-meta .record-label{display:none}
+.page-heading h1{font-size:26px}
+.camera-button{padding:8px 10px}
+.shortcut-guide{display:none}
+.workspace:fullscreen .screen{min-height:260px}
+.workspace.with-inspector:fullscreen{display:block}
+.workspace.with-inspector:fullscreen .player{min-height:72vh}
+.workspace.with-inspector:fullscreen .inspector{margin-top:16px}
+.raw-hud .phase-callout p{font-size:1.25cqw}
+.phase-callout strong{font-size:1.9cqw}
+}
+
+@media(max-width:600px){.topbar{height:55px}
+.brand small{display:none}
+.top-actions .quiet-button{padding:8px}
+.top-actions .quiet-button span{display:none}
+.page-heading{align-items:flex-start;padding:20px 0 18px;gap:10px}
+.page-heading h1{font-size:24px}
+.subtitle{font-size:10px;max-width:230px}
+.eyebrow{font-size:8px}
+.result-badge{font-size:9px;padding:7px 8px;margin-top:19px;gap:5px}
+.camera-bar{padding:7px}
+.camera-button{font-size:10px;padding:8px 7px;gap:4px}
+.camera-button svg{display:none}
+.inspect-button{font-size:10px;padding:7px}
+.inspect-button svg{width:14px;height:14px}
+.controls{padding:12px 10px}
+.transport{gap:7px;flex-wrap:wrap}
+.play-button{width:31px;height:31px}
+.step-buttons{gap:0}
+.icon-button{width:24px}
+.time-display{font-size:9px;min-width:86px}
+.seek-lane{order:10;flex-basis:100%;margin-top:6px}
+.speed{margin-left:auto}
+.frame-readout{display:none}
+.chapters{grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.chapter{font-size:10px;padding-top:7px}
+.footbar{padding-top:13px;font-size:9px}
+.with-inspector .inspector{display:block}
+.hud-metrics,.plot-overlay{display:none}
+.raw-title small{font-size:1.9cqw}
+.raw-title strong{font-size:3.8cqw}
+.raw-title span{font-size:1.8cqw}
+.phase-callout{width:70%;padding:2cqw 2.5cqw}
+.phase-callout .eyebrow{font-size:1.8cqw}
+.phase-callout strong{font-size:3cqw}
+.phase-callout p{display:none}
+.mobile-hud-note{display:block;font-size:9px;color:#607887;padding:10px 3px 0}
+.dialog-body{padding:18px}
+.dialog-header{padding:18px}
+.event-jump{gap:12px}
+.event-description{font-size:14px}
+.event-list details{margin-left:67px}
+.info-grid strong{font-size:14px}
+}
+
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true"><defs>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></symbol>
+<symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4m10 0h4M3 15h4m10 0h4"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M7 6l2-3h6l2 3"/></symbol>
+<symbol id="i-section" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"/></symbol>
+<symbol id="i-robot" viewBox="0 0 24 24"><path d="M4 21h8M8 21v-6l6-5-5-5M7 3l4 4M14 10l4-3 3 3-3 3z"/><circle cx="8" cy="15" r="2"/><circle cx="9" cy="5" r="2"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.5"/></symbol><symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12m-4-4l4 4 4-4M4 15v5h16v-5"/></symbol>
+<symbol id="i-inspect" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16M7 9h4m-4 4h4"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M5 5v14M18 5l-9 7 9 7z"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M19 5v14M6 5l9 7-9 7z"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/></symbol>
+</defs></svg>
+<div class="wrap">
+<header class="topbar"><a class="brand" href="#" aria-label="STRING World, restart replay" id="brand"><svg viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M3 8l10-5 10 5v10l-10 5-10-5zM3 8l10 5 10-5M13 13v10M8 5.5l10 5v10" stroke="currentColor" stroke-width="1.2"/></svg>STRING<small>World</small></a><div class="top-actions"><button id="info-button" class="quiet-button"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span>Run details</span></button><a id="export" href="diagnostics.mp4" download="STRING-battery-insertion.mp4" class="quiet-button outline"><svg class="icon" aria-hidden="true"><use href="#i-export"/></svg><span>Export film</span></a></div></header>
+<div class="page-heading"><div><div class="eyebrow">Bimanual manipulation / Recorded experiment</div><h1>Battery insertion</h1><p class="subtitle">Contact-guided assembly in a spring-loaded holder.</p></div><div class="heading-meta"><span class="record-label"><i></i>RECORDED · <span id="duration-label">13.48 s</span></span><button id="outcome" class="result-badge" title="Jump to the retention check"><i></i><span>Retention failed</span></button></div></div>
+<main id="experience" class="workspace" aria-label="Recorded battery assembly replay">
+<section class="player" aria-label="Video and playback controls">
+<div class="camera-bar"><div class="cameras" role="group" aria-label="Camera view"><button class="camera-button" data-view="film"><svg class="icon" aria-hidden="true"><use href="#i-film"/></svg>Film</button><button class="camera-button" data-view="close"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg>Contact</button><button class="camera-button" data-view="cut"><svg class="icon" aria-hidden="true"><use href="#i-section"/></svg>Section</button><button class="camera-button" data-view="wide"><svg class="icon" aria-hidden="true"><use href="#i-robot"/></svg>Robot</button></div><div class="camera-tools"><span class="camera-note" id="view-note">PRESENTATION</span><button id="inspect" class="inspect-button" aria-pressed="false" aria-controls="inspector"><svg class="icon" aria-hidden="true"><use href="#i-inspect"/></svg>Inspect</button></div></div>
+<div id="screen" class="screen is-film">
+<video id="video" playsinline preload="auto" poster="poster.png" aria-label="Battery assembly simulation"></video>
+<div class="raw-hud" aria-hidden="true">
+<div class="raw-title"><small>STRING / WORLD</small><strong>Battery insertion</strong><span id="camera-label">CONTACT VIEW</span></div>
+<section class="hud-metrics glass"><div class="hud-caption">RECORDED SIMULATION <b id="hud-time">00.00 s</b></div><dl>
+<div><dt>Axial reaction</dt><dd class="cyan" id="h-axial">—</dd></div><div><dt>Upward reaction</dt><dd class="amber" id="h-upward">—</dd></div><div><dt>Lateral reaction</dt><dd class="green" id="h-lateral">—</dd></div>
+<div class="geometry-start"><dt>Positive-end height</dt><dd id="h-height">—</dd></div><div><dt>Battery tilt</dt><dd id="h-tilt">—</dd></div><div><dt>Gap to positive post</dt><dd id="h-gap">—</dd></div><div><dt>Left-hand squeeze</dt><dd id="h-squeeze">—</dd></div></dl><div class="hud-foot"><span id="h-secondary">Tabs — / − end —</span></div><div class="hud-foot"><span>Geometric check</span><strong id="h-seated">UNSEATED</strong></div></section>
+<div class="phase-callout glass"><div class="eyebrow" id="phase-number">01 / GRASP</div><strong id="phase-title">Establishing the grasp</strong><p id="phase-event">The controller is measuring fingertip reactions.</p></div>
+<div class="plot-overlay glass"><div class="plot-title">Contact reactions</div><div class="plot-legend"><span style="--series:var(--cyan)">axial</span><span style="--series:var(--amber)">upward</span><span style="--series:var(--green)">lateral</span></div><canvas id="chart" aria-label="Recorded fingertip force traces. Click to seek."></canvas></div>
+</div><div class="loading-ring" aria-hidden="true"></div></div>
+<div class="controls"><div class="transport"><button id="play" class="play-button" aria-label="Play replay" title="Play / pause (Space)"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button><div class="step-buttons"><button id="prev-frame" class="icon-button" aria-label="Previous frame" title="Previous frame (Left arrow)"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button><button id="next-frame" class="icon-button" aria-label="Next frame" title="Next frame (Right arrow)"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></div><div class="time-display"><b id="elapsed">00.00</b><span> / <span id="total">13.48</span> s</span></div><div class="seek-lane"><input id="seek" class="seek" type="range" min="0" max="337" step="1" value="0" aria-label="Simulation frame"><div id="markers" class="markers" aria-hidden="true"></div></div><span class="frame-readout" id="frame-readout">F 000 / 337</span><select id="speed" class="speed" aria-label="Playback speed" title="Playback speed"><option value=".25">0.25×</option><option value=".5" selected>0.50×</option><option value="1">1.00×</option><option value="1.5">1.50×</option></select><button id="fullscreen" class="icon-button" aria-label="Enter fullscreen" title="Fullscreen (F)"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></button></div><nav id="chapters" class="chapters" aria-label="Task stages"></nav></div>
+</section>
+<aside class="inspector" id="inspector" aria-label="Detailed measurements"><div class="inspector-top"><span class="section-label">Measured response</span><button class="icon-button" id="close-inspector" aria-label="Close measurement panel"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<section class="inspector-section"><div class="section-head"><h2>Contact reactions</h2><small id="tare-state">TARE PENDING</small></div>
+<div class="force-row"><span class="force-name" style="--series:var(--cyan)"><i></i>Axial</span><strong class="force-number cyan" id="r-axial">—</strong></div><div class="force-row"><span class="force-name" style="--series:var(--amber)"><i></i>Upward</span><strong class="force-number amber" id="r-upward">—</strong></div><div class="force-row"><span class="force-name" style="--series:var(--green)"><i></i>Lateral</span><strong class="force-number green" id="r-lateral">—</strong></div><p class="inspector-note">Summed fingertip spring reactions, minus the held-battery tare. Displayed with a 50 ms median filter.</p></section>
+<section class="inspector-section"><div class="section-head"><h2>Assembly geometry</h2><span id="geometry-state" class="geometry-state">UNSEATED</span></div><div class="geometry-grid"><div class="readout"><b id="r-height">—</b><span>Positive-end height error</span></div><div class="readout"><b id="r-tilt">—</b><span>Battery tilt</span></div><div class="readout"><b id="r-gap">—</b><span>Gap to positive post</span></div><div class="readout"><b id="r-tabs">—</b><span>Tab opening</span></div></div><div class="aux-reading"><span>Negative-end height error</span><strong id="r-negative">—</strong></div><div class="aux-reading"><span>Left-hand squeeze</span><strong id="r-squeeze">—</strong></div><p class="inspector-note">Computed from the saved geometry after the solve. These pose measurements were not supplied to the policy.</p></section>
+<section class="inspector-section"><div class="section-head"><h2>Latest controller decision</h2><span id="event-time" class="event-time">—</span></div><p id="latest-event" class="latest-event">Measuring the free fingertip load.</p><button id="events-button" class="text-button"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Open decision log</button></section>
+<section class="inspector-section"><div class="section-head"><h2>Final retention check</h2><small id="retention-status">FAILED</small></div><div class="retention-reading"><span id="retention-value">0.15</span><small>N / <span id="retention-target">0.60</span> N required</small></div></section>
+</aside></main>
+<div class="mobile-hud-note">Open Inspect for larger measurement readouts.</div>
+<footer class="footbar"><span id="model-note" class="source">RECORDED SIMULATION · 20,281 NODES · Δt 2 ms</span><div class="shortcut-guide"><span><kbd>SPACE</kbd>play / pause</span><span><kbd>← →</kbd>frame</span><span><kbd>1–4</kbd>camera</span><span><kbd>F</kbd>fullscreen</span><button id="log-footer" class="text-button" style="padding:0">Decision log ↗</button></div></footer>
+</div>
+<dialog id="event-dialog" aria-labelledby="events-title"><div class="dialog-header"><h2 id="events-title">Controller decisions</h2><button class="icon-button" data-close="event-dialog" aria-label="Close decision log"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><div class="dialog-body"><p>Decisions made from fingertip force traces. Select a timestamp to inspect that moment in the replay.</p><ol id="event-list" class="event-list"></ol></div></dialog>
+<dialog id="info-dialog" aria-labelledby="info-title"><div class="dialog-header"><h2 id="info-title">About this run</h2><button class="icon-button" data-close="info-dialog" aria-label="Close run details"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><div class="dialog-body"><p>A fresh simulation of grasping a battery holder, carrying the battery, compressing its spring contact, lowering it under the tabs, and testing retention. The scene uses scaled 2× AA geometry.</p><div id="info-grid" class="info-grid"></div><p id="result-description"></p><p>Right-hand force traces use a 50 ms median filter; left-hand squeeze uses 70 ms. Geometry is measured independently from saved states. This is simulated hardware.</p><div class="info-links"><a href="../RUN.md">Inputs &amp; stages ↗</a><a href="telemetry.json" download>Telemetry JSON ↓</a><a id="info-film" href="diagnostics.mp4" download>Presentation film ↓</a></div><details class="raw-details"><summary>Full configuration and provenance</summary><pre id="provenance"></pre></details><p class="smallprint" style="margin-top:18px">Rendering and presentation use the recorded simulation states. This run does not establish performance on physical hardware or comparative simulator accuracy.</p></div></dialog>
+<div id="notice" class="notice" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const D=__DATA__,F=D.frames,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const V=$('#video'),screen=$('#screen'),range=$('#seek'),canvas=$('#chart'),ctx=canvas.getContext('2d');
+const FPS=F.length>1?1/(F[1].t-F[0].t):25,LAST=F.length-1,END=F[LAST].t;
+const STAGES=['grasp','transport','settle','push','lower','seat','tug','release'];
+const STAGE_LABELS=['Grasp','Carry','Settle','Push','Lower','Seat','Tug','Release'];
+const TITLES={grasp:'Establishing the grasp',transport:'Carrying the battery',settle:'Finding the groove',push:'Compressing the spring',lower:'Passing the retention tabs',seat:'Finding the positive-end post',tug:'Testing retention',release:'Releasing and retreating'};
+const VIEWS={film:{src:'diagnostics.mp4',label:'PRESENTATION',camera:'MULTIVIEW FILM'},close:{src:'close.mp4',label:'CAMERA 01',camera:'CONTACT VIEW'},cut:{src:'cut.mp4',label:'CAMERA 02',camera:'SECTION / HOLDER FRAME'},wide:{src:'wide.mp4',label:'CAMERA 03',camera:'ROBOT CONFIGURATION'}};
+const available=[...(D.baked?['film']:[]),...D.views],events=D.events.map((record,index)=>({record,index})).filter(({record:e})=>e.kind!=='free_tare');
+const tug=D.events.find(e=>e.kind==='tug'),target=D.args.p_ret;
+let currentFrame=0,currentView=available[0],lastDraw=-1,viewGeneration=0,dragging=false,resumeAfterDrag=false,noticeTimer;
+const signed=(n,d=2)=>(n>=0?'+':'−')+Math.abs(n).toFixed(d);
+const unit=(n,u)=>`${n}<small>${u}</small>`;
+const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const set=(id,text)=>$(id).textContent=text;
+function toast(text){set('#notice',text);$('#notice').classList.add('visible');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('#notice').classList.remove('visible'),2600)}
+function openDialog(id){const d=$(id);if(d.showModal)d.showModal();else d.setAttribute('open','')}
+function closeDialog(id){const d=$(id);if(d.close)d.close();else d.removeAttribute('open')}
+function setInspector(open){$('#experience').classList.toggle('with-inspector',open);$('#inspect').setAttribute('aria-pressed',String(open));lastDraw=-1;requestAnimationFrame(()=>renderFrame(currentFrame,true))}
+function paintPlayState(){const playing=!V.paused&&!V.ended;$('#play use').setAttribute('href',playing?'#i-pause':'#i-play');$('#play').setAttribute('aria-label',playing?'Pause replay':'Play replay')}
+async function play(){try{await V.play()}catch{toast('Select Play to start the replay.')}}
+function togglePlay(){V.paused||V.ended?play():V.pause()}
+function seekFrame(index,pause=false){const i=Math.max(0,Math.min(LAST,Math.round(index)));if(pause)V.pause();V.currentTime=i/FPS;renderFrame(i,true)}
+function jumpTime(time){seekFrame(Math.round(time*FPS),true)}
+function switchView(name){if(!available.includes(name))return;const frame=currentFrame,wasPlaying=!V.paused,generation=++viewGeneration;V.pause();currentView=name;screen.classList.add('loading');screen.classList.toggle('is-film',name==='film');$$('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===name);b.setAttribute('aria-pressed',String(b.dataset.view===name))});set('#view-note',VIEWS[name].label);set('#camera-label',VIEWS[name].camera);V.onloadedmetadata=()=>{if(generation!==viewGeneration)return;V.currentTime=frame/FPS;V.playbackRate=+$('#speed').value;renderFrame(frame,true);if(wasPlaying)play()};V.poster=name==='film'?'poster.png':'';V.src=VIEWS[name].src;lastDraw=-1;renderFrame(frame,true)}
+function drawChart(index){const rect=canvas.getBoundingClientRect();if(rect.width<2||rect.height<2)return;const dpr=Math.min(devicePixelRatio||1,2),w=rect.width,h=rect.height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);const left=25,right=w-10,top=8,bottom=h-18,[lo,hi]=D.plot_range;const x=t=>left+(right-left)*t/END,y=v=>bottom-(v-lo)/(hi-lo)*(bottom-top);ctx.font=`${Math.max(8,w/48)}px Menlo,monospace`;ctx.textBaseline='middle';ctx.lineWidth=1;for(let n=lo;n<=hi;n+=(hi-lo>14?4:2)){ctx.strokeStyle=n===0?'#ffffff39':'#ffffff15';ctx.beginPath();ctx.moveTo(left,y(n));ctx.lineTo(right,y(n));ctx.stroke();ctx.fillStyle='#94a4af';ctx.fillText(n,0,y(n))}for(const [key,color] of [['axial','#79d4df'],['upward','#efbf7d'],['lateral','#a5d5bd']]){ctx.lineWidth=1.25;for(const pastOnly of [false,true]){ctx.strokeStyle=pastOnly?color:'#63778280';ctx.beginPath();let started=false;for(let j=0;j<F.length;j++){if(pastOnly&&j>index)break;const f=F[j];if(!f.force_valid)continue;started?ctx.lineTo(x(f.t),y(f[key])):ctx.moveTo(x(f.t),y(f[key]));started=true}ctx.stroke()}}ctx.strokeStyle='#edf0ec';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x(F[index].t),top);ctx.lineTo(x(F[index].t),bottom+3);ctx.stroke();ctx.fillStyle='#9babb5';ctx.textAlign='left';ctx.fillText('0',left,h-5);ctx.textAlign='right';ctx.fillText(END.toFixed(2)+' s',right,h-5);ctx.textAlign='left'}
+function renderFrame(index,force=false){const i=Math.max(0,Math.min(LAST,index));if(!force&&i===lastDraw)return;currentFrame=i;lastDraw=i;const f=F[i],phaseIndex=STAGES.indexOf(f.stage);range.value=i;range.style.setProperty('--progress',`${i/LAST*100}%`);range.setAttribute('aria-valuetext',`${f.t.toFixed(2)} seconds, ${TITLES[f.stage]||f.phase}`);set('#elapsed',f.t.toFixed(2).padStart(5,'0'));set('#frame-readout',`F ${String(i).padStart(3,'0')} / ${LAST}`);set('#hud-time',f.t.toFixed(2)+' s');set('#phase-number',`${String(phaseIndex+1).padStart(2,'0')} / ${f.stage.toUpperCase()}`);set('#phase-title',['backup','backoff'].includes(f.phase)?'Correcting contact':TITLES[f.stage]||f.phase);
+for(const key of ['axial','upward','lateral']){const value=f.force_valid?signed(f[key]):'—';set('#h-'+key,f.force_valid?value+' N':'—');$('#r-'+key).innerHTML=unit(value,'N')}
+set('#h-height',signed(f.dz_p)+' mm');set('#h-tilt',f.tilt.toFixed(1)+'°');set('#h-gap',f.gap.toFixed(2)+' mm');set('#h-squeeze',f.left_squeeze.toFixed(2)+' N');set('#h-secondary',`Tabs ${f.lips.toFixed(2)} mm · − end ${signed(f.dz_m)} mm`);set('#h-seated',f.seated?'SEATED':'UNSEATED');$('#h-seated').style.color=f.seated?'var(--green)':(['seat','tug','release'].includes(f.stage)?'var(--coral)':'var(--muted)');$('#r-height').innerHTML=unit(signed(f.dz_p),'mm');$('#r-tilt').innerHTML=unit(f.tilt.toFixed(1),'deg');$('#r-gap').innerHTML=unit(f.gap.toFixed(2),'mm');$('#r-tabs').innerHTML=unit(f.lips.toFixed(2),'mm');set('#r-negative',signed(f.dz_m)+' mm');set('#r-squeeze',f.left_squeeze.toFixed(2)+' N');set('#tare-state',f.force_valid?'TARED':'TARE PENDING');const state=$('#geometry-state');state.textContent=f.seated?'SEATED':'UNSEATED';state.classList.toggle('good',f.seated);state.classList.toggle('bad',!f.seated&&['seat','tug','release'].includes(f.stage));
+$$('[data-stage]').forEach(b=>{const first=F.findIndex(p=>p.stage===b.dataset.stage);b.classList.toggle('visited',first>=0&&i>=first);b.classList.toggle('active',f.stage===b.dataset.stage);b.setAttribute('aria-current',f.stage===b.dataset.stage?'step':'false')});const past=events.filter(({record:e})=>e.t<=f.t+1e-6),latest=past.at(-1);const label=latest?D.event_labels[latest.index]:'Measuring the free fingertip load.';set('#phase-event',label);set('#latest-event',label);set('#event-time',latest?latest.record.t.toFixed(2)+' s':'—');drawChart(i)}
+async function fullscreen(){try{if(document.fullscreenElement){await document.exitFullscreen()}else{const el=$('#experience');if(el.requestFullscreen)await el.requestFullscreen();else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();else toast('Use your browser’s fullscreen command.')}}catch{toast('Fullscreen is unavailable in this window.')}}
+$('#total').textContent=END.toFixed(2);set('#duration-label',END.toFixed(2)+' s');set('#model-note',`RECORDED SIMULATION · ${D.model.nodes.toLocaleString()} NODES · Δt ${D.model.timestep_seconds*1000} ms`);$('#seek').max=LAST;$('#chapters').innerHTML=STAGES.map((stage,i)=>`<button class="chapter" data-stage="${stage}" title="Jump to ${STAGE_LABELS[i].toLowerCase()}"><small>${String(i+1).padStart(2,'0')}</small>${STAGE_LABELS[i]}</button>`).join('');$$('[data-stage]').forEach(b=>{const first=F.findIndex(f=>f.stage===b.dataset.stage);b.disabled=first<0;b.onclick=()=>seekFrame(first)});$$('[data-view]').forEach(b=>{b.disabled=!available.includes(b.dataset.view);b.onclick=()=>switchView(b.dataset.view)});
+const outcome=$('#outcome');outcome.querySelector('span').textContent=tug?.retained?'Retention passed':'Retention failed';outcome.classList.toggle('success',Boolean(tug?.retained));outcome.title=tug?`${tug.pull.toFixed(2)} N measured / ${target.toFixed(2)} N required. Jump to the tug check.`:'No retention test recorded';outcome.onclick=()=>tug&&jumpTime(tug.t);set('#retention-status',tug?.retained?'PASSED':'FAILED');set('#retention-value',tug?tug.pull.toFixed(2):'—');set('#retention-target',target.toFixed(2));
+$('#event-list').innerHTML=events.map(({record:e,index})=>`<li><button class="event-jump" data-event="${index}"><span class="event-stamp">${e.t.toFixed(2)} s</span><span class="event-description">${escapeHTML(D.event_labels[index])}</span></button><details><summary>Recorded event</summary><pre>${escapeHTML(JSON.stringify(e,null,2))}</pre></details></li>`).join('');$$('[data-event]').forEach(b=>b.onclick=()=>{closeDialog('#event-dialog');jumpTime(D.events[+b.dataset.event].t)});$('#info-grid').innerHTML=[['Holder offset',`${D.args.off.join(' / ')} mm`],['Holder yaw',`${D.args.yaw}°`],['Spring stiffness',`${D.args.k_scale}×`],['Battery-axis shift',`+${D.args.bat_dx} mm`],['Recorded duration',`${END.toFixed(2)} s`],['Solver timestep',`${D.model.timestep_seconds*1000} ms`],['Simulated nodes',D.model.nodes.toLocaleString()],['Display frames',`${F.length} / ${FPS.toFixed(0)} fps`]].map(([name,value])=>`<div><span>${escapeHTML(name)}</span><strong>${escapeHTML(value)}</strong></div>`).join('');set('#result-description',`The retention test ${tug?.retained?'passed':'failed'}: ${tug?tug.pull.toFixed(2):'—'} N measured against ${target.toFixed(2)} N required. At the final saved state, the positive end was ${F[LAST].dz_p.toFixed(2)} mm above its target height; the geometric test reported ${F[LAST].seated?'seated':'unseated'}.`);set('#provenance',JSON.stringify({inputs:D.args,model:D.model,result:D.result,run:D.receipt},null,2));$('#export').hidden=!D.baked;$('#info-film').hidden=!D.baked;
+$('#play').onclick=togglePlay;$('#prev-frame').onclick=()=>seekFrame(currentFrame-1,true);$('#next-frame').onclick=()=>seekFrame(currentFrame+1,true);$('#brand').onclick=e=>{e.preventDefault();seekFrame(0,true)};$('#speed').onchange=()=>{V.defaultPlaybackRate=V.playbackRate=+$('#speed').value};$('#fullscreen').onclick=fullscreen;$('#inspect').onclick=()=>setInspector(!$('#experience').classList.contains('with-inspector'));$('#close-inspector').onclick=()=>setInspector(false);$('#events-button').onclick=$('#log-footer').onclick=()=>openDialog('#event-dialog');$('#info-button').onclick=()=>openDialog('#info-dialog');$$('[data-close]').forEach(b=>b.onclick=()=>closeDialog('#'+b.dataset.close));$$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog('#'+d.id)}}));
+range.addEventListener('pointerdown',()=>{dragging=true;resumeAfterDrag=!V.paused;V.pause()});range.addEventListener('input',()=>seekFrame(+range.value,!dragging));function endDrag(){if(!dragging)return;dragging=false;if(resumeAfterDrag)play();resumeAfterDrag=false}range.addEventListener('pointerup',endDrag);addEventListener('pointerup',endDrag);range.addEventListener('pointercancel',()=>{dragging=false;resumeAfterDrag=false});canvas.onclick=e=>{const r=canvas.getBoundingClientRect();const t=Math.max(0,Math.min(1,(e.clientX-r.left-25)/(r.width-35)))*END;jumpTime(t)};
+V.defaultPlaybackRate=V.playbackRate=.5;V.addEventListener('play',paintPlayState);V.addEventListener('pause',paintPlayState);V.addEventListener('ended',()=>{paintPlayState();renderFrame(LAST,true)});V.addEventListener('loadstart',()=>screen.classList.add('loading'));V.addEventListener('loadeddata',()=>screen.classList.remove('loading'));V.addEventListener('error',()=>{screen.classList.remove('loading');toast('The selected video could not be loaded. Try another camera.')});V.addEventListener('seeked',()=>{screen.classList.remove('loading');renderFrame(Math.round(V.currentTime*FPS),true)});if(V.requestVideoFrameCallback){const tick=(now,meta)=>{renderFrame(Math.round(meta.mediaTime*FPS));V.requestVideoFrameCallback(tick)};V.requestVideoFrameCallback(tick)}else{V.addEventListener('timeupdate',()=>renderFrame(Math.round(V.currentTime*FPS)))}
+addEventListener('keydown',e=>{const tag=document.activeElement?.tagName;if(/INPUT|SELECT|TEXTAREA|BUTTON/.test(tag)||$('dialog[open]')||e.altKey||e.metaKey||e.ctrlKey)return;if(e.code==='Space'){e.preventDefault();togglePlay()}else if(e.code==='ArrowLeft'){e.preventDefault();seekFrame(currentFrame-1,true)}else if(e.code==='ArrowRight'){e.preventDefault();seekFrame(currentFrame+1,true)}else if(e.code==='Home'){e.preventDefault();seekFrame(0,true)}else if(e.code==='End'){e.preventDefault();seekFrame(LAST,true)}else if(e.key.toLowerCase()==='f'){e.preventDefault();fullscreen()}else if(/^[1-4]$/.test(e.key)){const name=available[+e.key-1];if(name)switchView(name)}});addEventListener('resize',()=>renderFrame(currentFrame,true));document.addEventListener('fullscreenchange',()=>{const on=Boolean(document.fullscreenElement);$('#fullscreen').setAttribute('aria-label',on?'Exit fullscreen':'Enter fullscreen');requestAnimationFrame(()=>renderFrame(currentFrame,true))});
+switchView(currentView);renderFrame(0,true);paintPlayState();
+</script>
+</body>
+</html>
